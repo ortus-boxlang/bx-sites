@@ -1,0 +1,35 @@
+class {
+    function generate(
+        app,
+        routes,
+        contentDir,
+        pagePathPrefix,
+        tags,
+        include,
+        classDocs,
+        metadataAdvice,
+        mappings,
+        interceptors,
+        tasks
+    ){
+        if(!directoryExists(contentDir & "/data")){
+            directoryCreate(contentDir & "/data");
+        }
+        fileWrite(contentDir & "/data/coldbox.json", JSONserialize({
+            app: app,
+            routes: routes,
+            pagePathPrefix: pagePathPrefix,
+            tags: tags,
+            include: include,
+            classDocs: classDocs,
+            metadataAdvice: metadataAdvice,
+            mappings: mappings,
+            interceptors: interceptors,
+            tasks: tasks
+        }));
+        println("ColdBox JSON file generated at: " & contentDir & "/data/coldbox.json");
+
+
+
+    }
+}
