@@ -16,9 +16,21 @@
 
 		if ( window.mermaid ) {
 			mermaid.initialize( {
-				startOnLoad: true,
+				startOnLoad: false,
 				theme: document.documentElement.getAttribute( "data-theme" ) === "dark" ? "dark" : "default"
 			} );
+
+			mermaid.run()
+				.then(() => {
+					const renderEvent = new CustomEvent('mermaidRendered', {
+					detail: { success: true }
+					});
+					window.dispatchEvent(renderEvent);
+					console.log('Mermaid has completed rendering. from bxsites');
+				})
+				.catch((error) => {
+					console.error('Mermaid render failed:', error);
+				});
 		}
 	}
 
