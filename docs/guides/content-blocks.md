@@ -485,13 +485,32 @@ renders in the HTML - hidden client-side, never omitted - so a reader with
 JavaScript disabled (or a search crawler) still sees every variant rather
 than none.
 
-`::: audience-switcher key="..." options="value:Label,value:Label,..."` is
-an optional, ready-made control - one button per option, switching every
+There are several ways that key can change value:
+
+1. Audience-Switcher - this is an optional, ready-made control - one button per option, switching every
 `::: conditional` block sharing that same `key` immediately, anywhere on
-the page. You don't need it at all: a link ending in `?plan=pro` sets the
-same preference automatically on load (handy for sharing a direct link to
-"the Pro version of this page"), and a project's own theme override can
-call `window.bxSitesSetPreference( key, value )` directly to drive it from
+the page. It is implemented like this.
+
+```html
+::: audience-switcher key="..." options="value:Label,value:Label,..."
+```
+
+The `key` is the preference name you are changing. The options are a list of values and labels which serve as the user's choices.
+
+2. Via the URL by adding a tiny bit of JavaScript to the bottom of your .md page. Using the example above, adding the following will allow a link ending in `?plan=pro` to take the user to the `pro` plan. Handy for sharing a direct link to "the Pro version of this page". The JavaScript below will also default the page to the free plan if no plan as been set.
+
+```Javascript
+<script type="text/javascript">
+    window.addEventListener("load", function() {
+        const params = new URLSearchParams(window.location.search);
+        window.bxSitesSetPreference( "plan", params.has('plan') ? params.get('plan') : "free");
+    });
+</script>
+```
+
+3. You can also use JavaScript with the [ExtraJS feature](/configuration/index.html#extracss--extrajs).
+
+4. A project's own theme override can call `window.bxSitesSetPreference( key, value )` directly to drive it from
 custom UI instead.
 
 ## Contact forms
