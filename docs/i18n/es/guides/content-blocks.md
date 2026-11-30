@@ -535,6 +535,11 @@ UI personalizada en su lugar.
 
 ## Formularios de contacto
 
+!!! note "bxSites Cloud llegará pronto"
+    bxSites Cloud todavía no está disponible, así que lo que describe esta
+    sección solo funcionará cuando se lance. Todo lo demás en bxSites
+    funciona hoy en cualquier host.
+
 > **Función premium.** Un bloque `::: contact-form` siempre se renderiza
 > como un formulario real y completo - campos, etiquetas, botón de
 > envío, todo - pero *enviarlo* solo funciona una vez que el plan de
@@ -580,6 +585,11 @@ visitante real nunca ve ni rellena - el propio filtrado de spam de
 bxSites Cloud lo usa, sin necesidad de configuración aquí.
 
 ## Comentarios
+
+!!! note "bxSites Cloud llegará pronto"
+    bxSites Cloud todavía no está disponible, así que lo que describe esta
+    sección solo funcionará cuando se lance. Todo lo demás en bxSites
+    funciona hoy en cualquier host.
 
 > **Función premium.** `::: comments` monta un hilo de comentarios de
 > visitantes en vivo y moderado en la página - requiere una cuenta de
