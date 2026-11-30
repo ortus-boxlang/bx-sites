@@ -40,9 +40,10 @@ class {
 	 * @description Optional site description
 	 * @format `"yaml"` (default), `"toml"`, or `"json"` - which config format to scaffold
 	 * @source `"docs"` (default) or `"src"` - the content source folder to scaffold
+	 * @force true to also replace an existing `functions.bxs` with the starter one. Without it that file is kept, because unlike the config it is code the author has written; `New.bx` passes `--force` here and nothing else.
 	 * @overwrite true to replace an existing project's config and starter `index.md` instead of refusing - the old config file is deleted first (whichever format it was in) so switching formats never leaves two configs behind. Nothing else is touched: other pages, `theme/`, assets and plugins stay as they are. The caller is responsible for confirming with the user first (New.bx).
 	 *
-	 * @return { projectRoot, configPath, indexPath }
+	 * @return { projectRoot, configPath, indexPath, functionsPath, functionsKept (true when an existing functions.bxs was left alone) }
 	 */
 	struct function scaffold(
 		required string targetDir,
@@ -51,7 +52,8 @@ class {
 		string description = "",
 		string format = "yaml",
 		string source = "docs",
-		boolean overwrite = false
+		boolean overwrite = false,
+		boolean force = false
 	) {
 		var configFormat = lCase( trim( arguments.format ) )
 		if ( !listFindNoCase( "yaml,toml,json", configFormat ) ) {
@@ -94,6 +96,12 @@ class {
 		directoryCreate( path = dir & "/" & sourceDir & "/assets", createPath = true, ignoreExists = true )
 		new "models.build.IncludesFolder@bxsites"().ensure( dir & "/" & sourceDir )
 
+		var functionsPath = dir & "/" & sourceDir & "/functions.bxs"
+		var functionsKept = fileExists( functionsPath ) && !arguments.force
+		if ( !functionsKept ) {
+			fileWrite( functionsPath, fileRead( starterFunctionsPath() ) )
+		}
+
 		var indexPath = dir & "/" & sourceDir & "/index.md"
 		fileWrite( indexPath, renderIndexMd( arguments.name, sourceDir ) )
 
@@ -105,10 +113,19 @@ class {
 		fileWrite( configPath, configSource )
 
 		return {
-			projectRoot : dir,
-			configPath  : configPath,
-			indexPath   : indexPath
+			projectRoot   : dir,
+			configPath    : configPath,
+			indexPath     : indexPath,
+			functionsPath : functionsPath,
+			functionsKept : functionsKept
 		}
+	}
+
+	/**
+	 * @return Absolute path to the module's own starter `functions.bxs` (resources/scaffold/) - one real file that is copied, so the `##` colour escapes inside it stay exactly as written
+	 */
+	private string function starterFunctionsPath() {
+		return getDirectoryFromPath( getCurrentTemplatePath() ).reReplace( "[\\\/]models[\\\/]build[\\\/]?$", "" ) & "/resources/scaffold/functions.bxs"
 	}
 
 	/**

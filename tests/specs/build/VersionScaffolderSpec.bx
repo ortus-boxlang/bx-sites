@@ -52,6 +52,15 @@ class extends="testbox.system.BaseSpec" {
 				expect( fileRead( result.versionDir & "/includes/README.md" ) ).toBe( "my notes" );
 			} );
 
+			it( "copies the project's functions.bxs into the new version, like every other top-level file", function() {
+				var docsDir = newDocsDir();
+				fileWrite( docsDir & "/functions.bxs", "function $mine() { return 1 }" );
+
+				var result = scaffolder.scaffold( docsDir : docsDir, name : "2.0" );
+
+				expect( fileRead( result.versionDir & "/functions.bxs" ) ).toBe( "function $mine() { return 1 }" );
+			} );
+
 			it( "throws BxSites.MissingVersionName when name is blank", function() {
 				expect( function() {
 					scaffolder.scaffold( docsDir : newDocsDir(), name : "  " );

@@ -93,6 +93,13 @@ die Antwort (CI, Pipe), endet `new` mit `1` und weist auf `--force` hin.
 [Wiederverwendbare Inhalte](guides/content-blocks.md#reusable-content-includes)).
 Nichts darin wird je als Seite gebaut.
 
+`new` schreibt außerdem eine Start-`functions.bxs` in den Quellordner mit
+einigen grundlegenden [Magic Functions](guides/variables-and-functions.md#magische-funktionen)
+(`$jsonAttr`, `$stars`, `$progress`, `$trend`). Eine vorhandene
+`functions.bxs` bleibt erhalten - auch wenn ein Projekt nach der Rückfrage
+ersetzt wird - und nur `--force` ersetzt sie ebenfalls, da es Code ist, den
+Sie geschrieben haben.
+
 Schreibt außerdem immer `.markdownlint.json` - ein projektweites
 Markdownlint-Regelwerk, abgestimmt auf bx-sites-Inhalte.
 

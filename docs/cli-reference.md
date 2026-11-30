@@ -103,6 +103,12 @@ resolves against (see
 [Reusable content](guides/content-blocks.md#reusable-content-includes)).
 Nothing in it is ever built as a page.
 
+`new` also writes a starter `functions.bxs` into the source folder
+with a few basic [magic functions](guides/variables-and-functions.md#magic-functions)
+(`$jsonAttr`, `$stars`, `$progress`, `$trend`). An existing `functions.bxs` is
+kept - when a project is replaced after the prompt too - and only `--force`
+replaces it as well, since it is code you wrote.
+
 Also always writes `.markdownlint.json` - a project-wide markdownlint
 ruleset tuned for bx-sites content (relaxes line-length, hard-tab, and
 bare-URL rules that would otherwise flag normal Markdown here).

@@ -300,6 +300,8 @@ function $jsonAttr( required any value ) {
 }
 ```
 
+A new project's `functions.bxs` already includes this helper.
+
 `encodeForHtmlAttribute()` comes from bx-esapi, already a dependency of
 every bx-sites project - no new dependency, just this one recipe. Then, in
 Markdown:
