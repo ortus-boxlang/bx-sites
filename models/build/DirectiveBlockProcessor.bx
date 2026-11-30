@@ -73,6 +73,12 @@ class {
 	// page } - recorded by extract() alongside its build warning, so a spec
 	// (or a later report) can read exactly what was flagged.
 	variables.unclosedBlocks = []
+	// A one-line directive inside a table cell, e.g.
+	// `| primary | ::: button "Go" href="x" ::: |` (BXSITES-52): the opening
+	// `:::` mid-line, a name, attrs up to the first closing `:::` (neither
+	// the opening nor the closing one is part of a longer run of colons). The
+	// attrs cannot contain a `|`, since that ends the cell.
+	variables.inlineDirectivePattern = createObject( "java", "java.util.regex.Pattern" ).compile( '(?<!:):::\s*([a-zA-Z][\w-]*)\s*([^|]*?)\s*(?<!:):::' )
 	variables.iconResolver = new "models.build.IconResolver@bxsites"()
 
 	/**
@@ -298,6 +304,15 @@ class {
 				continue
 			}
 
+			// A table row (`| a | ::: button ... ::: |`) can't hold a line-start
+			// `:::`, so a one-line directive inside one of its cells becomes
+			// an inline placeholder here - on the same line, no blank lines
+			// around it, so the row stays part of the table.
+			if ( !stack.len() && trimmedLine.left( 1 ) == "|" && find( ":::", trimmedLine ) ) {
+				line = expandInlineDirectives( line, blocks )
+				trimmedLine = trim( line )
+			}
+
 			if ( trimmedLine == ":::" ) {
 				if ( !stack.len() ) {
 					outputLines.append( line )
@@ -379,6 +394,47 @@ class {
 		}
 
 		return { markdown : outputLines.toList( char( 10 ) ), blocks : blocks }
+	}
+
+	/**
+	 * @text Literal replacement text (may contain `$` or `\`, which Matcher#appendReplacement would otherwise read as group references)
+	 *
+	 * @return text, safe to pass as Matcher#appendReplacement's own replacement argument
+	 */
+	private string function quoteReplacement( required string text ) {
+		return createObject( "java", "java.util.regex.Matcher" ).quoteReplacement( arguments.text )
+	}
+
+	/**
+	 * Replaces each one-line directive (`::: name attrs :::`) inside a Markdown
+	 * table row with the same placeholder a line-start directive gets, but
+	 * inline, so the cell it sits in renders the block (BXSITES-52). A match
+	 * inside an inline code span (an odd number of backticks before it) is
+	 * documentation showing the syntax, not a directive, and is left as is.
+	 *
+	 * @line One table row (starts with `|`)
+	 * @blocks extract()'s own top-level blocks array (appended to)
+	 *
+	 * @return the row with every real inline directive swapped for its placeholder div
+	 */
+	private string function expandInlineDirectives( required string line, required array blocks ) {
+		var matcher = variables.inlineDirectivePattern.matcher( arguments.line )
+		var buffer = createObject( "java", "java.lang.StringBuilder" ).init()
+		while ( matcher.find() ) {
+			var before = arguments.line.left( matcher.start() )
+			var ticks = len( before ) - len( replace( before, "`", "", "all" ) )
+			if ( ticks mod 2 == 1 ) {
+				matcher.appendReplacement( buffer, quoteReplacement( matcher.group() ) )
+				continue
+			}
+			var token = "bxsitesdirective" & replace( createUUID(), "-", "", "all" )
+			// `inline` tells protectLoopDirectives() below to rebuild this one
+			// on a single line, not as a two-line block that would split the table row.
+			arguments.blocks.append( { token : token, type : matcher.group( 1 ), attrsRaw : trim( matcher.group( 2 ) ), content : "", inline : true } )
+			matcher.appendReplacement( buffer, quoteReplacement( '<div class="bxsites-raw-block" data-bxsites-token="' & token & '"></div>' ) )
+		}
+		matcher.appendTail( buffer )
+		return buffer.toString()
 	}
 
 	/**
@@ -598,7 +654,9 @@ class {
 			var placeholder = '<div class="bxsites-raw-block" data-bxsites-token="' & block.token & '"></div>'
 			var innerProtected = protectLoopDirectives( block.content )
 			structAppend( placeholders, innerProtected.placeholders, true )
-			var source = directiveSource( block.type, block.attrsRaw, innerProtected.markdown )
+			var source = ( block.inline ?: false )
+				? "::: " & block.type & " " & block.attrsRaw & " :::"
+				: directiveSource( block.type, block.attrsRaw, innerProtected.markdown )
 
 			if ( isLoopDirectiveType( block.type ) ) {
 				// Placeholder itself stays untouched in `rebuilt` here -

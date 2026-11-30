@@ -388,6 +388,27 @@ class extends="testbox.system.BaseSpec" {
 				expect( html ).toInclude( "Second heading" );
 			} );
 
+			it( "a ::: button written in a Markdown table cell renders as a button inside that cell (BXSITES-52)", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/docs/index.md",
+					"| | small | large |" & char( 10 ) & "|:---:|:---:|:---:|" & char( 10 ) &
+					'| primary | ::: button "Primary small" style="primary" size="small" href="http://www.redsox.com" ::: | plain `::: button "Doc" :::` |' & char( 10 ) & char( 10 ) &
+					"AfterTheTable"
+				);
+
+				pipeline.build( root );
+				var html = fileRead( root & "/site/index.html" );
+
+				// This spec's pipeline uses a fake Markdown renderer (no table support), so the
+				// cell itself is checked against the real renderer in DirectiveBlockProcessorSpec;
+				// here the point is that the button survives every earlier pipeline step in place.
+				expect( html ).toInclude( '| primary | <a class="bxsites-button bxsites-button--primary bxsites-button--small" href="http://www.redsox.com">' );
+				expect( html ).toInclude( '</a> | plain `::: button "Doc" :::` |' );
+				expect( html ).toInclude( "AfterTheTable" );
+				expect( html ).notToInclude( "bxsites-raw-block" );
+			} );
+
 			it( "shadows a site-wide variables.data (if declared) with docs/data/*'s own struct - data is a reserved {{ }} name", function() {
 				var root = newProject();
 				fileWrite(
