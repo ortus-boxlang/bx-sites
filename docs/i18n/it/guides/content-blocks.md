@@ -23,6 +23,23 @@ migrando da GitBook? Ogni blocco qui corrisponde direttamente al proprio
 omologo GitBook dello stesso nome - vedi
 [Migrare da GitBook](migrating-from-gitbook.md).
 
+## In una cella di tabella
+
+Un blocco su una riga, cioè la forma che si chiude da sola con un `:::` finale,
+funziona anche dentro una cella di tabella Markdown - utile per una riga di
+pulsanti o link a file:
+
+```markdown title="Esempio" linenums="1"
+| | small | large |
+|:---:|:---:|:---:|
+| primary | ::: button "Go" style="primary" size="small" href="https://example.com" ::: | ::: button "Go" style="primary" href="https://example.com" ::: |
+```
+
+In una cella entrano solo i blocchi che non richiedono un corpo proprio (un `button`,
+`file`, `page-link`, ...), e gli attributi non possono contenere un `|`, perché
+termina la cella. Un `:::` scritto tra backtick resta testo semplice, quindi una
+tabella può ancora mostrare la sintassi.
+
 ## Espandibile
 
 Una sezione comprimibile semplice - nessuna icona/colore di richiamo, a
