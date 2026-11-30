@@ -69,7 +69,7 @@ ya tiene archivos; usa `--force` para omitir la confirmación.
 | `SUMMARY.md` | `docs/nav.json` (formato de [sobrescritura de nav](../configuration.md#nav)), conservando el anidamiento |
 | `README.md` (cualquier carpeta) | `index.md` - la propia convención de índice de carpeta de bx-sites |
 | El frontmatter `title`/`description`/`tags` de una página | Se traslada sin cambios al propio frontmatter de bx-sites del archivo migrado |
-| `.gitbook/assets/**` | `docs/assets/gitbook/**`, con cada referencia reescrita para que coincida |
+| `.gitbook/assets/**` | `docs/assets/gitbook/**`, con cada referencia reescrita para que coincida: enlaces e imágenes de Markdown, y el `src`/`href` de HTML sin procesar como `<figure><img src="...">` |
 | `{% hint style="..." %}` | `!!! type` - una [admonición](markdown.md#admoniciones) nativa |
 | `{% tabs %}` / `{% tab title="..." %}` | `=== "Title"` - [pestañas de contenido](markdown.md#pestañas-de-contenido) nativas |
 | `{% cards %}` / `{% card %}` | [`::: cards` / `::: card`](content-blocks.md#tarjetas) |
