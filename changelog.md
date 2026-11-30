@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* A stable release (a push to `main`) now also publishes the Maven plugin to Maven Central and the Gradle plugin to the Gradle Plugin Portal, under the same version as the module. Pushing a `maven-plugin-v*` or `gradle-plugin-v*` tag still publishes one on its own.
 * Home page ecosystem grid: BoxLang+ is replaced by BxAudio.
 * Home page stat strip: each stat has an icon.
 * The install command is now `bx-module install bx-sites` everywhere (docs, translations, versioned docs, CLI hints, `doctor`), replacing `install-bx-module`.
