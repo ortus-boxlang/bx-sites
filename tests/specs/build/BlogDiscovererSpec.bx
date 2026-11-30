@@ -71,6 +71,17 @@ class extends="testbox.system.BaseSpec" {
 				expect( posts[ 1 ].showToc ).toBeTrue();
 			} );
 
+			it( "gives every post an empty post.course, before any course has been assigned (BXSITES-55)", function() {
+				var dir = newDocsDir();
+				writePost( dir, "hello.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "Body." );
+
+				var course = discoverer.load( dir )[ 1 ].course;
+
+				expect( course.id ).toBe( "" );
+				expect( course.lessonTotal ).toBe( 0 );
+				expect( course.nextLesson ).toBe( { title : "", url : "" } );
+			} );
+
 			it( "preserves the raw frontmatter struct, custom keys included, on post.frontmatter", function() {
 				var dir = newDocsDir();
 				writePost( dir, "hello-world.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "series: Getting Started" & char( 10 ) & "---" & char( 10 ) & "Body." );

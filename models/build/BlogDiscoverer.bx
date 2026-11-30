@@ -36,6 +36,7 @@ class {
 
 	variables.frontmatterParser = new "models.build.FrontmatterParser@bxsites"()
 	variables.pathRelativizer = new "models.build.PathRelativizer@bxsites"()
+	variables.courseContext = new "models.build.CourseContext@bxsites"()
 
 	/**
 	 * Loads every post under `docs/blog/posts/`, at any subfolder depth
@@ -118,6 +119,9 @@ class {
 			// `{{ page.frontmatter.<key> }}` for a custom post field
 			// (`series: "Getting Started"`, say) beyond the named ones here.
 			frontmatter  : fm,
+			// See DocsLoader.bx's own loadFile() - always present, empty until
+			// CourseBuilder.assignCourseContext() (BXSITES-55).
+			course       : variables.courseContext.empty(),
 			icon         : trim( fm.icon ?: "" ),
 			summary      : trim( fm.summary ?: "" ),
 			ogImage      : trim( fm.ogImage ?: "" ),

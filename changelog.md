@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+* `page.course` is now present on every page, as the guide says: an empty course (`id`, `courseTitle` and `indexUrl` blank, `lessonIndex`/`lessonTotal` 0) for a page outside every course. A magic function called from Markdown (`{{ $name() }}`) reading `page.course.id` on such a page used to fail with `The key [course] was not found in the struct`, because the course is only assigned after Markdown is converted. Called from Markdown the course is always this empty one, even on a lesson page; the real lesson data is in `page.bxm`. The guide now says so.
 * A one-line directive whose closing `:::` touches the last attribute (`::: button "Go" href="x":::`) now closes itself, the same as with a space before it. Before, it was read as an open block and everything below it on the page silently disappeared.
 * A directive that is never closed now prints a build warning naming the directive, its line and the page (`[bx-sites] Warning: ::: button opened on line 3 of [guides/buttons/] is never closed ...`), since everything after it is treated as its content and can vanish from the page.
 * A blank frontmatter flag (`hidden:`, `toc:`, or `draft:` with nothing after it) no longer stops the build with `String [] cannot be cast to a boolean`. A blank or unusable value now means the default (`hidden` false, `toc` true, `draft` false); `true`/`false`, `yes`/`no` and `1`/`0` still work.

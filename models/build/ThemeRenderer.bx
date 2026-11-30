@@ -130,6 +130,7 @@ class {
 	variables.manifestReader = new "models.build.ThemeManifest@bxsites"()
 
 	variables.pathRelativizer = new "models.build.PathRelativizer@bxsites"()
+	variables.courseContext = new "models.build.CourseContext@bxsites"()
 
 	/**
 	 * Swaps in a fake/test resolver - same pattern as `setConfigLoader()`
@@ -552,15 +553,7 @@ class {
 			page.breadcrumbs = []
 		}
 		if ( !page.keyExists( "course" ) ) {
-			page.course = {
-				id          : "",
-				courseTitle : "",
-				lessonIndex : 0,
-				lessonTotal : 0,
-				prevLesson  : { title : "", url : "" },
-				nextLesson  : { title : "", url : "" },
-				indexUrl    : ""
-			}
+			page.course = variables.courseContext.empty()
 		}
 		if ( !page.keyExists( "editUrl" ) ) {
 			page.editUrl = ""

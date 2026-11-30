@@ -359,6 +359,19 @@ class extends="testbox.system.BaseSpec" {
 				expect( html ).toInclude( "40%" );
 			} );
 
+			it( "a magic function called from Markdown can read page.course on a page outside every course (BXSITES-55)", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/docs/functions.bxs",
+					'function $courseName() { return "[" & page.course.courseTitle & "|" & page.course.lessonTotal & "]" }'
+				);
+				fileWrite( root & "/docs/index.md", "Course: {{ $courseName() }}" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "Course: [|0]" );
+			} );
+
 			it( "shadows a site-wide variables.data (if declared) with docs/data/*'s own struct - data is a reserved {{ }} name", function() {
 				var root = newProject();
 				fileWrite(

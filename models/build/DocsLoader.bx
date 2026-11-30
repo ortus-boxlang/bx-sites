@@ -8,6 +8,7 @@ class {
 
 	variables.frontmatterParser = new "models.build.FrontmatterParser@bxsites"()
 	variables.pathRelativizer = new "models.build.PathRelativizer@bxsites"()
+	variables.courseContext = new "models.build.CourseContext@bxsites"()
 
 	/**
 	 * Names always excluded from content, on top of `load()`'s own
@@ -113,6 +114,13 @@ class {
 			// `page.frontmatter.product` from a magic function/theme
 			// override, the same way `page.title` already is.
 			frontmatter  : fm,
+			// Always present, even before CourseBuilder.assignCourseContext()
+			// has run (that is after Markdown conversion): a magic function
+			// called from Markdown reads `page.course.id` here, and a page
+			// outside every course must see the documented empty course, not
+			// a missing key (BXSITES-55). assignCourseContext() overwrites
+			// this with the real context for a lesson page.
+			course       : variables.courseContext.empty(),
 			icon         : trim( fm.icon ?: "" ),
 			summary      : trim( fm.summary ?: "" ),
 			ogImage      : trim( fm.ogImage ?: "" ),
