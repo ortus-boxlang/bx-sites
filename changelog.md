@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+* `page:new --path=` accepts an absolute path that points inside the docs folder (Windows `C:\...\docs\guides\x.md` or POSIX), a project-relative `docs/guides/x.md`, and a backslash path such as `\includes\third.md`, instead of gluing the path onto the docs folder (`docs/C:/...`) or failing on a mixed-separator path. Missing folders are always created. A path outside the docs folder, a leading `/` that doesn't point inside it, or any `..` is refused with a clear message.
+
 ### Changed
 
 * `bxSites new` in a folder that already holds a project now asks `[y/N]` before replacing it (`--force` skips the prompt; with no terminal it exits `1` with a `--force` hint) instead of failing. It rewrites only what a new project writes (config, starter `index.md`, `.markdownlint.json`, agent instruction files), removes the old config whatever its format, and leaves every other page alone.
