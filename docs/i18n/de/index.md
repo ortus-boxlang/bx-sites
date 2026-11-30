@@ -4,6 +4,8 @@ order: 1
 icon: phosphor-duotone:house
 summary: Zeig auf einen docs/-Ordner (oder src/, wenn dein Projekt inhaltlich gar nicht "docs" ist). Erhalte eine schnelle, themefähige statische Website daraus - Dokumentation, eine Marketing-Site, ein Blog, oder alles andere, was sich in Markdown ausdrücken lässt - komplett mit Suche, i18n und einem Markdown-Toolkit für echten Content. KI-first gebaut, mit llms.txt, AGENTS.md und MCP-Ausgabe. Überall hostbar oder auf bxSites Cloud.
 toc: false
+seoTitle: "bxSites: Der KI-first Static-Site-Generator für Markdown"
+description: "Verwandle Markdown in schnelle, themefähige, durchsuchbare Websites, die KI-Agenten lesen können. Docs, Blogs, Wissensdatenbanken. Überall hostbar. Open Source."
 ---
 
 <div class="bxsites-hero">

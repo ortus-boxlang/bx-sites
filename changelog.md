@@ -9,10 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+* Home page SEO: a real title ("bxSites: The AI-first static site generator for Markdown") and a 160 character description set through the new `seoTitle` and `description` frontmatter (translated for de, es, it), a canonical URL without `index.html`, `og:url`, `og:locale`, absolute `og:image` plus alt text, a full Twitter card, and WebSite and SoftwareApplication JSON-LD. Before, the title was "Home - BxSites" and the OG image URL was relative.
+* The Agent Skills guide documents installing the whole pack with `coldbox ai skills install ortus-boxlang/bx-sites-skills`.
+
 ### Changed
 
 * The install command is now `bx-module install bx-sites` everywhere (docs, translations, versioned docs, CLI hints, `doctor`), replacing `install-bx-module`.
 * Home page: the install command is click-to-copy, the Markdown card shows `src/`, the "coming soon" Cloud section and its links are removed, and Search plus Versions and languages join Themes, AI ready and Deploy in a tabbed tour.
+* Home page, second pass: a calmer centered hero (rotating headline word, browser that cycles write, render, search and ship, and an animated pipeline with icons; motion pauses off screen and under reduced motion, no canvas), a ten stop tour with real screenshots of the rendered docs and an icon per stop, and install commands with copy buttons on the Agent Skills pack card (`npx skills add` and the ColdBox AI CLI).
 
 ### Fixed
 
