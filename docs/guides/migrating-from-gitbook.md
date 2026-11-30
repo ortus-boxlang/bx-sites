@@ -66,7 +66,7 @@ files; pass `--force` to skip the prompt.
 | `SUMMARY.md` | `docs/nav.json` ([nav override](../configuration.md#nav) format), nesting preserved |
 | `README.md` (any folder) | `index.md` - bx-sites' own folder-index convention |
 | A page's `title`/`description`/`tags` frontmatter | Carried over into the migrated file's own bx-sites frontmatter unchanged |
-| `.gitbook/assets/**` | `docs/assets/gitbook/**`, with every reference rewritten to match |
+| `.gitbook/assets/**` | `docs/assets/gitbook/**`, with every reference rewritten to match: Markdown links and images, and the `src`/`href` of raw HTML such as `<figure><img src="...">` |
 | `{% hint style="..." %}` | `!!! type` - a native [admonition](markdown.md#admonitions) |
 | `{% tabs %}` / `{% tab title="..." %}` | `=== "Title"` - native [content tabs](markdown.md#content-tabs) |
 | `{% cards %}` / `{% card %}` | [`::: cards` / `::: card`](content-blocks.md#cards) |
