@@ -418,7 +418,8 @@ registro de cambios de esa página.
 ## Contenido reutilizable (inclusiones)
 
 `::: include src="..."` empalma el Markdown en bruto de otro archivo en
-ese punto. A diferencia de todos los bloques anteriores, esto se
+ese punto (la forma de una línea con `:::` de cierre,
+`::: include src="..." :::`, también funciona). A diferencia de todos los bloques anteriores, esto se
 convierte en contenido de página real (encabezados, párrafos, sus
 propios bloques anidados), no algo envuelto en un widget - útil para una
 advertencia/aviso repetido en varias páginas. Coloca el propio parcial

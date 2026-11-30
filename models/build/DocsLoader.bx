@@ -121,6 +121,13 @@ class {
 			// a missing key (BXSITES-55). assignCourseContext() overwrites
 			// this with the real context for a lesson page.
 			course       : variables.courseContext.empty(),
+			// The page's own "On this page" heading list. Built after Markdown
+			// conversion (BuildPipeline.assignTableOfContents()), which replaces this;
+			// until then it is present but empty, so `{{ page.toc }}` / a magic
+			// function reading page.toc never hits a missing key (BXSITES-57). The
+			// frontmatter `toc: true|false` switch is `showToc` above, raw at
+			// `frontmatter.toc`.
+			toc          : [],
 			icon         : trim( fm.icon ?: "" ),
 			summary      : trim( fm.summary ?: "" ),
 			ogImage      : trim( fm.ogImage ?: "" ),

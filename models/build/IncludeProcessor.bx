@@ -10,7 +10,9 @@
  * again by that point).
  *
  * A self-closing line, not a `:::` ... `:::` pair - there's no body to
- * close, so `::: include ...` is complete on one line.
+ * close, so `::: include ...` is complete on one line. A trailing `:::`
+ * (`::: include src="x.md" :::`, the one-line form every other block
+ * accepts) is allowed too.
  *
  * `src` resolves one of two ways, disambiguated by its own literal form
  * (the same `./foo` vs. bare-specifier split Node's `require()` uses):
@@ -34,7 +36,12 @@
  */
 class {
 
-	variables.includePattern = createObject( "java", "java.util.regex.Pattern" ).compile( '^:::\s*include\s+src="([^"]*)"\s*$' )
+	// The trailing `:::` is optional: `::: include src="x.md"` and the one-line
+	// form every other block accepts, `::: include src="x.md" :::` (with or
+	// without the space before it), both splice the file in. Without it the
+	// one-line form was not recognised here and DirectiveBlockProcessor
+	// silently dropped it (BXSITES-38).
+	variables.includePattern = createObject( "java", "java.util.regex.Pattern" ).compile( '^:::\s*include\s+src="([^"]*)"\s*(?:(?<!:):::)?\s*$' )
 	variables.frontmatterParser = new "models.build.FrontmatterParser@bxsites"()
 
 	/**

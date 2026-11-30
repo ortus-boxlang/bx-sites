@@ -410,7 +410,8 @@ page's changelog.
 ## Reusable content (includes)
 
 `::: include src="..."` splices another file's raw Markdown in at that
-point. Unlike every block above, this becomes real page content
+point (the one-line form with a closing `:::`, `::: include src="..." :::`,
+works too). Unlike every block above, this becomes real page content
 (headings, paragraphs, its own nested blocks), not something wrapped in
 a widget - useful for a warning/notice repeated across several pages.
 Put the partial itself under `docs/includes/` - the same reserved-folder

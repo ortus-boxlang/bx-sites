@@ -223,11 +223,17 @@ Page: {{ $pagetitle() }}
 `page` is this specific page's own struct *as loaded from disk* -
 `title`/`description`/`tags`/`icon`/`summary`/`ogImage`/`urlPath`/
 `relativePath`/`body`/etc. are already there, but the fields only known
-once every page in the tree has finished converting - `toc`,
-`prevPage`/`nextPage`, `breadcrumbs`, `editUrl`/`lastUpdated`, `iconHtml`,
+once every page in the tree has finished converting - `prevPage`/`nextPage`, `breadcrumbs`, `editUrl`/`lastUpdated`, `iconHtml`,
 `markdownUrl`, `canonicalUrl` - don't exist on it yet. Called
 bare from `page.bxm`, `page` is the fully-enriched struct, all of those
 included.
+
+`page.toc` is the page's own "On this page" list of headings. It is always
+present, but built only after Markdown is converted, so from Markdown it is an
+empty list and the real one is in `page.bxm`. Three names are easy to mix up:
+`page.toc` (the headings list), `page.showToc` (the frontmatter `toc: true|false`
+switch, read as a boolean that defaults to `true`) and `page.frontmatter.toc`
+(that frontmatter value exactly as written).
 
 `page.course` is always present (an all-empty `{id:"", courseTitle:"",
 lessonIndex:0, lessonTotal:0, prevLesson:{title:"",url:""},

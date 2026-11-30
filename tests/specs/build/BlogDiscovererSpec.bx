@@ -82,6 +82,16 @@ class extends="testbox.system.BaseSpec" {
 				expect( course.nextLesson ).toBe( { title : "", url : "" } );
 			} );
 
+			it( "gives every post an empty post.toc until the heading list is built (BXSITES-57)", function() {
+				var dir = newDocsDir();
+				writePost( dir, "hello.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "toc: false" & char( 10 ) & "---" & char( 10 ) & "Body." );
+
+				var post = discoverer.load( dir )[ 1 ];
+
+				expect( post.toc ).toBe( [] );
+				expect( post.showToc ).toBeFalse();
+			} );
+
 			it( "preserves the raw frontmatter struct, custom keys included, on post.frontmatter", function() {
 				var dir = newDocsDir();
 				writePost( dir, "hello-world.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "series: Getting Started" & char( 10 ) & "---" & char( 10 ) & "Body." );
