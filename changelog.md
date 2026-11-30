@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+* The install command is now `bx-module install bx-sites` everywhere (docs, translations, versioned docs, CLI hints, `doctor`), replacing `install-bx-module`.
+* Home page: the install command is click-to-copy, the Markdown card shows `src/`, the "coming soon" Cloud section and its links are removed, and Search plus Versions and languages join Themes, AI ready and Deploy in a tabbed tour.
+
 ### Fixed
 
 * `bxSites serve` no longer misses an edit made right after another one. The file watcher delivered the first change and silently dropped every other change for the next 250 ms, so a second save inside that window (a quick fix after an error, an editor saving twice) never triggered a rebuild and the preview stayed stale until the next save. The watcher debounce is now off; a burst of saves still collapses into one rebuild, because rebuilds run on a short fixed tick. This was also the cause of an intermittent failure in the `DevServerSpec` watcher test on CI.

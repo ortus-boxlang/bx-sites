@@ -50,7 +50,7 @@ class {
 			throw(
 				type    = "BxSites.UnsupportedYamlModule",
 				message = "The installed bx-yaml module wraps every YAML list in an extra array. bx-sites needs bx-yaml 1.1.0 or later.",
-				detail  = "Update it with `install-bx-module bx-yaml`."
+				detail  = "Update it with `bx-module install bx-yaml`."
 			)
 		}
 		variables.sequencesChecked = true

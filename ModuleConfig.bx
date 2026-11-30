@@ -226,7 +226,7 @@ class {
 	 * --------------------------------------------------------------------------
 	 * Every BoxLang module may declare `main( args )`; `boxlang bxSites
 	 * <verb> ...` invokes it directly - as does the standalone `bxSites`
-	 * script `box install`/`install-bx-module` drops on PATH (`box.json`'s
+	 * script `box install`/`bx-module` drops on PATH (`box.json`'s
 	 * `boxlang.executable`), which is just a one-line wrapper around the
 	 * same `boxlang bxSites "$@"` call. Either way `args` contains
 	 * ONLY the arguments after the verb dispatch token - the module name

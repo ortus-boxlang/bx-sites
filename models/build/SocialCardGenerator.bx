@@ -190,7 +190,7 @@ class {
 			throw(
 				type    = "BxSites.UnsupportedImageModule",
 				message = "The installed bx-image module is too old to draw social cards. bx-sites needs bx-image 1.13.0 or later.",
-				detail  = "Update it with `install-bx-module bx-image`."
+				detail  = "Update it with `bx-module install bx-image`."
 			)
 		}
 		variables.moduleChecked = true

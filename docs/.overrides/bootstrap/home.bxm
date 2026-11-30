@@ -197,7 +197,6 @@
 					<a href="#variables.basePath#blog/">Blog</a>
 				</bx:if>
 				<a href="#variables.basePath#guides/plugins/">Plugins</a>
-				<a href="#variables.basePath###cloud">Cloud</a>
 			</nav>
 			<div class="bxh-navcta">
 				<!--- Search --->
@@ -246,9 +245,30 @@
 						<a class="bxh-btn bxh-btn-ghost" href="#bxsitesUrlAttr( variables.repoUrl )#" target="_blank" rel="noopener noreferrer">#bxsitesIcon( "github" )# Star on GitHub</a>
 					</bx:if>
 				</div>
-				<div class="install-chip">
-					<span>$</span><span>install-bx-module bx-sites</span>
-				</div>
+				<button type="button" class="install-chip install-chip--copy" aria-label="Copy install command"
+					x-data="{ copied: false, cmd: 'bx-module install bx-sites' }"
+					@click="
+						const done = () => { copied = true; setTimeout( () => copied = false, 2000 ) };
+						const legacy = () => {
+							const t = document.createElement( 'textarea' );
+							t.value = cmd; t.style.position = 'fixed'; t.style.opacity = '0';
+							document.body.appendChild( t ); t.select();
+							try { if ( document.execCommand( 'copy' ) ) done() } catch ( e ) {}
+							t.remove();
+						};
+						if ( navigator.clipboard && window.isSecureContext ) {
+							navigator.clipboard.writeText( cmd ).then( done, legacy );
+						} else {
+							legacy();
+						}">
+					<span class="install-chip__prompt">$</span>
+					<code>bx-module install bx-sites</code>
+					<span class="install-chip__copy" aria-live="polite">
+						<svg x-show="!copied" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+						<svg x-show="copied" x-cloak viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+						<span x-text="copied ? 'Copied' : 'Copy'">Copy</span>
+					</span>
+				</button>
 			</div>
 			<div class="preview">
 				<div class="float-badge badge-1">#homeIcon( "search" )# search index built &middot; e.g. 42ms</div>
@@ -257,7 +277,7 @@
 					<img class="preview-shot" src="#variables.basePath#assets/home/themes/bootstrap.png" width="1280" height="800" alt="A documentation page built with bxSites in dark mode, with the navigation tree on the left and the page's table of contents on the right">
 				</div>
 				<div class="float-code" aria-hidden="true">
-					<div class="float-code__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="float-code__name">docs/getting-started.md</span></div>
+					<div class="float-code__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="float-code__name">src/getting-started.md</span></div>
 					<pre><span class="c">---</span>
 <span class="k">title</span>: Getting Started
 <span class="c">---</span>
@@ -302,7 +322,7 @@ your first site.</pre>
 			<div class="pipe-cards">
 				<div class="pipe-card">
 					<h3>Markdown</h3>
-					<pre class="pipe-tree">docs/
+					<pre class="pipe-tree">src/
 ├── index.md
 ├── guides/
 └── blog/posts/</pre>
@@ -389,82 +409,68 @@ your first site.</pre>
 		</div>
 	</section>
 
-	<!--- Section: bxSites Cloud (coming soon - not available yet, so no commands or config samples here) --->
-	<section id="cloud">
+	<!--- Section: product tour (tabbed stops: search, versions, themes, AI, deploy) --->
+	<section id="tour">
 		<div class="bxh-wrap">
 			<div class="section-head">
-				<span class="eyebrow">bxSites Cloud &middot; Coming soon</span>
-				<h2>Host it anywhere today. <span class="grad">Cloud is on the way.</span></h2>
-				<p>bxSites works on any host. bxSites Cloud is coming, to add the parts a static site can't do on its own.</p>
+				<span class="eyebrow">Take the tour</span>
+				<h2>What you get the moment you build.</h2>
 			</div>
-			<div class="bxh-grid">
-				<div class="bxh-card">
-					<div class="icon">#homeIcon( "deploy" )#</div>
-					<h3>Hosting</h3>
-					<p>Publish straight from bxSites, with no separate host to set up.</p>
+			<div class="tour" x-data="{ tab: 'search' }">
+				<div class="tour-tabs" role="tablist" aria-label="bxSites tour">
+					<button type="button" role="tab" :class="{ on: tab === 'search' }" :aria-selected="tab === 'search'" @click="tab = 'search'">#homeIcon( "search" )# <span>Search</span></button>
+					<button type="button" role="tab" :class="{ on: tab === 'versions' }" :aria-selected="tab === 'versions'" @click="tab = 'versions'">#homeIcon( "versions" )# <span>Versions and languages</span></button>
+					<button type="button" role="tab" :class="{ on: tab === 'themes' }" :aria-selected="tab === 'themes'" @click="tab = 'themes'">#homeIcon( "themes" )# <span>Themes</span></button>
+					<button type="button" role="tab" :class="{ on: tab === 'ai' }" :aria-selected="tab === 'ai'" @click="tab = 'ai'">#homeIcon( "robot" )# <span>AI ready</span></button>
+					<button type="button" role="tab" :class="{ on: tab === 'deploy' }" :aria-selected="tab === 'deploy'" @click="tab = 'deploy'">#homeIcon( "deploy" )# <span>Deploy</span></button>
 				</div>
-				<div class="bxh-card">
-					<div class="icon">#homeIcon( "list" )#</div>
-					<h3>Reports</h3>
-					<p>See the health of your content and what needs attention.</p>
-				</div>
-				<div class="bxh-card">
-					<div class="icon">#homeIcon( "api" )#</div>
-					<h3>Analytics</h3>
-					<p>Understand how readers find and use your site.</p>
-				</div>
-				<div class="bxh-card">
-					<div class="icon">#homeIcon( "handshake" )#</div>
-					<h3>Comments</h3>
-					<p>A discussion thread on any page.</p>
-				</div>
-				<div class="bxh-card">
-					<div class="icon">#homeIcon( "headset" )#</div>
-					<h3>Feedback</h3>
-					<p>Let readers tell you what is missing or wrong, right on the page.</p>
-				</div>
-				<div class="bxh-card">
-					<div class="icon">#homeIcon( "server" )#</div>
-					<h3>Site MCP</h3>
-					<p>Your published site, queryable by AI agents.</p>
-				</div>
-				<div class="bxh-card">
-					<div class="icon">#homeIcon( "search" )#</div>
-					<h3>Search MCP</h3>
-					<p>Search your content from any MCP‑aware agent.</p>
-				</div>
-				<div class="bxh-card">
-					<div class="icon">#homeIcon( "blocks" )#</div>
-					<h3>And so much more</h3>
-					<p>There is plenty more on the way.</p>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<!--- Section: search palette and version/language switchers (visual spotlights) --->
-	<section>
-		<div class="bxh-wrap">
-			<div class="spot-grid">
-				<div class="spot-card">
-					<span class="eyebrow">Search</span>
-					<h3>A Ctrl+K command palette, built at build time</h3>
-					<div class="palette" aria-hidden="true">
-						<div class="palette-input">#homeIcon( "search" )#<span>deploy to s3</span></div>
-						<div class="palette-row active"><b>Deployment</b><small>bxSites deploy --target=s3 ...</small></div>
-						<div class="palette-row"><b>CLI reference: deploy</b><small>Build and ship site/ to a real target</small></div>
-						<div class="palette-row"><b>Air-gapped sites</b><small>Zero outbound requests</small></div>
-					</div>
-				</div>
-				<div class="spot-card">
-					<span class="eyebrow">Versions and languages</span>
-					<h3>Switchers appear as soon as you add a version or a locale</h3>
-					<div class="palette" aria-hidden="true">
-						<div class="switch-bar"><b>bxSites</b><span><i>v1.0 (Current)</i><i>English</i></span></div>
-						<div class="switch-body">
-							<div class="switch-nav"><span class="on">Getting started</span><span>Guides</span><span>CLI reference</span><span>Blog</span></div>
-							<div class="switch-page"><div class="k1"></div><div class="k2"></div><div class="k3"></div><div class="switch-langs"><i>de</i><i>es</i><i>it</i></div></div>
+				<div class="tour-stage">
+					<div class="tour-panel" role="tabpanel" x-show="tab === 'search'">
+						<div class="tour-copy">
+							<h3>A Ctrl+K command palette, built at build time</h3>
+							<p>Search ships as a static index. No server, no third-party service, and it works air-gapped.</p>
 						</div>
+						<div class="palette" aria-hidden="true">
+							<div class="palette-input">#homeIcon( "search" )#<span>deploy to s3</span></div>
+							<div class="palette-row active"><b>Deployment</b><small>bxSites deploy --target=s3 ...</small></div>
+							<div class="palette-row"><b>CLI reference: deploy</b><small>Build and ship site/ to a real target</small></div>
+							<div class="palette-row"><b>Air-gapped sites</b><small>Zero outbound requests</small></div>
+						</div>
+					</div>
+					<div class="tour-panel" role="tabpanel" x-show="tab === 'versions'" x-cloak>
+						<div class="tour-copy">
+							<h3>Switchers appear as soon as you add a version or a locale</h3>
+							<p>Drop in a versioned folder or a language folder and the header grows the switcher for you.</p>
+						</div>
+						<div class="palette" aria-hidden="true">
+							<div class="switch-bar"><b>bxSites</b><span><i>v1.0 (Current)</i><i>English</i></span></div>
+							<div class="switch-body">
+								<div class="switch-nav"><span class="on">Getting started</span><span>Guides</span><span>CLI reference</span><span>Blog</span></div>
+								<div class="switch-page"><div class="k1"></div><div class="k2"></div><div class="k3"></div><div class="switch-langs"><i>de</i><i>es</i><i>it</i></div></div>
+							</div>
+						</div>
+					</div>
+					<div class="tour-panel" role="tabpanel" x-show="tab === 'themes'" x-cloak>
+						<div class="tour-copy">
+							<h3>Ten themes. Same content, every look.</h3>
+							<p>Change one setting to restyle the whole site, light and dark included.</p>
+						</div>
+						<div class="tour-shot"><img src="#variables.basePath#assets/home/themes/notion.png" width="1280" height="800" loading="lazy" alt="A bxSites page rendered with the Notion theme"></div>
+					</div>
+					<div class="tour-panel" role="tabpanel" x-show="tab === 'ai'" x-cloak>
+						<div class="tour-copy">
+							<h3>Sites your AI assistant can read and query</h3>
+							<p>Every build also writes the files agents look for, so your docs are ready for them from day one.</p>
+						</div>
+						<div class="pipe-chips tour-chips"><span>llms.txt</span><span>mcp-manifest.json</span><span>search-index.json</span><span>sitemap.xml</span></div>
+					</div>
+					<div class="tour-panel" role="tabpanel" x-show="tab === 'deploy'" x-cloak>
+						<div class="tour-copy">
+							<h3>One command to ship it</h3>
+							<p>Build once, then publish to the host you already use.</p>
+						</div>
+						<div class="tour-code"><code>bxSites deploy --target=s3</code></div>
+						<div class="pipe-chips pipe-chips--row tour-chips"><span>s3</span><span>azure</span><span>gcs</span><span>firebase</span><span>ftp</span><span>sftp</span><span>rsync</span><span>cloudflare-pages</span><span>github-pages</span></div>
 					</div>
 				</div>
 			</div>
@@ -925,7 +931,6 @@ your first site.</pre>
 				<a href="#variables.basePath#">Why bxSites?</a>
 				<a href="#variables.basePath#guides/">Key Features</a>
 				<a href="#variables.basePath#releases/">Releases</a>
-				<a href="#variables.basePath###cloud">bxSites Cloud (coming soon)</a>
 			</div>
 			<div class="footer-col">
 				<h4>Docs &amp; Learning</h4>

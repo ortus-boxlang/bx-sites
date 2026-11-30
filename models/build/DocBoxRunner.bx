@@ -130,7 +130,7 @@ class {
 		} catch ( any e ) {
 			throw(
 				type    = "BxSites.DocBoxNotInstalled",
-				message = "DocBox is not available to this BoxLang runtime - install it with `install-bx-module bx-docbox` (OS binary) or `box install bx-docbox` (CommandBox), then run this verb again",
+				message = "DocBox is not available to this BoxLang runtime - install it with `bx-module install bx-docbox` (OS binary) or `box install bx-docbox` (CommandBox), then run this verb again",
 				detail  = e.message
 			)
 		}

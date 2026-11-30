@@ -116,7 +116,7 @@ jobs:
           /bin/bash -c "$(curl -fsSL https://install.boxlang.io)"
           export BOXLANG_INSTALL_HOME="/usr/local/boxlang"
           export PATH="/root/.boxlang/bin:/usr/local/bin:$PATH"
-          install-bx-module bx-sites
+          bx-module install bx-sites
       - name: Build ${{ matrix.project }}
         run: bxSites build --projectRoot=${{ matrix.project }}
       - uses: actions/upload-artifact@v4

@@ -103,7 +103,7 @@ Startseite - kein Screenshot, das Original:
 
 ::: stepper
 ::: step "Installieren"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Gerüst erzeugen"
 `bxSites new`

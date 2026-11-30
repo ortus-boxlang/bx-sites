@@ -7,7 +7,7 @@
 #
 # Requires: `boxlang module:docbox` on the PATH, i.e. bx-docbox installed
 # (see .github/workflows/docbox.yml's `modules: bx-docbox` setup step, or
-# locally: `install-bx-module bx-docbox`).
+# locally: `bx-module install bx-docbox`).
 
 set -e
 
