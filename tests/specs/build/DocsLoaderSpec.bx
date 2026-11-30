@@ -127,6 +127,17 @@ class extends="testbox.system.BaseSpec" {
 				expect( pages[ 2 ].course.id ).toBe( "" );
 			} );
 
+			it( "gives every loaded page an empty page.toc until the heading list is built (BXSITES-57)", function() {
+				var dir = newDocsDir();
+				fileWrite( dir & "/a.md", "---" & char( 10 ) & "toc: false" & char( 10 ) & "---" & char( 10 ) & "## Heading" );
+
+				var page = loader.load( dir )[ 1 ];
+
+				expect( page.toc ).toBe( [] );
+				expect( page.showToc ).toBeFalse();
+				expect( page.frontmatter.toc ).toBeFalse();
+			} );
+
 			it( "maps a root index.md to index.html directly, not a subfolder", function() {
 				var dir = newDocsDir();
 				fileWrite( dir & "/index.md", "Welcome" );

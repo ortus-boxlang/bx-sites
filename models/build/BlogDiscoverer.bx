@@ -122,6 +122,9 @@ class {
 			// See DocsLoader.bx's own loadFile() - always present, empty until
 			// CourseBuilder.assignCourseContext() (BXSITES-55).
 			course       : variables.courseContext.empty(),
+			// See DocsLoader.bx's own loadFile(): the heading list, empty until
+			// BuildPipeline.assignTableOfContents() fills it (BXSITES-57).
+			toc          : [],
 			icon         : trim( fm.icon ?: "" ),
 			summary      : trim( fm.summary ?: "" ),
 			ogImage      : trim( fm.ogImage ?: "" ),

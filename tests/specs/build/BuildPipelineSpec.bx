@@ -372,6 +372,22 @@ class extends="testbox.system.BaseSpec" {
 				expect( fileRead( root & "/site/index.html" ) ).toInclude( "Course: [|0]" );
 			} );
 
+			it( "page.toc is readable from Markdown (empty), and is still the real heading list for the theme (BXSITES-57)", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/docs/functions.bxs",
+					'function $tocCount() { return "[toc=" & page.toc.len() & "]" }'
+				);
+				fileWrite( root & "/docs/index.md", "TocFromMarkdown {{ $tocCount() }}" & char( 10 ) & char( 10 ) & "####  First heading" & char( 10 ) & char( 10 ) & "#### Second heading" );
+
+				pipeline.build( root );
+				var html = fileRead( root & "/site/index.html" );
+
+				expect( html ).toInclude( "TocFromMarkdown [toc=0]" );
+				expect( html ).toInclude( "First heading" );
+				expect( html ).toInclude( "Second heading" );
+			} );
+
 			it( "shadows a site-wide variables.data (if declared) with docs/data/*'s own struct - data is a reserved {{ }} name", function() {
 				var root = newProject();
 				fileWrite(
