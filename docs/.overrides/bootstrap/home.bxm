@@ -378,10 +378,10 @@ your first site.</pre>
 	<!--- Stat strip: keep these counts in sync (tests/specs/HomepageStatsSpec.bx checks them) --->
 	<div class="bxh-wrap">
 		<div class="stat-strip">
-			<div><div class="stat-num" data-stat="themes">10</div><div class="stat-label">built-in themes</div></div>
-			<div><div class="stat-num" data-stat="verbs">33</div><div class="stat-label">CLI verbs, with tab completion</div></div>
-			<div><div class="stat-num" data-stat="deploy-targets">10</div><div class="stat-label">one-command deploy targets</div></div>
-			<div><div class="stat-num">0</div><div class="stat-label">Node.js needed, 0 outbound requests</div></div>
+			<div><span class="stat-icon">#homeIcon( "themes" )#</span><div><div class="stat-num" data-stat="themes">10</div><div class="stat-label">built-in themes</div></div></div>
+			<div><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg></span><div><div class="stat-num" data-stat="verbs">33</div><div class="stat-label">CLI verbs, with tab completion</div></div></div>
+			<div><span class="stat-icon">#homeIcon( "deploy" )#</span><div><div class="stat-num" data-stat="deploy-targets">10</div><div class="stat-label">one-command deploy targets</div></div></div>
+			<div><span class="stat-icon">#homeIcon( "offline" )#</span><div><div class="stat-num">0</div><div class="stat-label">Node.js needed, 0 outbound requests</div></div></div>
 		</div>
 	</div>
 
@@ -938,10 +938,10 @@ your first site.</pre>
 					<b>BoxLang <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
 					<span>The dynamic JVM language bxSites is built on.</span>
 				</a>
-				<a class="eco-card" style="--d:0.05s" href="https://boxlang.io/plans" target="_blank" rel="noopener noreferrer">
-					<div class="ic ic--plus">#homeIcon( "seal-check" )#</div>
-					<b>BoxLang+ <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
-					<span>Support, modules and the features that run a fleet.</span>
+				<a class="eco-card" style="--d:0.05s" href="https://bxaudio.boxlang.io" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/bxaudio.png" width="52" height="52" loading="lazy" alt="BxAudio"></div>
+					<b>BxAudio <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>Make, mix, master and speak audio from BoxLang, with no native tools.</span>
 				</a>
 				<a class="eco-card" style="--d:0.1s" href="https://ai.boxlang.io" target="_blank" rel="noopener noreferrer">
 					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/boxlang-ai.svg" width="52" height="52" loading="lazy" alt="BoxLang AI"></div>
