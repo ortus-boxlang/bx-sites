@@ -1,0 +1,53 @@
+/**
+ * Creates a docs tree's `includes/` folder - the reserved place for reusable
+ * Markdown partials that `::: include src="notice.md"` splices in
+ * (IncludeProcessor.bx). Every tree has its own: the default `docs/`, each
+ * `docs/versions/<name>/` and each `docs/i18n/<code>/`.
+ *
+ * The folder gets a short README, not an empty placeholder: git only keeps a
+ * folder that has a file in it, and the README also explains the convention
+ * where the author will see it. DocsLoader.bx never builds anything under
+ * `includes/` as a page, so the README never reaches nav, search or the site.
+ */
+class {
+
+	/**
+	 * Makes sure `<treeDir>/includes/` exists and has its README. Safe to repeat:
+	 * an existing folder is kept, and a README the author already has (or has
+	 * edited) is never overwritten.
+	 *
+	 * @treeDir Absolute path to the content tree (`docs`, `src`, a version or a locale folder)
+	 *
+	 * @return Absolute path to the `includes/` folder
+	 */
+	string function ensure( required string treeDir ) {
+		var includesDir = arguments.treeDir.reReplace( "[\\\/]+$", "" ) & "/includes"
+
+		directoryCreate( includesDir, true, true )
+
+		var readmePath = includesDir & "/README.md"
+		if ( !fileExists( readmePath ) ) {
+			fileWrite( readmePath, readme() )
+		}
+
+		return includesDir
+	}
+
+	/**
+	 * @return The starter README text
+	 */
+	private string function readme() {
+		var lines = [
+			"Reusable Markdown partials live in this folder.",
+			"",
+			"Splice one into any page with:",
+			"",
+			'    ::: include src="notice.md"',
+			"",
+			"A bare `src` always resolves against this folder, however deeply the including page is nested, and a partial can sit in a subfolder (`src=""legal/terms.md""`). Files here are never built as pages and never appear in the nav, search or sitemap.",
+			""
+		]
+		return lines.toList( char( 10 ) )
+	}
+
+}

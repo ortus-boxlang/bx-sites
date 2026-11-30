@@ -120,6 +120,14 @@ function*: callable from `{{ }}` in Markdown, and callable bare, directly,
 from a project's own [`.theme/`](themes.md#overriding-a-theme)
 `.bxm` overrides.
 
+`bxSites new` starts every project with a `docs/functions.bxs` (or
+`src/functions.bxs`) that already holds a few basics: `$jsonAttr()` (safe JSON
+for an HTML attribute, see [Data Files](data-files.md)) and the small
+visual helpers `$stars()`, `$progress()` and `$trend()` from
+[Visualizer recipes](#visualizer-recipes). Edit, delete or add to them
+freely. bxSites never touches the file again unless you run
+`bxSites new --force`.
+
 ```bx title="docs/functions.bxs" linenums="1"
 function $shout( text ) {
 	return uCase( arguments.text ) & "!"
@@ -217,15 +225,18 @@ Page: {{ $pagetitle() }}
 `relativePath`/`body`/etc. are already there, but the fields only known
 once every page in the tree has finished converting - `toc`,
 `prevPage`/`nextPage`, `breadcrumbs`, `editUrl`/`lastUpdated`, `iconHtml`,
-`markdownUrl`, `canonicalUrl`, `course` - don't exist on it yet. Called
+`markdownUrl`, `canonicalUrl` - don't exist on it yet. Called
 bare from `page.bxm`, `page` is the fully-enriched struct, all of those
 included.
 
 `page.course` is always present (an all-empty `{id:"", courseTitle:"",
 lessonIndex:0, lessonTotal:0, prevLesson:{title:"",url:""},
 nextLesson:{title:"",url:""}, indexUrl:""}` struct for a page that isn't
-part of any [course](courses.md)) - `prevLesson`/`nextLesson` are scoped
-to that one course only, independent of the site-wide `prevPage`/
+part of any [course](courses.md)); called from Markdown it is always that
+empty struct, even on a lesson page, because a page's real course is only
+worked out after Markdown has been converted, so use `page.bxm` for the
+real lesson data. `prevLesson`/`nextLesson` are scoped to that one course
+only, independent of the site-wide `prevPage`/
 `nextPage` above, which always walks the whole nav tree instead.
 Every other supporting variable (`siteConfig`, `nav`, `basePath`,
 `versions`, `currentVersion`, `locales`, `currentLocale`,

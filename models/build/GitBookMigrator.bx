@@ -32,6 +32,12 @@ class {
 	variables.attrPattern    = createObject( "java", "java.util.regex.Pattern" ).compile( '([\w-]+)="([^"]*)"' )
 	variables.headingPattern = createObject( "java", "java.util.regex.Pattern" ).compile( '^##{1,6}\s+(.*)$' )
 	variables.linkTargetPattern = createObject( "java", "java.util.regex.Pattern" ).compile( '\]\(([^)\s]+)\)' )
+	// `src="..."` / `href="..."` (either quote) in raw HTML - GitBook writes an
+	// image as `<figure><img src=".gitbook/assets/x.png">` whenever it is
+	// resized or captioned, and a file link as `<a href=".gitbook/assets/x.pdf">`.
+	// The lookbehind keeps `data-src=`/`xsrc=` out. Only a value inside
+	// `.gitbook/assets/` is ever changed (rewritePath()), so external URLs pass through.
+	variables.htmlAssetAttrPattern = createObject( "java", "java.util.regex.Pattern" ).compile( '(?<![\w-])(src|href)(\s*=\s*)(["''])(.*?)\3' )
 
 	variables.hintStyleMap = { "info" : "info", "warning" : "warning", "danger" : "danger", "success" : "success", "hint" : "tip" }
 
@@ -761,6 +767,8 @@ class {
 	 * source text - README.md -> index.md renaming and `.gitbook/assets/`
 	 * -> `assets/gitbook/` path rewriting - ahead of block conversion,
 	 * since ordinary prose links/images never go through `parseAttrs()`.
+	 * Then does the `.gitbook/assets/` rewrite for `src`/`href` attributes
+	 * of raw HTML tags too (rewriteHtmlAssets(), BXSITES-56).
 	 *
 	 * @text Raw markdown text (a whole page's body, pre-block-conversion)
 	 */
@@ -769,6 +777,31 @@ class {
 		var buffer = createObject( "java", "java.lang.StringBuilder" ).init()
 		while ( matcher.find() ) {
 			matcher.appendReplacement( buffer, quoteReplacement( "](" & rewriteLink( matcher.group( 1 ) ) & ")" ) )
+		}
+		matcher.appendTail( buffer )
+		return rewriteHtmlAssets( buffer.toString() )
+	}
+
+	/**
+	 * Rewrites a `src="..."` / `href="..."` attribute value (single or double
+	 * quoted) that points inside `.gitbook/assets/` to its `assets/gitbook/...`
+	 * copy destination, wherever it appears in raw HTML: a bare `<img>`, one
+	 * wrapped in `<figure>`/`<div>`, or an `<a href>` file link. Every other
+	 * value (external URLs, ordinary page links) is left exactly as written,
+	 * and a value already rewritten is unchanged, so running this over a
+	 * `{% file src="..." %}` tag first is harmless.
+	 *
+	 * @text Raw markdown text containing HTML
+	 */
+	private string function rewriteHtmlAssets( required string text ) {
+		var matcher = variables.htmlAssetAttrPattern.matcher( arguments.text )
+		var buffer = createObject( "java", "java.lang.StringBuilder" ).init()
+		while ( matcher.find() ) {
+			var quote = matcher.group( 3 )
+			matcher.appendReplacement(
+				buffer,
+				quoteReplacement( matcher.group( 1 ) & matcher.group( 2 ) & quote & rewritePath( matcher.group( 4 ) ) & quote )
+			)
 		}
 		matcher.appendTail( buffer )
 		return buffer.toString()

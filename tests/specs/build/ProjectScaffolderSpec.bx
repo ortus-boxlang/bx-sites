@@ -144,6 +144,119 @@ class extends="testbox.system.BaseSpec" {
 				} ).toThrow( "BxSites.ProjectAlreadyExists" );
 			} );
 
+			it( "creates includes/ with a README for the docs source, and for src", function() {
+				var docsProject = newTargetDir();
+				scaffolder.scaffold( docsProject, "My Site", "bootstrap" );
+				expect( fileExists( docsProject & "/docs/includes/README.md" ) ).toBeTrue();
+
+				var srcProject = newTargetDir();
+				scaffolder.scaffold( srcProject, "My Site", "bootstrap", "", "yaml", "src" );
+				expect( fileExists( srcProject & "/src/includes/README.md" ) ).toBeTrue();
+				expect( directoryExists( srcProject & "/docs" ) ).toBeFalse();
+			} );
+
+			it( "keeps an edited includes/README.md when an existing project is replaced", function() {
+				var dir = newTargetDir();
+				scaffolder.scaffold( dir, "My Site", "bootstrap" );
+				fileWrite( dir & "/docs/includes/README.md", "my notes" );
+				fileWrite( dir & "/docs/includes/notice.md", "Heads up" );
+
+				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "yaml", "docs", true );
+
+				expect( fileRead( dir & "/docs/includes/README.md" ) ).toBe( "my notes" );
+				expect( fileRead( dir & "/docs/includes/notice.md" ) ).toBe( "Heads up" );
+			} );
+
+			it( "writes a starter functions.bxs with the basic magic functions, for docs and for src", function() {
+				var docsProject = newTargetDir();
+				var result = scaffolder.scaffold( docsProject, "My Site", "bootstrap" );
+				var source = fileRead( docsProject & "/docs/functions.bxs" );
+
+				expect( result.functionsPath ).toBe( docsProject & "/docs/functions.bxs" );
+				expect( result.functionsKept ).toBeFalse();
+				for ( var name in [ "$jsonAttr", "$stars", "$progress", "$trend" ] ) {
+					expect( source ).toInclude( "function " & name & "(" );
+				}
+
+				var srcProject = newTargetDir();
+				scaffolder.scaffold( srcProject, "My Site", "bootstrap", "", "yaml", "src" );
+				expect( fileExists( srcProject & "/src/functions.bxs" ) ).toBeTrue();
+			} );
+
+			it( "keeps a functions.bxs the author already has when replacing a project, and reports it", function() {
+				var dir = newTargetDir();
+				scaffolder.scaffold( dir, "My Site", "bootstrap" );
+				fileWrite( dir & "/docs/functions.bxs", "function $mine() { return 1 }" );
+
+				var result = scaffolder.scaffold( dir, "My Site", "bootstrap", "", "yaml", "docs", true );
+
+				expect( fileRead( dir & "/docs/functions.bxs" ) ).toBe( "function $mine() { return 1 }" );
+				expect( result.functionsKept ).toBeTrue();
+			} );
+
+			it( "replaces functions.bxs only when force is true", function() {
+				var dir = newTargetDir();
+				scaffolder.scaffold( dir, "My Site", "bootstrap" );
+				fileWrite( dir & "/docs/functions.bxs", "function $mine() { return 1 }" );
+
+				var result = scaffolder.scaffold( dir, "My Site", "bootstrap", "", "yaml", "docs", true, true );
+
+				expect( fileRead( dir & "/docs/functions.bxs" ) ).toInclude( "function $jsonAttr(" );
+				expect( result.functionsKept ).toBeFalse();
+			} );
+
+			it( "keeps a functions.bxs that is already in a folder with no project yet", function() {
+				var dir = newTargetDir();
+				directoryCreate( dir & "/docs", true, true );
+				fileWrite( dir & "/docs/functions.bxs", "function $mine() { return 1 }" );
+
+				scaffolder.scaffold( dir, "My Site", "bootstrap" );
+
+				expect( fileRead( dir & "/docs/functions.bxs" ) ).toBe( "function $mine() { return 1 }" );
+			} );
+
+			it( "findExistingConfig() names the config a folder already has, or returns an empty string", function() {
+				var dir = newTargetDir();
+				expect( scaffolder.findExistingConfig( dir ) ).toBe( "" );
+
+				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "toml" );
+
+				expect( scaffolder.findExistingConfig( dir ) ).toBe( "bxsites.toml" );
+				expect( scaffolder.findExistingConfig( dir & "/" ) ).toBe( "bxsites.toml" );
+			} );
+
+			it( "replaces the config and index page when overwrite is true, and leaves other pages alone", function() {
+				var dir = newTargetDir();
+				scaffolder.scaffold( dir, "Old Name", "bootstrap" );
+				fileWrite( dir & "/docs/index.md", "hand written" );
+				fileWrite( dir & "/docs/guide.md", "keep me" );
+
+				scaffolder.scaffold( dir, "New Name", "slate", "", "yaml", "docs", true );
+
+				expect( fileRead( dir & "/bxsites.yaml" ) ).toInclude( "New Name" );
+				expect( fileRead( dir & "/docs/index.md" ) ).notToBe( "hand written" );
+				expect( fileRead( dir & "/docs/guide.md" ) ).toBe( "keep me" );
+			} );
+
+			it( "removes the old config when overwrite switches formats, so only one config remains", function() {
+				var dir = newTargetDir();
+				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "json" );
+
+				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "yaml", "docs", true );
+
+				expect( fileExists( dir & "/bxsites.yaml" ) ).toBeTrue();
+				expect( fileExists( dir & "/bxsites.json" ) ).toBeFalse();
+			} );
+
+			it( "still refuses by default, even for a bxsites.toml", function() {
+				var dir = newTargetDir();
+				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "toml" );
+
+				expect( function() {
+					scaffolder.scaffold( dir, "My Site", "bootstrap" );
+				} ).toThrow( "BxSites.ProjectAlreadyExists" );
+			} );
+
 			it( "refuses to scaffold bxsites.yaml over a project that already has a bxsites.json", function() {
 				var dir = newTargetDir();
 				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "json" );

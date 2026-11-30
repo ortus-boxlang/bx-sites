@@ -15,7 +15,7 @@ contenitore `::: name ... :::` (un `:::` nudo su una riga a sé chiude
 qualsiasi blocco attualmente aperto, oppure scrivi il `:::` di chiusura
 direttamente sulla stessa riga per un blocco senza un proprio corpo -
 `::: file src="assets/spec.pdf" :::` funziona esattamente come la forma
-su due righe) - nessuna configurazione di `bxsites.yaml` necessaria,
+su due righe, e lo spazio prima di quel `:::` di chiusura è facoltativo; un blocco che non viene mai chiuso inghiotte il resto della pagina, e la build lo segnala) - nessuna configurazione di `bxsites.yaml` necessaria,
 sempre disponibile. Un blocco può essere annidato dentro un altro (un
 espandibile che contiene un gruppo di card, per esempio) - ognuno viene
 analizzato di nuovo per ulteriori blocchi al proprio interno. Stai
@@ -416,6 +416,9 @@ docs/
     └── deep/
         └── setup.md
 ```
+
+`bxSites new`, `version:new` e `i18n:new` creano questa cartella per te, con
+un breve `README.md` che spiega la convenzione.
 
 Uno `src` **nudo** (senza `./` o `../` iniziale) si risolve sempre
 rispetto al proprio `docs/includes/` dell'albero corrente, non importa

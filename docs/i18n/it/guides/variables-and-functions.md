@@ -94,6 +94,14 @@ diventa una *funzione magica*: richiamabile da `{{ }}` nel Markdown, e
 richiamabile allo stato puro, direttamente, dalle sovrascritture `.bxm`
 del proprio [`.theme/`](themes.md#sovrascrivere-un-tema) di un progetto.
 
+`bxSites new` avvia ogni progetto con un `docs/functions.bxs` (o
+`src/functions.bxs`) che contiene già alcune funzioni di base: `$jsonAttr()`
+(JSON sicuro per un attributo HTML, vedi [File di dati](data-files.md)) e i
+piccoli helper visivi `$stars()`, `$progress()` e `$trend()` delle
+[ricette di visualizzazione](#ricette-per-i-visualizzatori). Modificale, eliminale o
+aggiungi le tue liberamente. bxSites non tocca più il file, a meno che tu non
+esegua `bxSites new --force`.
+
 ```bx title="docs/functions.bxs" linenums="1"
 function $shout( text ) {
 	return uCase( arguments.text ) & "!"
@@ -195,16 +203,19 @@ caricato da disco* - `title`/`description`/`tags`/`icon`/`summary`/
 `ogImage`/`urlPath`/`relativePath`/`body`/ecc. sono già presenti, ma i
 campi noti solo dopo che ogni pagina dell'albero ha terminato la
 conversione - `toc`, `prevPage`/`nextPage`, `breadcrumbs`,
-`editUrl`/`lastUpdated`, `iconHtml`, `markdownUrl`, `canonicalUrl`,
-`course` - non esistono ancora su di essa. Se richiamata allo stato puro
+`editUrl`/`lastUpdated`, `iconHtml`, `markdownUrl`, `canonicalUrl` -
+non esistono ancora su di essa. Se richiamata allo stato puro
 da `page.bxm`, `page` è invece lo struct completamente arricchito, con
 tutti questi campi inclusi.
 
 `page.course` è sempre presente (uno struct completamente vuoto
 `{id:"", courseTitle:"", lessonIndex:0, lessonTotal:0,
 prevLesson:{title:"",url:""}, nextLesson:{title:"",url:""}, indexUrl:""}`
-per una pagina che non fa parte di alcun [corso](courses.md)) -
-`prevLesson`/`nextLesson` sono limitati a quel singolo corso, in modo
+per una pagina che non fa parte di alcun [corso](courses.md)); richiamato da Markdown è sempre quello struct vuoto,
+anche in una pagina di lezione, perché il corso reale di una pagina viene
+calcolato solo dopo la conversione del Markdown, quindi usa `page.bxm` per i
+dati reali della lezione. `prevLesson`/`nextLesson` sono limitati a quel
+singolo corso, in modo
 indipendente dai `prevPage`/`nextPage` a livello di sito visti sopra, che
 invece percorrono sempre l'intero albero di navigazione. Ogni altra
 variabile di supporto (`siteConfig`, `nav`, `basePath`, `versions`,

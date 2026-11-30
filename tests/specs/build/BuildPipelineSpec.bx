@@ -198,6 +198,22 @@ class extends="testbox.system.BaseSpec" {
 				expect( homeHtml ).toInclude( '<span class="bxsites-page-link__title">Setup</span>' );
 			} );
 
+			it( "builds a freshly scaffolded project with an includes README: no page, nav or search entry for it, and the documented include resolves", function() {
+				var root = createTempDirectory( prefix = "bxsites-buildpipeline-includes-" );
+				tempDirs.append( root );
+				new "models.build.ProjectScaffolder@bxsites"().scaffold( root, "Fresh Site", "bootstrap" );
+				fileWrite( root & "/docs/includes/notice.md", "Partial from the includes folder." );
+				fileWrite( root & "/docs/index.md", '::: include src="notice.md"' );
+				new "models.build.LocaleScaffolder@bxsites"().scaffold( root & "/docs", "es" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "Partial from the includes folder." );
+				expect( directoryExists( root & "/site/includes" ) ).toBeFalse();
+				expect( directoryExists( root & "/site/es/includes" ) ).toBeFalse();
+				expect( fileRead( root & "/site/search-index.json" ) ).notToInclude( "Reusable Markdown partials" );
+			} );
+
 			it( "prefixes a ::: file block's own href with basePath, so it doesn't 404 under a non-root baseURL", function() {
 				var root = newProject();
 				fileWrite(
@@ -318,6 +334,42 @@ class extends="testbox.system.BaseSpec" {
 
 				var html = fileRead( root & "/site/index.html" );
 				expect( html ).toInclude( "<p>Our product is Widget.</p>" );
+			} );
+
+			it( "builds a fresh project's docs examples untouched: $jsonAttr feeds an Alpine attribute from a data file, and the other starter functions render", function() {
+				var root = createTempDirectory( prefix = "bxsites-buildpipeline-functions-" );
+				tempDirs.append( root );
+				new "models.build.ProjectScaffolder@bxsites"().scaffold( root, "Fresh Site", "bootstrap" );
+				directoryCreate( root & "/docs/data", true, true );
+				fileWrite( root & "/docs/data/team.json", '[{"name":"Ann"}]' );
+				fileWrite(
+					root & "/docs/index.md",
+					'<div x-data="{ team: {{ $jsonAttr(data.team) }} }"></div>' & char( 10 ) & char( 10 ) &
+					"Rating: {{ $stars(4) }}" & char( 10 ) & char( 10 ) &
+					"Done: {{ $progress(40) }}"
+				);
+
+				pipeline.build( root );
+
+				var html = fileRead( root & "/site/index.html" );
+				// bx-esapi encodes the JSON for an HTML attribute (quotes, brackets, braces and colons
+				// become entities, which the browser decodes back before Alpine reads it).
+				expect( html ).toInclude( 'x-data="{ team: &##x5b;&##x7b;&quot;name&quot;&##x3a;&quot;Ann&quot;&##x7d;&##x5d; }"' );
+				expect( html ).toInclude( "★★★★☆" );
+				expect( html ).toInclude( "40%" );
+			} );
+
+			it( "a magic function called from Markdown can read page.course on a page outside every course (BXSITES-55)", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/docs/functions.bxs",
+					'function $courseName() { return "[" & page.course.courseTitle & "|" & page.course.lessonTotal & "]" }'
+				);
+				fileWrite( root & "/docs/index.md", "Course: {{ $courseName() }}" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "Course: [|0]" );
 			} );
 
 			it( "shadows a site-wide variables.data (if declared) with docs/data/*'s own struct - data is a reserved {{ }} name", function() {

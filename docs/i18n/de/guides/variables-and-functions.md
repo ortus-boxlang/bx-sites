@@ -93,6 +93,14 @@ Jede Funktion, die du mit einem führenden `$` benennst, wird zu einer
 direkt, aus den eigenen [`.theme/`](themes.md#ein-theme-überschreiben)
 `.bxm`-Überschreibungen eines Projekts.
 
+`bxSites new` startet jedes Projekt mit einer `docs/functions.bxs` (bzw.
+`src/functions.bxs`), die bereits ein paar Grundlagen enthält: `$jsonAttr()`
+(sicheres JSON für ein HTML-Attribut, siehe [Datendateien](data-files.md))
+und die kleinen visuellen Helfer `$stars()`, `$progress()` und `$trend()`
+aus den [Visualizer-Rezepten](#visualizer-rezepte). Bearbeiten, löschen oder
+ergänzen Sie sie nach Belieben. bxSites fasst die Datei nie wieder an,
+außer Sie führen `bxSites new --force` aus.
+
 ```bx title="docs/functions.bxs" linenums="1"
 function $shout( text ) {
 	return uCase( arguments.text ) & "!"
@@ -193,16 +201,19 @@ Festplatte geladen* - `title`/`description`/`tags`/`icon`/`summary`/
 `ogImage`/`urlPath`/`relativePath`/`body`/etc. sind bereits vorhanden, aber
 die Felder, die erst bekannt sind, sobald jede Seite im Baum fertig
 konvertiert wurde - `toc`, `prevPage`/`nextPage`, `breadcrumbs`,
-`editUrl`/`lastUpdated`, `iconHtml`, `markdownUrl`, `canonicalUrl`,
-`course` - existieren darauf noch nicht. Bar aus `page.bxm` aufgerufen,
+`editUrl`/`lastUpdated`, `iconHtml`, `markdownUrl`, `canonicalUrl` -
+existieren darauf noch nicht. Bar aus `page.bxm` aufgerufen,
 ist `page` das vollständig angereicherte Struct, all das eingeschlossen.
 
 `page.course` ist immer vorhanden (ein durchweg leeres `{id:"",
 courseTitle:"", lessonIndex:0, lessonTotal:0,
 prevLesson:{title:"",url:""}, nextLesson:{title:"",url:""},
 indexUrl:""}`-Struct für eine Seite, die nicht Teil irgendeines
-[Kurses](courses.md) ist) - `prevLesson`/`nextLesson` sind auf genau
-diesen einen Kurs beschränkt, unabhängig vom websiteweiten
+[Kurses](courses.md) ist); aus Markdown aufgerufen ist es immer dieses
+leere Struct, auch auf einer Lektionsseite, weil der echte Kurs einer Seite
+erst nach der Konvertierung des Markdowns bestimmt wird - für die echten
+Lektionsdaten also `page.bxm` verwenden. `prevLesson`/`nextLesson` sind auf
+genau diesen einen Kurs beschränkt, unabhängig vom websiteweiten
 `prevPage`/`nextPage` oben, das stattdessen immer den gesamten Nav-Baum
 durchläuft. Jede andere unterstützende Variable (`siteConfig`, `nav`,
 `basePath`, `versions`, `currentVersion`, `locales`, `currentLocale`,
