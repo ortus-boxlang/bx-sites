@@ -534,6 +534,11 @@ um es von einer eigenen UI aus zu steuern.
 
 ## Kontaktformulare
 
+!!! note "bxSites Cloud kommt bald"
+    bxSites Cloud ist noch nicht verfügbar. Was dieser Abschnitt beschreibt,
+    funktioniert erst nach dem Start. Alles andere in bxSites funktioniert
+    heute schon auf jedem Host.
+
 > **Premium-Funktion.** Ein `::: contact-form`-Block wird immer als
 > echtes, vollständiges Formular gerendert - Felder, Beschriftungen,
 > Absende-Button, alles - aber das *Absenden* funktioniert erst, wenn der
@@ -580,6 +585,11 @@ die eigene Spam-Filterung von bxSites Cloud nutzt es, ohne dass hier
 etwas konfiguriert werden muss.
 
 ## Kommentare
+
+!!! note "bxSites Cloud kommt bald"
+    bxSites Cloud ist noch nicht verfügbar. Was dieser Abschnitt beschreibt,
+    funktioniert erst nach dem Start. Alles andere in bxSites funktioniert
+    heute schon auf jedem Host.
 
 > **Premium-Funktion.** `::: comments` bindet einen live moderierten
 > Besucher-Kommentarthread auf der Seite ein - dafür ist ein bxSites-

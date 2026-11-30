@@ -237,6 +237,11 @@ shape and a real `deployments/*` example for each.
 
 ## `publish`
 
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
+
 Builds the site, then ships it to [bxSites Cloud](guides/deployment.md#the-publish-command)
 - the hosting SaaS this module targets - over its publish API. Distinct
 from `deploy`'s pluggable targets (which ship to infrastructure *you* own):

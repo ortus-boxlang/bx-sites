@@ -154,7 +154,17 @@ Building, Deploying &amp; Publishing</h1>
 	<details class="bxsites-toc-mobile dsrs-toc--mobile"><summary class="dsrs-toc--mobile__summary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</summary><ul><li class="dsrs-toc__item dsrs-toc__item--2"><a href="#deploy-to-a-real-target">Deploy to a real target</a></li><li class="dsrs-toc__item dsrs-toc__item--2"><a href="#publish-to-bxsites-cloud">Publish to bxSites Cloud</a></li><li class="dsrs-toc__item dsrs-toc__item--2"><a href="#or-just-a-zip">Or just a zip</a></li><li class="dsrs-toc__item dsrs-toc__item--2"><a href="#thats-the-course">That&#x27;s the course</a></li></ul></details>
 
 				<div class="dsrs-content-body">
-				<h1 id="building-deploying--publishing"><a href="#building-deploying--publishing" id="building-deploying--publishing" name="building-deploying--publishing" class="anchor"></a>Building, Deploying &amp; Publishing</h1>
+				<svg xmlns="http://www.w3.org/2000/svg" class="adm-hidden">
+<symbol id="adm-note">
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<g fill="currentColor">
+<path d="m15.4 5h4.5v2.7h-4.5z" transform="matrix(-.7071 -.7071 .7071 -.7071 25.7188 23.288)"/>
+<path d="m13.9 7 3.1 3.1-9.5 9.6-3.5.3.3-3.5z"/>
+</g>
+</svg>
+</symbol>
+</svg>
+<h1 id="building-deploying--publishing"><a href="#building-deploying--publishing" id="building-deploying--publishing" name="building-deploying--publishing" class="anchor"></a>Building, Deploying &amp; Publishing</h1>
 <p>Back to where <a href="/theme/docusaurus/course/03-creating-a-new-site/index.html">lesson 3</a> started:</p>
 <pre data-bxsites-title="Terminal"><code class="language-bash">bxSites build
 </code></pre>
@@ -171,6 +181,16 @@ Cloudflare Pages, GitHub Pages, or a local directory.
 Each target is a <code>deployments/&lt;name&gt;.json</code> file - <code>bxSites deploy</code> with
 no flags runs every one of them, off a single shared build.</p>
 <h2 id="publish-to-bxsites-cloud"><a href="#publish-to-bxsites-cloud" id="publish-to-bxsites-cloud" name="publish-to-bxsites-cloud" class="anchor"></a>Publish to bxSites Cloud</h2>
+<div class="adm-block adm-note">
+<div class="adm-heading">
+<svg class="adm-icon"><use xlink:href="#adm-note" /></svg><span>bxSites Cloud is coming soon</span>
+</div>
+<div class="adm-body">
+<p>bxSites Cloud is not available yet, so what this section describes will
+only work once it launches. Everything else in bxSites works on any host
+today.</p>
+</div>
+</div>
 <pre data-bxsites-title="Terminal"><code class="language-bash">bxSites publish
 </code></pre>
 <p>Ships straight to <a href="https://bxsites.io">bxSites Cloud</a>, the hosting
@@ -191,7 +211,7 @@ to go next.</p>
 
 			</div>
 
-	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/course/20-building-deploying-publishing.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/docusaurus/course/20-building-deploying-publishing.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 5&#x3a;19&#x3a;42 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Building%2C%20Deploying%20%26%20Publishing&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fdocusaurus%2Fcourse%2F20-building-deploying-publishing%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/course/20-building-deploying-publishing.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/docusaurus/course/20-building-deploying-publishing.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 6&#x3a;10&#x3a;21 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Building%2C%20Deploying%20%26%20Publishing&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fdocusaurus%2Fcourse%2F20-building-deploying-publishing%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 
 			</article>
 

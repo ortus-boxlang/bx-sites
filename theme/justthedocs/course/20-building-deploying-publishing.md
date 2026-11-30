@@ -32,6 +32,11 @@ no flags runs every one of them, off a single shared build.
 
 ## Publish to bxSites Cloud
 
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
+
 ```bash title="Terminal"
 bxSites publish
 ```

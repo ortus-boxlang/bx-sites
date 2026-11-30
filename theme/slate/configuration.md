@@ -600,6 +600,11 @@ Which search UI `search: true` wires up:
 
 ## `mcp`
 
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
+
 `false` (the default) skips it entirely. `true` writes three files on
 every `build` - a full-text, untruncated `mcp-index.json`, a per-tree
 `mcp-nav.json`, and a site-wide `mcp-manifest.json` listing every tree -
@@ -1533,6 +1538,11 @@ for anything `variables`' own flat shape doesn't fit well (a team roster,
 a pricing table). See [Data Files](guides/data-files.md).
 
 ## `cloud`
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 Where [`bxSites publish`](cli-reference.md#publish) ships the built site -
 `cloud.siteId` (the target site's UUID in

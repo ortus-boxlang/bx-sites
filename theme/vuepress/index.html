@@ -18,8 +18,8 @@
 	<link rel="canonical" href="https&#x3a;&#x2f;&#x2f;bxsites.io&#x2f;theme&#x2f;vuepress&#x2f;index.html">
 
 
-	<meta name="description" content="bxSites is the AI-first static site generator. It turns Markdown into fast, themed, searchable websites for documentation, blogs, marketing sites, and knowledge bases. Host them anywhere, or on bxSites Cloud.">
-	<meta property="og:description" content="bxSites is the AI-first static site generator. It turns Markdown into fast, themed, searchable websites for documentation, blogs, marketing sites, and knowledge bases. Host them anywhere, or on bxSites Cloud.">
+	<meta name="description" content="bxSites is the AI-first static site generator. It turns Markdown into fast, themed, searchable websites for documentation, blogs, marketing sites, and knowledge bases. Host them anywhere.">
+	<meta property="og:description" content="bxSites is the AI-first static site generator. It turns Markdown into fast, themed, searchable websites for documentation, blogs, marketing sites, and knowledge bases. Host them anywhere.">
 
 
 	<meta property="og:image" content="/theme/vuepress/assets/og-image.png">
@@ -141,7 +141,7 @@
 
 Home</h1>
 
-	<p class="page-summary">bxSites is the AI-first static site generator. It turns Markdown into fast, themed, searchable websites for documentation, blogs, marketing sites, and knowledge bases. Host them anywhere, or on bxSites Cloud.</p>
+	<p class="page-summary">bxSites is the AI-first static site generator. It turns Markdown into fast, themed, searchable websites for documentation, blogs, marketing sites, and knowledge bases. Host them anywhere.</p>
 
 
 
@@ -151,128 +151,54 @@ Home</h1>
 				<!--
 	This page renders through docs/.overrides/bootstrap/home.bxm (the
 	`layout: home` above), which hardcodes the whole page and never
-	includes this file's own rendered body - everything below is kept,
-	unused, as the starting point for reverting to the normal layout.bxm +
-	page.bxm rendering if `layout: home` is ever removed.
+	includes this file's own rendered body. The body below is still used:
+	it is what llms.txt, the search index and "Copy page as Markdown" read,
+	so it is kept short and current.
 -->
-<div class="bxsites-hero">
-	<picture><source type="image/webp" srcset="/theme/vuepress/assets/home-banner-400w.5e7f696c.webp 400w, /theme/vuepress/assets/home-banner-800w.5e7f696c.webp 800w, /theme/vuepress/assets/home-banner-1200w.5e7f696c.webp 1200w, /theme/vuepress/assets/home-banner-1536w.5e7f696c.webp 1536w" sizes="(min-width: 800px) 800px, 100vw"><img src="/theme/vuepress/assets/home-banner.jpg" srcset="/theme/vuepress/assets/home-banner-400w.5e7f696c.jpg 400w, /theme/vuepress/assets/home-banner-800w.5e7f696c.jpg 800w, /theme/vuepress/assets/home-banner-1200w.5e7f696c.jpg 1200w" sizes="(min-width: 800px) 800px, 100vw" class="bxsites-hero__banner"  alt="BxSites - Write. Build. Publish Beautiful Docs. The official documentation engine for BoxLang. Markdown Powered, Beautiful Themes, Blazing Fast Search, Developer Focused."></picture>
-	<div class="bxsites-hero__actions">
-		<a class="bxsites-hero__btn bxsites-hero__btn--primary" href="/theme/vuepress/getting-started/index.html">Get Started</a>
-		<a class="bxsites-hero__btn bxsites-hero__btn--secondary" href="https://github.com/ortus-boxlang/bx-sites">⭐ Star us on GitHub</a>
-	</div>
-</div>
-<p>This very site is built by <strong>BxSites</strong>, from the Markdown files in this
-repository's own <code>docs/</code> folder.</p>
-<p>BxSites isn't only for reference documentation - it's a general-purpose
-<strong>static site generator</strong>. A marketing site, a blog, a knowledge base, a
-product site, a personal site: anything you can write in Markdown builds
-the same way, through the same themes, search, and i18n. Content lives in
-<code>docs/</code> by default, or <code>src/</code> for a project that reads more like a website
-than &quot;docs&quot; - every command works the same either way. Where content
-actually lives is itself configurable, too - any folder name, or the
-whole repository with no subfolder at all - see
-<a href="/theme/vuepress/guides/content-source/index.html">Content Source</a>.</p>
-<div class="bxsites-cards"><div class="bxsites-card"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,88H152V32Z" opacity="0.2"/><path d="M216,120V88a8,8,0,0,0-2.34-5.66l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40v80a8,8,0,0,0,16,0V40h88V88a8,8,0,0,0,8,8h48v24a8,8,0,0,0,16,0ZM160,51.31,188.69,80H160ZM68,160v48a8,8,0,0,1-16,0V192H32v16a8,8,0,0,1-16,0V160a8,8,0,0,1,16,0v16H52V160a8,8,0,0,1,16,0Zm56,0a8,8,0,0,1-8,8h-8v40a8,8,0,0,1-16,0V168H84a8,8,0,0,1,0-16h32A8,8,0,0,1,124,160Zm72,0v48a8,8,0,0,1-16,0V184l-9.6,12.8a8,8,0,0,1-12.8,0L148,184v24a8,8,0,0,1-16,0V160a8,8,0,0,1,14.4-4.8L164,178.67l17.6-23.47A8,8,0,0,1,196,160Zm56,48a8,8,0,0,1-8,8H216a8,8,0,0,1-8-8V160a8,8,0,0,1,16,0v40h20A8,8,0,0,1,252,208Z"/></svg></div><div class="bxsites-card__title">Markdown in, static HTML out</div><div class="bxsites-card__body"><p>Point it at a <code>docs/</code> folder - or <code>src/</code>, if your project reads more like
-a website than &quot;docs&quot; - and it renders a complete site into <code>site/</code>, no
-server required to host it.</p>
-</div></div><div class="bxsites-card"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M64,112v32a8,8,0,0,1-8,8H24a8,8,0,0,1-8-8V112a8,8,0,0,1,8-8H56A8,8,0,0,1,64,112ZM208,40H160a8,8,0,0,0-8,8V96a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm0,112H160a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V160A8,8,0,0,0,208,152Z" opacity="0.2"/><path d="M160,112h48a16,16,0,0,0,16-16V48a16,16,0,0,0-16-16H160a16,16,0,0,0-16,16V64H128a24,24,0,0,0-24,24v32H72v-8A16,16,0,0,0,56,96H24A16,16,0,0,0,8,112v32a16,16,0,0,0,16,16H56a16,16,0,0,0,16-16v-8h32v32a24,24,0,0,0,24,24h16v16a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V160a16,16,0,0,0-16-16H160a16,16,0,0,0-16,16v16H128a8,8,0,0,1-8-8V88a8,8,0,0,1,8-8h16V96A16,16,0,0,0,160,112ZM56,144H24V112H56v32Zm104,16h48v48H160Zm0-112h48V96H160Z"/></svg></div><div class="bxsites-card__title">Folder structure is nav structure</div><div class="bxsites-card__body"><p>Nest folders and files under <code>docs/</code> (or <code>src/</code>) and the navigation builds
-itself, in the order you set via frontmatter.</p>
-</div></div><a class="bxsites-card" href="/theme/vuepress/guides/themes/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,127.17a96.48,96.48,0,0,1-2.39,22.18A24,24,0,0,1,198.21,168H152a24,24,0,0,0-24,24,24,24,0,0,1-32,22.61C58.73,201.44,32,169.81,32,128a96,96,0,0,1,95-96C179.84,31.47,223.55,74.35,224,127.17Z" opacity="0.2"/><path d="M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89Zm13,93.71A15.89,15.89,0,0,1,198.21,160H152a32,32,0,0,0-32,32,16,16,0,0,1-21.31,15.07C62.49,194.3,40,164,40,128a88,88,0,0,1,87.09-88h.9a88.35,88.35,0,0,1,88,87.25A88.86,88.86,0,0,1,213.81,147.6ZM140,76a12,12,0,1,1-12-12A12,12,0,0,1,140,76ZM96,100A12,12,0,1,1,84,88,12,12,0,0,1,96,100Zm0,56a12,12,0,1,1-12-12A12,12,0,0,1,96,156Zm88-56a12,12,0,1,1-12-12A12,12,0,0,1,184,100Z"/></svg></div><div class="bxsites-card__title">Ten built-in themes</div><div class="bxsites-card__body"><p>A full gallery - <code>bootstrap</code>, <code>material</code>, <code>tailwind</code>, and seven more inspired
-by Docsy, Stripe, Docusaurus, Just the Docs, VuePress, GitBook and Notion -
-all overridable with your own theme.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/search/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M192,112a80,80,0,1,1-80-80A80,80,0,0,1,192,112Z" opacity="0.2"/><path d="M229.66,218.34,179.6,168.28a88.21,88.21,0,1,0-11.32,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg></div><div class="bxsites-card__title">Static, client-side search</div><div class="bxsites-card__body"><p>A MiniSearch-powered search box (fuzzy matching, prefix search) plus a
-Cmd/Ctrl+K command palette, wired against a search index built at <code>build</code>
-time - no server dependency.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/blog/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></svg></div><div class="bxsites-card__title">A blog, out of the box</div><div class="bxsites-card__body"><p>Drop posts under <code>docs/blog/posts/</code> and get authors, categories, year
-archives, RSS feeds, and per-post featured images - zero config required.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/themes/index.html#air-gapped-offline-sites"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M238.2,87.69l-104,125.43a8,8,0,0,1-12.3,0L17.8,87.69a7.79,7.79,0,0,1,1.31-11.21,180.75,180.75,0,0,1,217.78,0A7.79,7.79,0,0,1,238.2,87.69Z" opacity="0.2"/><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38l4.55,5A187.93,187.93,0,0,0,14.28,70.1,15.93,15.93,0,0,0,8.11,80.91,15.65,15.65,0,0,0,11.65,92.8l104,125.43A15.93,15.93,0,0,0,128,224h0a15.93,15.93,0,0,0,12.31-5.77l28.1-33.88,33.67,37a8,8,0,1,0,11.84-10.76ZM128,208,24.09,82.74A171.5,171.5,0,0,1,57.91,62.79l99.63,109.6ZM244.35,92.8l-49.42,59.58a8,8,0,0,1-12.32-10.21l49.3-59.43A170.76,170.76,0,0,0,128,48a175.15,175.15,0,0,0-32.39,3,8,8,0,1,1-3-15.72A190.62,190.62,0,0,1,128,32,186.67,186.67,0,0,1,241.72,70.1a15.93,15.93,0,0,1,6.17,10.81A15.65,15.65,0,0,1,244.35,92.8Z"/></svg></div><div class="bxsites-card__title">Fast, air-gapped by default</div><div class="bxsites-card__body"><p>Fingerprinted CSS/JS bundling and responsive images out of the box, plus
-Bootstrap, highlight.js, Alpine.js, MiniSearch and (opt-in) Mermaid all
-vendored - a built site needs zero outbound requests by default.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/plugins/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M204,168a28,28,0,0,0,12-2.69V208a8,8,0,0,1-8,8H64a8,8,0,0,1-8-8V165.31a28,28,0,1,1,0-50.62V72a8,8,0,0,1,8-8h46.69a28,28,0,1,1,50.61,0H208a8,8,0,0,1,8,8v42.69A28,28,0,1,0,204,168Z" opacity="0.2"/><path d="M220.27,158.54a8,8,0,0,0-7.7-.46,20,20,0,1,1,0-36.16A8,8,0,0,0,224,114.69V72a16,16,0,0,0-16-16H171.78a35.36,35.36,0,0,0,.22-4,36.15,36.15,0,0,0-11.36-26.25,36,36,0,0,0-60.55,23.63,36.56,36.56,0,0,0,.14,6.62H64A16,16,0,0,0,48,72v32.22a35.36,35.36,0,0,0-4-.22,36.12,36.12,0,0,0-26.24,11.36,35.7,35.7,0,0,0-9.69,27,36.08,36.08,0,0,0,33.31,33.6,36.56,36.56,0,0,0,6.62-.14V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V165.31A8,8,0,0,0,220.27,158.54ZM208,208H64V165.31a8,8,0,0,0-11.43-7.23,20,20,0,1,1,0-36.16A8,8,0,0,0,64,114.69V72h46.69a8,8,0,0,0,7.23-11.43,20,20,0,1,1,36.16,0A8,8,0,0,0,161.31,72H208v32.23a35.68,35.68,0,0,0-6.62-.14A36,36,0,0,0,204,176a35.36,35.36,0,0,0,4-.22Z"/></svg></div><div class="bxsites-card__title">A real plugin system</div><div class="bxsites-card__body"><p>A plugin is just another installed BoxLang module - no separate plugin API
-to learn.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/plugins/index.html#installing-a-published-plugin"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,129.09V232a8,8,0,0,1-3.84-1l-88-48.18a8,8,0,0,1-4.16-7V80.18a8,8,0,0,1,.7-3.25Z" opacity="0.2"/><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"/></svg></div><div class="bxsites-card__title">Plugins &amp; themes, published on ForgeBox</div><div class="bxsites-card__body"><p><code>install:plugin</code> and <code>install:theme</code> download a published package straight
-into your project - browse <code>bxsites-plugins</code> and <code>bxsites-themes</code> on
-ForgeBox.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/theme-import/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,80v96H48V80Z" opacity="0.2"/><path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"/></svg></div><div class="bxsites-card__title">Import an existing theme</div><div class="bxsites-card__body"><p><code>theme:import --source=mkdocs|jekyll|hugo</code> converts another generator's own
-theme templates into a bx-sites scaffold to build on, instead of starting
-from scratch.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48V152a8,8,0,0,1-8,8H168v48a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V104a8,8,0,0,1,8-8H88V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2"/><path d="M224,48V152a16,16,0,0,1-16,16H99.31l10.35,10.34a8,8,0,0,1-11.32,11.32l-24-24a8,8,0,0,1,0-11.32l24-24a8,8,0,0,1,11.32,11.32L99.31,152H208V48H96v8a8,8,0,0,1-16,0V48A16,16,0,0,1,96,32H208A16,16,0,0,1,224,48ZM168,192a8,8,0,0,0-8,8v8H48V104H156.69l-10.35,10.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L156.69,88H48a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16H160a16,16,0,0,0,16-16v-8A8,8,0,0,0,168,192Z"/></svg></div><div class="bxsites-card__title">Migrate from GitBook, mkdocs, a zip, or Notion</div><div class="bxsites-card__body"><p><code>bxSites migrate --from=gitbook|mkdocs|markdown-zip|notion</code> converts an
-existing export or project into a working bx-sites project in one command.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/deployment/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,128a80,80,0,0,1-80,80H72A56,56,0,1,1,85.92,97.74l0,.1A80,80,0,0,1,240,128Z" opacity="0.2"/><path d="M178.34,165.66,160,147.31V208a8,8,0,0,1-16,0V147.31l-18.34,18.35a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,0l32,32a8,8,0,0,1-11.32,11.32ZM160,40A88.08,88.08,0,0,0,81.29,88.68,64,64,0,1,0,72,216h40a8,8,0,0,0,0-16H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.12A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,100.8,66,8,8,0,0,0,3.2,15.34,7.9,7.9,0,0,0,3.2-.68A88,88,0,0,0,160,40Z"/></svg></div><div class="bxsites-card__title">Ship it anywhere</div><div class="bxsites-card__body"><p><code>bxSites deploy</code> ships the built site straight to S3, Azure, GCS, Firebase,
-FTP/SFTP, rsync, Cloudflare Pages, or GitHub Pages - or
-<code>bxSites package</code> zips it into a single archive instead.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/variables-and-functions/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,40V200a16,16,0,0,1-16,16H56V56A16,16,0,0,1,72,40Z" opacity="0.2"/><path d="M208,40a8,8,0,0,1-8,8H170.71a24,24,0,0,0-23.62,19.71L137.59,120H184a8,8,0,0,1,0,16H134.68l-10,55.16A40,40,0,0,1,85.29,224H56a8,8,0,0,1,0-16H85.29a24,24,0,0,0,23.62-19.71l9.5-52.29H72a8,8,0,0,1,0-16h49.32l10-55.16A40,40,0,0,1,170.71,32H200A8,8,0,0,1,208,40Z"/></svg></div><div class="bxsites-card__title">Reusable variables &amp; magic functions</div><div class="bxsites-card__body"><p><code>{{ dotted.path }}</code> pulls from <code>bxsites.yaml</code>'s own <code>variables</code> block;
-<code>{{ $name(args) }}</code> calls a small BoxLang helper straight from Markdown -
-no plugin, no wiring.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/content-blocks/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z" opacity="0.2"/><path d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"/></svg></div><div class="bxsites-card__title">Rich content blocks</div><div class="bxsites-card__body"><p>Tables, buttons, prompts, expandables, tabs, and embedded OpenAPI specs -
-a GitBook-style block library on top of plain Markdown.</p>
-</div></a></div>
-<h2 id="see-it-dont-just-read-about-it"><a href="#see-it-dont-just-read-about-it" id="see-it-dont-just-read-about-it" name="see-it-dont-just-read-about-it" class="anchor"></a>See it, don't just read about it</h2>
-<p>BxSites' own Markdown toolkit, in action right here on the homepage - not a
-screenshot, the real thing:</p>
-<div class="bxsites-stepper"><div class="bxsites-step"><div class="bxsites-step__marker">1</div><div class="bxsites-step__content"><div class="bxsites-step__title">Install</div><p><code>install-bx-module bx-sites</code></p>
-</div></div><div class="bxsites-step"><div class="bxsites-step__marker">2</div><div class="bxsites-step__content"><div class="bxsites-step__title">Scaffold</div><p><code>bxSites new</code></p>
-</div></div><div class="bxsites-step"><div class="bxsites-step__marker">3</div><div class="bxsites-step__content"><div class="bxsites-step__title">Build &amp; serve</div><p><code>bxSites serve</code></p>
-</div></div></div>
-<div class="bxsites-columns"><div class="bxsites-column"><svg xmlns="http://www.w3.org/2000/svg" class="adm-hidden">
-<symbol id="adm-tip">
-<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="m12.3 10c2.8-.7 4.2-3.8 2.1-7.4 8.1 3.2 7.5 18.1-2.6 18.4-8.1.2-9.8-11.4-4.4-14.8.2 3.3 2.8 4.3 4.9 3.8zm-3.2 5.8c.2 1.6 2.5 1.9 3.6 1.5 2.8-1 2.5-4 2.1-5.1-.8 1.4-1.3 1.7-2.2 2s-3.7-.7-3.5 1.6z" fill="currentColor"/>
-</svg>
-</symbol>
-</svg>
-<div class="adm-block adm-tip">
-<div class="adm-heading">
-<svg class="adm-icon"><use xlink:href="#adm-tip" /></svg><span>Callouts for every occasion</span>
-</div>
-<div class="adm-body">
-<p>Twelve canonical admonition types - <code>note</code>, <code>tip</code>, <code>warning</code>, <code>danger</code>
-and more - each with its own accent color, plus a <code>???</code> collapsible
-variant. See <a href="/theme/vuepress/guides/markdown/index.html#admonitions">Markdown Extensions</a>.</p>
-</div>
-</div>
-</div><div class="bxsites-column"><svg xmlns="http://www.w3.org/2000/svg" class="adm-hidden">
-<symbol id="adm-faq">
-<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-<path d="m20.4 12.2c0 4.5-3.7 8.2-8.2 8.2s-8.2-3.7-8.2-8.2 3.7-8.2 8.2-8.2 8.2 3.7 8.2 8.2zm-4.2-2.9c-.1-1.3-1-2.5-2.3-2.9-.8-.2-1.6-.1-2.4.1-.6.1-1.5.2-1.8.6-.4.5.2 1 .6 1.3.6.4 1.1-.1 1.8-.3s3-.7 2.4.8c-.5 1.1-2 1.9-3 2.6-.4.3-.9.6-1.2 1-.5.6.1 1 .7 1.4.4.3.9.2 1.2-.1.5-.5 1-.9 1.6-1.3 1.1-.7 2.5-1.6 2.4-3.2-.2-1.3 0 .7 0 0zm-2.8 6.8c-.3-.5-1.3-1.3-1.9-1.1-.4.1-.4.4-.5.8-.1.2-.4.6-.3.8.1.4 1.5 1.3 1.9 1 .1-.1.9-1.4.8-1.5 0-.1.1.1 0 0z" fill="currentColor"/>
-</svg>
-</symbol>
-</svg>
-<div class="adm-block adm-faq">
-<div class="adm-heading">
-<svg class="adm-icon"><use xlink:href="#adm-faq" /></svg><span>Content tabs, math, diagrams</span>
-</div>
-<div class="adm-body">
-<p>Grouped code tabs, KaTeX math, Mermaid diagrams, footnotes and
-definition lists all ship out of the box - see
-<a href="/theme/vuepress/guides/markdown/index.html">Markdown Extensions</a>.</p>
-</div>
-</div>
-</div></div>
+<h1 id="bxsites"><a href="#bxsites" id="bxsites" name="bxsites" class="anchor"></a>bxSites</h1>
+<p>bxSites is the AI-first static site generator for BoxLang. It turns Markdown
+into fast, themed, searchable sites for documentation, blogs, marketing
+sites and knowledge bases, and builds machine-readable context (<code>llms.txt</code>,
+an MCP manifest) alongside the human-readable site. Host it anywhere.</p>
+<p>This very site is built by bxSites, from the Markdown files in this
+repository's own <code>docs/</code> folder. Content lives in <code>docs/</code> by default, or
+<code>src/</code>, or any folder you choose - see <a href="/theme/vuepress/guides/content-source/index.html">Content Source</a>.</p>
+<h2 id="quick-start"><a href="#quick-start" id="quick-start" name="quick-start" class="anchor"></a>Quick start</h2>
+<pre><code class="language-bash">install-bx-module bx-sites
+bxSites new
+bxSites serve
+</code></pre>
+<h2 id="what-you-get"><a href="#what-you-get" id="what-you-get" name="what-you-get" class="anchor"></a>What you get</h2>
+<ul>
+<li><strong>Markdown in, static HTML out.</strong> Folder structure is the navigation.</li>
+<li><strong><a href="/theme/vuepress/guides/themes/index.html">Ten built-in themes</a></strong>, all overridable with your own.</li>
+<li><strong><a href="/theme/vuepress/guides/search/index.html">Static, client-side search</a></strong> with a Cmd/Ctrl+K command palette.</li>
+<li><strong><a href="/theme/vuepress/guides/blog/index.html">A blog</a></strong> with authors, categories, archives and RSS.</li>
+<li><strong>Air-gapped by default:</strong> a built site needs zero outbound requests.</li>
+<li><strong><a href="/theme/vuepress/guides/plugins/index.html">Plugins</a> and themes</strong> installed from ForgeBox.</li>
+<li><strong><a href="/theme/vuepress/guides/migrating-from-gitbook/index.html">Migration</a></strong> from GitBook, mkdocs, a Markdown zip or Notion.</li>
+<li><strong><a href="/theme/vuepress/guides/deployment/index.html">Deployment</a></strong> to S3, Azure, GCS, Firebase, FTP/SFTP, rsync, Cloudflare Pages or GitHub Pages.</li>
+<li><strong><a href="/theme/vuepress/guides/variables-and-functions/index.html">Variables and magic functions</a></strong> and <strong><a href="/theme/vuepress/guides/content-blocks/index.html">rich content blocks</a></strong>.</li>
+<li><strong><a href="/theme/vuepress/guides/gradle-plugin/index.html">Gradle</a> and <a href="/theme/vuepress/guides/maven-plugin/index.html">Maven</a> plugins</strong> to build docs with your project.</li>
+</ul>
 <h2 id="where-to-go-next"><a href="#where-to-go-next" id="where-to-go-next" name="where-to-go-next" class="anchor"></a>Where to go next</h2>
-<div class="bxsites-cards"><a class="bxsites-card" href="/theme/vuepress/getting-started/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M184,120v61.65a8,8,0,0,1-2.34,5.65l-34.35,34.35a8,8,0,0,1-13.57-4.53L128,176ZM136,72H74.35a8,8,0,0,0-5.65,2.34L34.35,108.69a8,8,0,0,0,4.53,13.57L80,128ZM40,216c37.65,0,50.69-19.69,54.56-28.18L68.18,161.44C59.69,165.31,40,178.35,40,216Z" opacity="0.2"/><path d="M223.85,47.12a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.41,27.07L132.69,64H74.36A15.91,15.91,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A15.91,15.91,0,0,0,192,181.64V123.31l4.77-4.77C223.45,91.86,224.6,59.71,223.85,47.12ZM74.36,80h42.33L77.16,119.52,40,114.34Zm74.41-9.45a76.65,76.65,0,0,1,59.11-22.47,76.46,76.46,0,0,1-22.42,59.16L128,164.68,91.32,128ZM176,181.64,141.67,216l-5.19-37.17L176,139.31Zm-74.16,9.5C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Z"/></svg></div><div class="bxsites-card__title">Getting Started</div><div class="bxsites-card__body"><p>Install, scaffold a project, and build and serve it.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/cli-reference/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,56V200a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H216A8,8,0,0,1,224,56Z" opacity="0.2"/><path d="M128,128a8,8,0,0,1-3,6.25l-40,32a8,8,0,1,1-10-12.5L107.19,128,75,102.25a8,8,0,1,1,10-12.5l40,32A8,8,0,0,1,128,128Zm48,24H136a8,8,0,0,0,0,16h40a8,8,0,0,0,0-16Zm56-96V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM216,200V56H40V200H216Z"/></svg></div><div class="bxsites-card__title">CLI Reference</div><div class="bxsites-card__body"><p>Every verb and its options.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/configuration/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M230.1,108.76,198.25,90.62c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.61,104.61,0,0,0,162,32L130,49.89c-1.34,0-2.69,0-4,0L94,32A104.58,104.58,0,0,0,59.89,51.25l-.16,36c-.7,1.12-1.37,2.26-2,3.41l-31.84,18.1a99.15,99.15,0,0,0,0,38.46l31.85,18.14c.64,1.16,1.31,2.29,2,3.41l.12,36A104.61,104.61,0,0,0,94,224l32-17.87c1.34,0,2.69,0,4,0L162,224a104.58,104.58,0,0,0,34.08-19.25l.16-36c.7-1.12,1.37-2.26,2-3.41l31.84-18.1A99.15,99.15,0,0,0,230.1,108.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z" opacity="0.2"/><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.1,8.1,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8,8,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></svg></div><div class="bxsites-card__title">Configuration</div><div class="bxsites-card__body"><p>The full <code>bxsites.yaml</code> reference.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/markdown/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,64V192a8,8,0,0,1-8,8H24a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H232A8,8,0,0,1,240,64Z" opacity="0.2"/><path d="M232,48H24A16,16,0,0,0,8,64V192a16,16,0,0,0,16,16H232a16,16,0,0,0,16-16V64A16,16,0,0,0,232,48Zm0,144H24V64H232V192ZM128,104v48a8,8,0,0,1-16,0V123.31L93.66,141.66a8,8,0,0,1-11.32,0L64,123.31V152a8,8,0,0,1-16,0V104a8,8,0,0,1,13.66-5.66L88,124.69l26.34-26.35A8,8,0,0,1,128,104Zm77.66,18.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L168,132.69V104a8,8,0,0,1,16,0v28.69l10.34-10.35A8,8,0,0,1,205.66,122.34Z"/></svg></div><div class="bxsites-card__title">Markdown Extensions</div><div class="bxsites-card__body"><p>Admonitions, tabs, cards, callouts, math and Mermaid diagrams.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/blog/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></svg></div><div class="bxsites-card__title">Blog</div><div class="bxsites-card__body"><p>Posts, authors, categories, archives, RSS, drafts, and a stats page.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/images/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,56V178.06l-39.72-39.72a8,8,0,0,0-11.31,0L147.31,164,97.66,114.34a8,8,0,0,0-11.32,0L32,168.69V56a8,8,0,0,1,8-8H216A8,8,0,0,1,224,56Z" opacity="0.2"/><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/></svg></div><div class="bxsites-card__title">Responsive Images &amp; Asset Pipeline</div><div class="bxsites-card__body"><p>Automatic image resizing/WebP, and fingerprinted CSS/JS bundling.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/guides/deployment/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,128a80,80,0,0,1-80,80H72A56,56,0,1,1,85.92,97.74l0,.1A80,80,0,0,1,240,128Z" opacity="0.2"/><path d="M178.34,165.66,160,147.31V208a8,8,0,0,1-16,0V147.31l-18.34,18.35a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,0l32,32a8,8,0,0,1-11.32,11.32ZM160,40A88.08,88.08,0,0,0,81.29,88.68,64,64,0,1,0,72,216h40a8,8,0,0,0,0-16H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.12A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,100.8,66,8,8,0,0,0,3.2,15.34,7.9,7.9,0,0,0,3.2-.68A88,88,0,0,0,160,40Z"/></svg></div><div class="bxsites-card__title">Deployment</div><div class="bxsites-card__body"><p><code>deploy</code>/<code>package</code>, and the built-in GitHub Actions workflow.</p>
-</div></a><a class="bxsites-card" href="/theme/vuepress/releases/index.html"><div class="bxsites-card__icon"><svg class="bxsites-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M237.66,153,153,237.66a8,8,0,0,1-11.31,0L42.34,138.34A8,8,0,0,1,40,132.69V40h92.69a8,8,0,0,1,5.65,2.34l99.32,99.32A8,8,0,0,1,237.66,153Z" opacity="0.2"/><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/></svg></div><div class="bxsites-card__title">Releases</div><div class="bxsites-card__body"><p>Versioning policy and what's new per release.</p>
-</div></a></div>
+<ul>
+<li><a href="/theme/vuepress/getting-started/index.html">Getting Started</a></li>
+<li><a href="/theme/vuepress/cli-reference/index.html">CLI Reference</a></li>
+<li><a href="/theme/vuepress/configuration/index.html">Configuration</a></li>
+<li><a href="/theme/vuepress/guides/markdown/index.html">Markdown Extensions</a></li>
+<li><a href="/theme/vuepress/releases/index.html">Releases</a></li>
+</ul>
 <h2 id="need-a-hand-building-your-site"><a href="#need-a-hand-building-your-site" id="need-a-hand-building-your-site" name="need-a-hand-building-your-site" class="anchor"></a>Need a hand building your site?</h2>
-<p>BxSites is free and open source - but if you'd rather have the team who
+<p>BxSites is free and open source. If you would rather have the team who
 builds it do the work, <a href="https://www.ortussolutions.com">Ortus Solutions</a>
-offers professional services and consulting for documentation sites,
-migrations, and any other static site built with BxSites.</p>
-<div class="bxsites-hero__actions">
-	<a class="bxsites-hero__btn bxsites-hero__btn--primary" href="mailto:consulting@ortussolutions.com">Email consulting@ortussolutions.com</a>
-	<a class="bxsites-hero__btn bxsites-hero__btn--secondary" href="/theme/vuepress/services/index.html">Consulting & Professional Services</a>
-</div>
+offers professional services and consulting. See
+<a href="/theme/vuepress/services/index.html">Consulting &amp; Professional Services</a>, or email
+<a href="mailto:consulting@ortussolutions.com">consulting@ortussolutions.com</a>.</p>
 
 			</div>
 
-	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/index.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/vuepress/index.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 5&#x3a;19&#x3a;42 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Home&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fvuepress%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/index.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/vuepress/index.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 6&#x3a;10&#x3a;21 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Home&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fvuepress%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 
 			</article>
 

@@ -529,6 +529,11 @@ un'interfaccia personalizzata invece.
 
 ## Moduli di contatto
 
+!!! note "bxSites Cloud arriverà presto"
+    bxSites Cloud non è ancora disponibile, quindi ciò che descrive questa
+    sezione funzionerà solo dopo il lancio. Tutto il resto di bxSites
+    funziona oggi su qualsiasi host.
+
 > **Funzionalità premium.** Un blocco `::: contact-form` viene sempre
 > renderizzato come un modulo reale e completo - campi, etichette,
 > pulsante di invio, tutto - ma *l'invio* funziona solo quando il piano
@@ -572,6 +577,11 @@ non vede né compila mai - lo usa il filtro antispam di bxSites Cloud,
 senza bisogno di configurazione qui.
 
 ## Commenti
+
+!!! note "bxSites Cloud arriverà presto"
+    bxSites Cloud non è ancora disponibile, quindi ciò che descrive questa
+    sezione funzionerà solo dopo il lancio. Tutto il resto di bxSites
+    funziona oggi su qualsiasi host.
 
 > **Funzionalità premium.** `::: comments` monta sulla pagina un thread
 > di commenti dei visitatori dal vivo e moderato - richiede un account

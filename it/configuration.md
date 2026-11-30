@@ -467,6 +467,11 @@ Quale UI di ricerca `search: true` attiva:
 
 ## `mcp`
 
+!!! note "bxSites Cloud arriverà presto"
+    bxSites Cloud non è ancora disponibile, quindi ciò che descrive questa
+    sezione funzionerà solo dopo il lancio. Tutto il resto di bxSites
+    funziona oggi su qualsiasi host.
+
 `false` (predefinito) lo salta del tutto. `true` scrive tre file a ogni
 `build` - un `mcp-index.json` completo e non troncato, un `mcp-nav.json`
 per ogni albero, e un `mcp-manifest.json` a livello di sito che elenca

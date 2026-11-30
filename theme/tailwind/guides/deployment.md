@@ -226,6 +226,11 @@ for the full, honest detail on this one's rough edges.
 
 ## The `publish` command
 
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
+
 [bxSites Cloud](https://bxsites.io) is a hosting SaaS built specifically
 for bxSites sites. `bxSites publish` builds the site and ships it there
 directly, over bxSites Cloud's own publish API - distinct from `deploy`'s

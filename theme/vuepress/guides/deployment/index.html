@@ -150,7 +150,17 @@ Deployment</h1>
 	<details class="bxsites-toc-mobile vp-toc--mobile"><summary class="vp-toc--mobile__summary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</summary><ul><li class="vp-toc__item vp-toc__item--2"><a href="#the-deploy-command">The deploy command</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#deploying-to-every-target-at-once">Deploying to every target at once</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#local">local</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#github-pages">github-pages</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#s3">s3</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#azure">azure</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#gcs">gcs</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#firebase">firebase</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#ftp--sftp">ftp &#x2f; sftp</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#rsync">rsync</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#cloudflare-pages">cloudflare-pages</a></li><li class="vp-toc__item vp-toc__item--2"><a href="#the-publish-command">The publish command</a></li><li class="vp-toc__item vp-toc__item--2"><a href="#the-package-command">The package command</a></li><li class="vp-toc__item vp-toc__item--2"><a href="#github-actions">GitHub Actions</a></li><li class="vp-toc__item vp-toc__item--2"><a href="#what-it-does">What it does</a></li><li class="vp-toc__item vp-toc__item--2"><a href="#one-time-setup">One-time setup</a></li><li class="vp-toc__item vp-toc__item--2"><a href="#using-this-for-your-own-project">Using this for your own project</a></li><li class="vp-toc__item vp-toc__item--2"><a href="#serving-from-a-project-pages-sub-path">Serving from a project Pages sub-path</a></li><li class="vp-toc__item vp-toc__item--2"><a href="#restricting-who-can-reach-your-site">Restricting who can reach your site</a></li></ul></details>
 
 				<div class="vp-content-body">
-				<h1 id="deployment"><a href="#deployment" id="deployment" name="deployment" class="anchor"></a>Deployment</h1>
+				<svg xmlns="http://www.w3.org/2000/svg" class="adm-hidden">
+<symbol id="adm-note">
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<g fill="currentColor">
+<path d="m15.4 5h4.5v2.7h-4.5z" transform="matrix(-.7071 -.7071 .7071 -.7071 25.7188 23.288)"/>
+<path d="m13.9 7 3.1 3.1-9.5 9.6-3.5.3.3-3.5z"/>
+</g>
+</svg>
+</symbol>
+</svg>
+<h1 id="deployment"><a href="#deployment" id="deployment" name="deployment" class="anchor"></a>Deployment</h1>
 <p><code>site/</code> is a plain static site - host it anywhere that serves static
 files. <a href="/theme/vuepress/cli-reference/index.html#deploy"><code>bxSites deploy</code></a> ships it there
 directly, in one command: S3 (and any S3-compatible service - DigitalOcean
@@ -307,6 +317,16 @@ for the full, honest detail on this one's rough edges.</p>
 }
 </code></pre>
 <h2 id="the-publish-command"><a href="#the-publish-command" id="the-publish-command" name="the-publish-command" class="anchor"></a>The <code>publish</code> command</h2>
+<div class="adm-block adm-note">
+<div class="adm-heading">
+<svg class="adm-icon"><use xlink:href="#adm-note" /></svg><span>bxSites Cloud is coming soon</span>
+</div>
+<div class="adm-body">
+<p>bxSites Cloud is not available yet, so what this section describes will
+only work once it launches. Everything else in bxSites works on any host
+today.</p>
+</div>
+</div>
 <p><a href="https://bxsites.io">bxSites Cloud</a> is a hosting SaaS built specifically
 for bxSites sites. <code>bxSites publish</code> builds the site and ships it there
 directly, over bxSites Cloud's own publish API - distinct from <code>deploy</code>'s
@@ -439,7 +459,7 @@ on wherever <code>site/</code> ends up being served.</p>
 
 			</div>
 
-	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/guides/deployment.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/vuepress/guides/deployment.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 5&#x3a;19&#x3a;42 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Deployment&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fvuepress%2Fguides%2Fdeployment%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/guides/deployment.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/vuepress/guides/deployment.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 6&#x3a;10&#x3a;21 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Deployment&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fvuepress%2Fguides%2Fdeployment%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 
 			</article>
 

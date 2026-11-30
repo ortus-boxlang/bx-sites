@@ -518,6 +518,11 @@ Welche Such-UI `search: true` verdrahtet:
 
 ## `mcp`
 
+!!! note "bxSites Cloud kommt bald"
+    bxSites Cloud ist noch nicht verfügbar. Was dieser Abschnitt beschreibt,
+    funktioniert erst nach dem Start. Alles andere in bxSites funktioniert
+    heute schon auf jedem Host.
+
 `false` (Standard) überspringt es vollständig. `true` schreibt bei jedem
 `build` drei Dateien - eine vollständige, unabgeschnittene
 `mcp-index.json`, eine `mcp-nav.json` pro Baum und eine websiteweite
