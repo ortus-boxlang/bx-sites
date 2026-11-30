@@ -144,6 +144,48 @@ class extends="testbox.system.BaseSpec" {
 				} ).toThrow( "BxSites.ProjectAlreadyExists" );
 			} );
 
+			it( "findExistingConfig() names the config a folder already has, or returns an empty string", function() {
+				var dir = newTargetDir();
+				expect( scaffolder.findExistingConfig( dir ) ).toBe( "" );
+
+				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "toml" );
+
+				expect( scaffolder.findExistingConfig( dir ) ).toBe( "bxsites.toml" );
+				expect( scaffolder.findExistingConfig( dir & "/" ) ).toBe( "bxsites.toml" );
+			} );
+
+			it( "replaces the config and index page when overwrite is true, and leaves other pages alone", function() {
+				var dir = newTargetDir();
+				scaffolder.scaffold( dir, "Old Name", "bootstrap" );
+				fileWrite( dir & "/docs/index.md", "hand written" );
+				fileWrite( dir & "/docs/guide.md", "keep me" );
+
+				scaffolder.scaffold( dir, "New Name", "slate", "", "yaml", "docs", true );
+
+				expect( fileRead( dir & "/bxsites.yaml" ) ).toInclude( "New Name" );
+				expect( fileRead( dir & "/docs/index.md" ) ).notToBe( "hand written" );
+				expect( fileRead( dir & "/docs/guide.md" ) ).toBe( "keep me" );
+			} );
+
+			it( "removes the old config when overwrite switches formats, so only one config remains", function() {
+				var dir = newTargetDir();
+				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "json" );
+
+				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "yaml", "docs", true );
+
+				expect( fileExists( dir & "/bxsites.yaml" ) ).toBeTrue();
+				expect( fileExists( dir & "/bxsites.json" ) ).toBeFalse();
+			} );
+
+			it( "still refuses by default, even for a bxsites.toml", function() {
+				var dir = newTargetDir();
+				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "toml" );
+
+				expect( function() {
+					scaffolder.scaffold( dir, "My Site", "bootstrap" );
+				} ).toThrow( "BxSites.ProjectAlreadyExists" );
+			} );
+
 			it( "refuses to scaffold bxsites.yaml over a project that already has a bxsites.json", function() {
 				var dir = newTargetDir();
 				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "json" );
