@@ -304,7 +304,7 @@ class {
 			'| `link-preview` | `::: link-preview url="..." title="..." :::` | External link card, manual fields |',
 			'| `prompt` | `::: prompt description="..." expanded="preview"` ... `:::` | Copyable AI-prompt box |',
 			'| `updates` / `update` | `::: updates` -> `::: update date="YYYY-MM-DD"` | Changelog list + feed.xml |',
-			'| `include` | `::: include src="includes/notice.md" :::` | Splice raw markdown from another file |',
+			'| `include` | `::: include src="notice.md" :::` | Splice raw markdown from another file |',
 			'| `conditional` / `audience-switcher` | `::: conditional key="plan" value="pro"` ... `:::` | Client-side variant switching |',
 			'| `course` | `::: course id="getting-started" :::` | Numbered lesson index from `#arguments.source#/data/courses.yaml` |',
 			'| `for` | `::: for item in data.products` ... `:::` | Loop over `#arguments.source#/data/*.yaml|json` |',

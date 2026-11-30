@@ -171,6 +171,130 @@ class extends="testbox.system.BaseSpec" {
 				devServer.stopWatching();
 			} );
 
+			describe( "a failed build (BXSITES-50)", function() {
+
+				// A page whose `{{ }}` names a variable that doesn't exist: a real build-time error, raised
+				// after BuildPipeline has already wiped site/.
+				private function breakPage( required string root ) {
+					fileWrite( arguments.root & "/docs/index.md", "Broken {{ data.missing.key }}" );
+					var futureMillis = createObject( "java", "java.lang.System" ).currentTimeMillis() + 5000;
+					createObject( "java", "java.io.File" ).init( arguments.root & "/docs/index.md" ).setLastModified( futureMillis );
+				}
+
+				private function fixPage( required string root ) {
+					fileWrite( arguments.root & "/docs/index.md", "Fixed content" );
+					var futureMillis = createObject( "java", "java.lang.System" ).currentTimeMillis() + 10000;
+					createObject( "java", "java.io.File" ).init( arguments.root & "/docs/index.md" ).setLastModified( futureMillis );
+				}
+
+				it( "does not stop serve when the very first build fails: it starts, and reports the error", function() {
+					var root = newProject();
+					fileWrite( root & "/docs/index.md", "Broken {{ data.missing.key }}" );
+
+					var started = devServer.start( root, 0, "127.0.0.1" );
+
+					expect( started.url ).toInclude( "http://127.0.0.1:" );
+					var error = jsonDeserialize( get( started.url & "__bxsites/error" ).fileContent );
+					expect( error.error ).toInclude( "data.missing.key" );
+				} );
+
+				it( "answers / with an error page instead of a 404 when the failed build left no pages", function() {
+					var root = newProject();
+					fileWrite( root & "/docs/index.md", "Broken {{ data.missing.key }}" );
+					var started = devServer.start( root, 0, "127.0.0.1" );
+
+					var res = get( started.url );
+
+					expect( res.status_code ).toBe( 200 );
+					expect( res.fileContent ).toInclude( "Build failed" );
+					expect( res.fileContent ).toInclude( "data.missing.key" );
+					expect( res.fileContent ).toInclude( "__bxsites-live-reload.js" );
+				} );
+
+				it( "reports an empty error after a good build", function() {
+					var root = newProject();
+					var started = devServer.start( root, 0, "127.0.0.1" );
+
+					var error = jsonDeserialize( get( started.url & "__bxsites/error" ).fileContent );
+
+					expect( error.error ).toBe( "" );
+				} );
+
+				it( "keeps serving and reports the error when an edit breaks a site that built fine", function() {
+					var root = newProject();
+					var started = devServer.start( root, 0, "127.0.0.1" );
+					var versionBefore = devServer.getBuildVersion();
+
+					breakPage( root );
+					expect( devServer.checkAndRebuild() ).toBeTrue();
+
+					expect( devServer.getBuildVersion() ).toBe( versionBefore + 1 );
+					expect( jsonDeserialize( get( started.url & "__bxsites/error" ).fileContent ).error ).toInclude( "data.missing.key" );
+					expect( get( started.url & "__bxsites/version" ).status_code ).toBe( 200 );
+				} );
+
+				it( "recovers on its own once the file is fixed: no error, the page renders again", function() {
+					var root = newProject();
+					var started = devServer.start( root, 0, "127.0.0.1" );
+					breakPage( root );
+					devServer.checkAndRebuild();
+
+					fixPage( root );
+					devServer.checkAndRebuild();
+
+					expect( jsonDeserialize( get( started.url & "__bxsites/error" ).fileContent ).error ).toBe( "" );
+					expect( get( started.url & "index.html" ).fileContent ).toInclude( "<p>Fixed content</p>" );
+				} );
+
+				it( "recovers through the watcher too, with no poll loop", function() {
+					var root = newProject();
+					var started = devServer.start( root, 0, "127.0.0.1" );
+					devServer.startWatching();
+					breakPage( root );
+					var deadline = getTickCount() + 8000;
+					while ( devServer.getBuildVersion() < 2 && getTickCount() < deadline ) {
+						sleep( 100 );
+					}
+
+					fixPage( root );
+					while ( devServer.getBuildVersion() < 3 && getTickCount() < deadline + 8000 ) {
+						sleep( 100 );
+					}
+
+					expect( devServer.getBuildVersion() ).toBeGTE( 3 );
+					expect( jsonDeserialize( get( started.url & "__bxsites/error" ).fileContent ).error ).toBe( "" );
+					devServer.stopWatching();
+				} );
+
+				it( "gives the live-reload script an error banner that never reloads onto a missing page", function() {
+					var root = newProject();
+					var started = devServer.start( root, 0, "127.0.0.1" );
+
+					var script = get( started.url & "__bxsites-live-reload.js" ).fileContent;
+
+					expect( script ).toInclude( "/__bxsites/error" );
+					expect( script ).toInclude( "textContent" );
+					expect( script ).toInclude( "if ( !error && version !== lastVersion )" );
+				} );
+
+				it( "HTML-encodes the error text in the error page, since it can quote page content", function() {
+					makePublic( devServer, "errorPageHtml" );
+
+					var html = devServer.errorPageHtml( "<script>alert(1)</script>" );
+
+					expect( html ).notToInclude( "<script>alert(1)</script>" );
+					expect( html ).toInclude( "&lt;script&gt;" );
+				} );
+
+				it( "describes an error with its detail, and never as an empty string", function() {
+					makePublic( devServer, "describeError" );
+
+					expect( devServer.describeError( { message : "bad thing", detail : "in page x" } ) ).toBe( "bad thing in page x" );
+					expect( devServer.describeError( { message : "", detail : "", type : "Weird.Type" } ) ).toInclude( "Weird.Type" );
+				} );
+
+			} );
+
 		} );
 	}
 

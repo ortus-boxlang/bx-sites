@@ -146,7 +146,7 @@ _bxsites_complete() {
 			layout:new) flags="--name= --from= --theme= --projectRoot=" ;;
 			lint) flags="--projectRoot=" ;;
 			migrate) flags="--source= --from= --force --projectRoot=" ;;
-			new) flags="--theme= --name= --source= --docs --site --agents= --description= --format= --no-agents --projectRoot=" ;;
+			new) flags="--theme= --name= --source= --docs --site --agents= --force --description= --format= --no-agents --projectRoot=" ;;
 			package) flags="--output= --projectRoot=" ;;
 			page:new) flags="--path= --title= --description= --icon= --tags= --order= --projectRoot=" ;;
 			page:rename) flags="--from= --to= --projectRoot=" ;;

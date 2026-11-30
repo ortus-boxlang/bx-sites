@@ -130,6 +130,32 @@ class extends="testbox.system.BaseSpec" {
 				expect( result.frontmatter.description ).toBe( "Line one" & char( 10 ) & "Line two" );
 			} );
 
+
+			describe( "toBoolean() (BXSITES-53)", function() {
+
+				it( "returns the default for a missing, blank, or whitespace value", function() {
+					expect( parser.toBoolean( "", true ) ).toBeTrue();
+					expect( parser.toBoolean( "", false ) ).toBeFalse();
+					expect( parser.toBoolean( "   ", true ) ).toBeTrue();
+				} );
+
+				it( "reads true/false, yes/no and 1/0", function() {
+					expect( parser.toBoolean( true, false ) ).toBeTrue();
+					expect( parser.toBoolean( false, true ) ).toBeFalse();
+					expect( parser.toBoolean( "yes", false ) ).toBeTrue();
+					expect( parser.toBoolean( "no", true ) ).toBeFalse();
+					expect( parser.toBoolean( 1, false ) ).toBeTrue();
+					expect( parser.toBoolean( 0, true ) ).toBeFalse();
+				} );
+
+				it( "returns the default for a list, a struct, or a word that is not boolean-like", function() {
+					expect( parser.toBoolean( [ "a" ], true ) ).toBeTrue();
+					expect( parser.toBoolean( { a : 1 }, false ) ).toBeFalse();
+					expect( parser.toBoolean( "maybe", true ) ).toBeTrue();
+				} );
+
+			} );
+
 		} );
 	}
 

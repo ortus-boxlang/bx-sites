@@ -37,6 +37,10 @@ class {
 			fileCopy( defaultIndexPath, localeDir & "/index.md" )
 		}
 
+		// A locale resolves `::: include` against its own `includes/` (its partials are the
+		// translated ones), so give it the folder up front.
+		new "models.build.IncludesFolder@bxsites"().ensure( localeDir )
+
 		return { localeDir : localeDir, seededIndex : seededIndex }
 	}
 

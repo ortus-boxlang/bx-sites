@@ -140,6 +140,7 @@ complete -c bxSites -n '__bxsites_using_verb new' -l source -x -a 'docs src'
 complete -c bxSites -n '__bxsites_using_verb new' -l docs
 complete -c bxSites -n '__bxsites_using_verb new' -l site
 complete -c bxSites -n '__bxsites_using_verb new' -l agents -x -a 'agents none'
+complete -c bxSites -n '__bxsites_using_verb new' -l force
 complete -c bxSites -n '__bxsites_using_verb new' -l description -x
 complete -c bxSites -n '__bxsites_using_verb new' -l format -x -a 'yaml toml json'
 complete -c bxSites -n '__bxsites_using_verb new' -l no-agents
