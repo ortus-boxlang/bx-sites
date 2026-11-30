@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 * Home page ecosystem grid: BoxLang+ is replaced by BxAudio.
+* Home page stat strip: each stat has an icon.
 * The install command is now `bx-module install bx-sites` everywhere (docs, translations, versioned docs, CLI hints, `doctor`), replacing `install-bx-module`.
 * Home page: the install command is click-to-copy, the Markdown card shows `src/`, the "coming soon" Cloud section and its links are removed, and Search plus Versions and languages join Themes, AI ready and Deploy in a tabbed tour.
 * Home page, second pass: a calmer centered hero (rotating headline word, browser that cycles write, render, search and ship, and an animated pipeline with icons; motion pauses off screen and under reduced motion, no canvas), a ten stop tour with real screenshots of the rendered docs and an icon per stop, and install commands with copy buttons on the Agent Skills pack card (`npx skills add` and the ColdBox AI CLI).

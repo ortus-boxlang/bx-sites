@@ -1517,8 +1517,28 @@
 }
 
 .stat-strip > div {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
 	padding: 22px 28px;
 	border-right: 1px solid var(--border);
+}
+
+.stat-icon {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	color: var(--brand1);
+}
+
+.stat-icon svg {
+	width: 20px;
+	height: 20px;
 }
 
 .stat-strip > div:last-child {
@@ -2694,5 +2714,13 @@
 	.skills-cmds__cmd code {
 		white-space: normal;
 		word-break: break-all;
+	}
+}
+
+@media (max-width: 520px) {
+	.stat-strip > div {
+		flex-direction: column;
+		gap: 10px;
+		padding: 18px 16px;
 	}
 }
