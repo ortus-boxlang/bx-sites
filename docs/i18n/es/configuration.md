@@ -512,6 +512,11 @@ Qué interfaz de búsqueda conecta `search: true`:
 
 ## `mcp`
 
+!!! note "bxSites Cloud llegará pronto"
+    bxSites Cloud todavía no está disponible, así que lo que describe esta
+    sección solo funcionará cuando se lance. Todo lo demás en bxSites
+    funciona hoy en cualquier host.
+
 `false` (predeterminado) lo omite por completo. `true` escribe tres
 archivos en cada `build` - un `mcp-index.json` completo y sin truncar,
 un `mcp-nav.json` por árbol, y un `mcp-manifest.json` de todo el sitio

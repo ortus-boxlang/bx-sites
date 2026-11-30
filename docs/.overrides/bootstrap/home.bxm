@@ -197,7 +197,7 @@
 					<a href="#variables.basePath#blog/">Blog</a>
 				</bx:if>
 				<a href="#variables.basePath#guides/plugins/">Plugins</a>
-				<a href="https://bxsites.io/cloud" target="_blank" rel="noopener noreferrer">Cloud</a>
+				<a href="#variables.basePath###cloud">Cloud</a>
 			</nav>
 			<div class="bxh-navcta">
 				<!--- Search --->
@@ -238,7 +238,7 @@
 				<span class="eyebrow">The AI-first static site generator</span>
 				<h1>Markdown in.<br>A <span class="grad">blazing‑fast site</span> out.</h1>
 				<p class="lead">
-					<strong>bxSites</strong> turns Markdown into fast, themed, searchable sites that AI agents can read, write and query. Docs, blogs, marketing pages, knowledge bases. Host it anywhere, or on <a href="https://bxsites.io/cloud" target="_blank" rel="noopener noreferrer">bxSites Cloud</a>.
+					<strong>bxSites</strong> turns Markdown into fast, themed, searchable sites that AI agents can read, write and query. Docs, blogs, marketing pages, knowledge bases. Host it anywhere.
 				</p>
 				<div class="hero-actions">
 					<a class="bxh-btn bxh-btn-primary" href="#variables.basePath#getting-started/">Get Started &rarr;</a>
@@ -251,7 +251,7 @@
 				</div>
 			</div>
 			<div class="preview">
-				<div class="float-badge badge-1">#homeIcon( "search" )# search index built &middot; 42ms</div>
+				<div class="float-badge badge-1">#homeIcon( "search" )# search index built &middot; e.g. 42ms</div>
 				<div class="preview-card">
 					<div class="preview-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">yourproject.dev/docs</span></div>
 					<img class="preview-shot" src="#variables.basePath#assets/home/themes/bootstrap.png" width="1280" height="800" alt="A documentation page built with bxSites in dark mode, with the navigation tree on the left and the page's table of contents on the right">
@@ -317,7 +317,7 @@ your first site.</pre>
 				</div>
 				<div class="pipe-card">
 					<h3>Deploy</h3>
-					<div class="pipe-chips pipe-chips--row"><span>s3</span><span>azure</span><span>gcs</span><span>cloudflare-pages</span><span>github-pages</span><span>+3</span><span class="chip-cloud">bxSites Cloud</span></div>
+					<div class="pipe-chips pipe-chips--row"><span>s3</span><span>azure</span><span>gcs</span><span>cloudflare-pages</span><span>github-pages</span><span>+5</span></div>
 				</div>
 			</div>
 		</div>
@@ -365,8 +365,8 @@ your first site.</pre>
 				</div>
 				<div class="bxh-card">
 					<div class="icon">#homeIcon( "server" )#</div>
-					<h3><a href="#variables.basePath#guides/mcp/">Built‑in MCP support*</a></h3>
-					<p>Set <code>mcp: true</code> to generate an MCP-ready manifest *host it live with <strong>bxSites Cloud</strong> and your site becomes a queryable server.</p>
+					<h3><a href="#variables.basePath#guides/mcp/">An MCP manifest, built in</a></h3>
+					<p>Set <code>mcp: true</code> and every build writes an <code>mcp-manifest.json</code> describing your site for MCP‑aware agents.</p>
 				</div>
 				<div class="bxh-card">
 					<div class="icon">#bxsitesIcon( "copy" )#</div>
@@ -389,56 +389,55 @@ your first site.</pre>
 		</div>
 	</section>
 
-	<!--- Section: bxSites Cloud (hosting + the dynamic parts a static site can't do on its own) --->
-	<section>
+	<!--- Section: bxSites Cloud (coming soon - not available yet, so no commands or config samples here) --->
+	<section id="cloud">
 		<div class="bxh-wrap">
 			<div class="section-head">
-				<span class="eyebrow">bxSites Cloud</span>
-				<h2>Everything works on any host. <span class="grad">Cloud adds the rest.</span></h2>
-				<p>Publish with one command, then add the parts a static site can't do on its own: forms, comments, managed content and a live MCP server for AI agents.</p>
+				<span class="eyebrow">bxSites Cloud &middot; Coming soon</span>
+				<h2>Host it anywhere today. <span class="grad">Cloud is on the way.</span></h2>
+				<p>bxSites works on any host. bxSites Cloud is coming, to add the parts a static site can't do on its own.</p>
 			</div>
-			<div class="cloud-split">
-				<div class="ovr-stack">
-					<div class="term-panel">
-						<div class="preview-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">bxsites.yaml</span></div>
-						<pre class="ovr-code"><span class="k">cloud</span>:
-  <span class="k">siteId</span>: <span class="s">"your-site-uuid"</span>
-  <span class="k">apiUrl</span>: <span class="s">"https://cloud.bxsites.app"</span>
-  <span class="k">comments</span>: <span class="s">true</span></pre>
-					</div>
-					<div class="term-panel">
-						<div class="preview-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">terminal</span></div>
-						<pre class="ovr-code"><span class="c">$</span> export BXSITES_CLOUD_TOKEN=<span class="s">cb_...</span>
-<span class="c">$</span> bxSites publish</pre>
-					</div>
+			<div class="bxh-grid">
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "deploy" )#</div>
+					<h3>Hosting</h3>
+					<p>Publish straight from bxSites, with no separate host to set up.</p>
 				</div>
-				<ul class="cloud-points">
-					<li>
-						<span class="consult-icon">#homeIcon( "deploy" )#</span>
-						<div><h3><a href="#variables.basePath#guides/deployment/##the-publish-command">Hosting with <code>publish</code></a></h3><p>Ship <code>site/</code> to your Cloud site over its publish API.</p></div>
-					</li>
-					<li>
-						<span class="consult-icon">#bxsitesIcon( "email" )#</span>
-						<div><h3><a href="#variables.basePath#guides/content-blocks/##contact-forms">Contact forms</a></h3><p>Drop in a <code>contact-form</code> block. Spam filtering and notifications are set up in Cloud.</p></div>
-					</li>
-					<li>
-						<span class="consult-icon">#homeIcon( "list" )#</span>
-						<div><h3><a href="#variables.basePath#guides/content-blocks/##comments">Comments</a></h3><p>A <code>comments</code> block puts a thread on any page.</p></div>
-					</li>
-					<li>
-						<span class="consult-icon">#homeIcon( "blocks" )#</span>
-						<div><h3><a href="#variables.basePath#guides/content-blocks/##cloud-content">Managed content</a></h3><p>Edit blocks in the Cloud portal and bake them into your pages at build time.</p></div>
-					</li>
-					<li>
-						<span class="consult-icon">#homeIcon( "server" )#</span>
-						<div><h3><a href="#variables.basePath#guides/mcp/">A public MCP server</a></h3><p>Set <code>mcp: true</code> and Cloud serves your published site to AI agents, read-only.</p></div>
-					</li>
-				</ul>
-			</div>
-			<p class="cloud-note">Forms, comments, managed content and the MCP server depend on your Cloud plan. Deploying anywhere else stays fully supported.</p>
-			<div class="hero-actions">
-				<a class="bxh-btn bxh-btn-primary" href="https://bxsites.io/cloud" target="_blank" rel="noopener noreferrer">Explore bxSites Cloud &rarr;</a>
-				<a class="bxh-btn bxh-btn-ghost" href="#variables.basePath#guides/deployment/##the-publish-command">How publishing works</a>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "list" )#</div>
+					<h3>Reports</h3>
+					<p>See the health of your content and what needs attention.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "api" )#</div>
+					<h3>Analytics</h3>
+					<p>Understand how readers find and use your site.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "handshake" )#</div>
+					<h3>Comments</h3>
+					<p>A discussion thread on any page.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "headset" )#</div>
+					<h3>Feedback</h3>
+					<p>Let readers tell you what is missing or wrong, right on the page.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "server" )#</div>
+					<h3>Site MCP</h3>
+					<p>Your published site, queryable by AI agents.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "search" )#</div>
+					<h3>Search MCP</h3>
+					<p>Search your content from any MCP‑aware agent.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "blocks" )#</div>
+					<h3>And so much more</h3>
+					<p>There is plenty more on the way.</p>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -647,7 +646,7 @@ your first site.</pre>
 			<div class="section-head">
 				<span class="eyebrow">How we compare</span>
 				<h2>Built differently, on purpose.</h2>
-				<p>Not a JS framework with a docs mode bolted on. A static site generator written for the JVM from day one, with AI and hosting built in.</p>
+				<p>Not a JS framework with a docs mode bolted on. A static site generator written for the JVM from day one, with AI context built in.</p>
 			</div>
 			<div class="compare-wrap">
 				<table class="compare">
@@ -687,23 +686,7 @@ your first site.</pre>
 							<td class="no">&cross;</td>
 						</tr>
 						<tr>
-							<td>Official <code>bxSites</code> CLI</td>
-							<td class="us yes">&check;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-						</tr>
-						<tr>
 							<td>Official AI Agent Skills pack</td>
-							<td class="us yes">&check;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-						</tr>
-						<tr>
-							<td>*Built-in AI / MCP server</td>
 							<td class="us yes">&check;</td>
 							<td class="no">&cross;</td>
 							<td class="no">&cross;</td>
@@ -723,27 +706,11 @@ your first site.</pre>
 							<td class="us yes">&check;</td>
 							<td class="yes" style="color:var(--muted)">&check;</td>
 							<td class="no">&cross;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
+							<td class="no">&cross;</td>
 							<td class="no">&cross;</td>
 						</tr>
 						<tr>
 							<td>i18n, zero plugins</td>
-							<td class="us yes">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="no">&cross;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-						</tr>
-						<tr>
-							<td>Air-gapped build (0 outbound requests)</td>
-							<td class="us yes">&check;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-						</tr>
-						<tr>
-							<td>Built-in blog, zero plugins</td>
 							<td class="us yes">&check;</td>
 							<td class="yes" style="color:var(--muted)">&check;</td>
 							<td class="no">&cross;</td>
@@ -766,66 +733,9 @@ your first site.</pre>
 							<td class="no">&cross;</td>
 							<td class="yes" style="color:var(--muted)">&check;</td>
 						</tr>
-						<tr>
-							<td>Content-hash fingerprinted assets</td>
-							<td class="us yes">&check;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-						</tr>
-						<tr>
-							<td>CSS/JS bundling + incremental build cache</td>
-							<td class="us yes">&check;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-						</tr>
-						<tr>
-							<td>Sitemap, robots.txt and OG/meta cards generated automatically</td>
-							<td class="us yes">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="no">&cross;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-						</tr>
-						<tr>
-							<td>Extensible search providers with built-in and custom options</td>
-							<td class="us yes">&check;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-							<td class="no">&cross;</td>
-						</tr>
-						<tr>
-							<td>Mermaid diagrams from fenced Markdown (opt-in, vendored)</td>
-							<td class="us yes">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-						</tr>
-						<tr>
-							<td>Rich content blocks: cards, tabs, steps, embeds and reusable includes</td>
-							<td class="us yes">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-						</tr>
-						<tr>
-							<td>Interactive OpenAPI / Swagger embeds from JSON or YAML</td>
-							<td class="us yes">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-							<td class="yes" style="color:var(--muted)">&check;</td>
-						</tr>
 					</tbody>
 				</table>
 			</div>
-			<p class="footnote" style="font-size:smaller;color:var(--muted)">* Requires a bxSites Cloud plan</p>
 		</div>
 	</section>
 
@@ -897,8 +807,8 @@ your first site.</pre>
 		<div class="bxh-wrap">
 			<div class="cta">
 				<span class="eyebrow">Free &amp; open source</span>
-				<h2>Static to build. Cloud to grow. AI-ready from day one.</h2>
-				<p>Install the module, scaffold a project, and have a themed, searchable site running locally in under a minute. Host it anywhere, or publish it to bxSites Cloud.</p>
+				<h2>Static to build. AI-ready from day one.</h2>
+				<p>Install the module, scaffold a project, and have a themed, searchable site running locally in under a minute. Host it anywhere you like.</p>
 				<div class="hero-actions">
 					<a class="bxh-btn bxh-btn-primary" href="#variables.basePath#getting-started/">Get Started &rarr;</a>
 					<a class="bxh-btn bxh-btn-ghost" href="#variables.basePath#getting-started/">Read the docs</a>
@@ -1002,7 +912,7 @@ your first site.</pre>
 			<!--- Footer brand block --->
 			<div class="footer-brand">
 				<a class="bxh-brand" href="#variables.basePath#">#renderBrandMark()#</a>
-				<p>The AI-first static site generator. Markdown in, a fast site out. Host it anywhere, or on bxSites Cloud.</p>
+				<p>The AI-first static site generator. Markdown in, a fast site out. Host it anywhere.</p>
 				<!--- Social links --->
 				<bx:if variables.socialLinks.len() gt 0>
 					<div class="social-row">#renderSocialLinks( variables.socialLinks )#</div>
@@ -1015,7 +925,7 @@ your first site.</pre>
 				<a href="#variables.basePath#">Why bxSites?</a>
 				<a href="#variables.basePath#guides/">Key Features</a>
 				<a href="#variables.basePath#releases/">Releases</a>
-				<a href="https://bxsites.io/cloud" target="_blank" rel="noopener noreferrer">bxSites Cloud</a>
+				<a href="#variables.basePath###cloud">bxSites Cloud (coming soon)</a>
 			</div>
 			<div class="footer-col">
 				<h4>Docs &amp; Learning</h4>

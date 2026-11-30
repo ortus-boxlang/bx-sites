@@ -536,6 +536,11 @@ custom UI instead.
 
 ## Contact forms
 
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
+
 > **Premium feature.** A `::: contact-form` block always renders as a
 > real, complete form - inputs, labels, a submit button, all of it - but
 > *submitting* it only works once the project's own bxSites Cloud plan
@@ -575,6 +580,11 @@ sees or fills in - bxSites Cloud's own spam filtering uses it, no
 configuration needed here.
 
 ## Cloud content
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 > **Premium feature.** `::: cloud` bakes a [bxSites Cloud](deployment.md)
 > content block into the page at build time - it requires a bxSites Cloud
@@ -623,6 +633,11 @@ gets the current version; an edit is visible to everyone within about a
 minute, not on every single page view.
 
 ## Comments
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 > **Premium feature.** `::: comments` mounts a live, moderated visitor
 > comment thread on the page - it requires a bxSites Cloud account with

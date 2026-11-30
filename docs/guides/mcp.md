@@ -28,12 +28,11 @@ BxSites itself only ever produces the files described on this page -
 actually serving them as an MCP server over the network is bxSites
 Cloud's job, not something this module does on its own.
 
-!!! note "Requires a paid bxSites Cloud plan"
+!!! note "bxSites Cloud is coming soon"
     Building `mcp-index.json` itself is free and works with `bxSites build`
-    alone, no Cloud account required. Actually exposing it as a live MCP
-    server for a published site is a bxSites Cloud feature available on its
-    paid plans only - it isn't included on the free plan. See
-    [bxsites.io/cloud](https://bxsites.io/cloud) for current plan details.
+    alone, no Cloud account required. Exposing it as a live MCP server for a
+    published site is a bxSites Cloud feature, and Cloud is not available
+    yet.
 
 ## Turning it on
 
