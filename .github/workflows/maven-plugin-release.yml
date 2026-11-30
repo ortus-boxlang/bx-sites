@@ -16,6 +16,15 @@
 name: Maven Plugin Release
 
 on:
+  # Normal path: release.yml calls this after a `main` release, with the
+  # module's own version, so the plugin ships in lockstep with the module.
+  workflow_call:
+    inputs:
+      version:
+        description: "The release version, e.g. 1.0.0"
+        required: true
+        type: string
+  # Manual path: push a `maven-plugin-v<version>` tag to publish one on its own.
   push:
     tags:
       - "maven-plugin-v*"
@@ -42,6 +51,17 @@ jobs:
           server-id: central
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD
+
+      # The version comes from release.yml's input when called by it, else
+      # from the pushed tag ("maven-plugin-v0.1.0" -> "0.1.0").
+      - name: Resolve the release version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#maven-plugin-v}}"
+          echo "Publishing the Maven plugin as ${VERSION}"
+          echo "value=${VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Publish core/ to the local Maven repository
         working-directory: core
@@ -72,7 +92,7 @@ jobs:
       # the day the tag is pushed.
       - name: Set the release version from the tag
         working-directory: maven-plugin
-        run: mvn --batch-mode org.codehaus.mojo:versions-maven-plugin:2.21.0:set -DnewVersion="${GITHUB_REF_NAME#maven-plugin-v}" -DgenerateBackupPoms=false
+        run: mvn --batch-mode org.codehaus.mojo:versions-maven-plugin:2.21.0:set -DnewVersion="${{ steps.version.outputs.value }}" -DgenerateBackupPoms=false
 
       # -Dinvoker.skip=true: -DskipTests only skips the surefire unit tests -
       # maven-invoker-plugin's own install/run goals (bound to
