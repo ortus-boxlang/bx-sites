@@ -450,7 +450,18 @@ Genera una única página de documentación en una ruta arbitraria bajo
 bxSites page:new --path=guides/setup.md [--title=...] [--description=...] [--icon=...] [--tags=...] [--order=...]
 ```
 
-- `--path` (obligatorio) - relativo a `docs/`, debe terminar en `.md`
+- `--path` (obligatorio) - debe terminar en `.md`. Normalmente relativo a
+  `docs/` (`guides/setup.md`), pero estas formas también funcionan: una
+  ruta absoluta dentro de la carpeta docs
+  (`C:\sites\mysite\docs\guides\setup.md` o
+  `/home/me/site/docs/guides/setup.md`), una ruta relativa a la raíz del
+  proyecto (`docs/guides/setup.md`) y `\guides\setup.md` (una barra
+  invertida inicial significa "desde la carpeta docs", así que las rutas
+  de Windows funcionan tal como se escriben). Las carpetas que faltan se
+  crean. Una ruta fuera de la carpeta docs, un `/` inicial que no apunta
+  dentro de ella o cualquier `..` se rechaza con un mensaje claro: en
+  Linux y macOS un `/` inicial es una ruta absoluta real, así que nunca se
+  interpreta como relativa a docs
 - `--title`, `--description`, `--icon`, `--order` - escritos en el frontmatter
 - `--tags` - separadas por comas
 

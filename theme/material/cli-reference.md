@@ -467,7 +467,16 @@ requested frontmatter already filled in.
 bxSites page:new --path=guides/setup.md [--title=...] [--description=...] [--icon=...] [--tags=...] [--order=...]
 ```
 
-- `--path` (required) - `docs/`-relative, must end in `.md`
+- `--path` (required) - must end in `.md`. Usually `docs/`-relative
+  (`guides/setup.md`), but these forms work too: an absolute path inside
+  the docs folder (`C:\sites\mysite\docs\guides\setup.md` or
+  `/home/me/site/docs/guides/setup.md`), a path relative to the project
+  root (`docs/guides/setup.md`), and `\guides\setup.md` (a leading
+  backslash means "from the docs folder", so Windows paths work as typed).
+  Missing folders are created. A path outside the docs folder, a leading
+  `/` that doesn't point inside it, or any `..` is refused with a clear
+  message - on Linux and macOS a leading `/` is a real absolute path, so
+  it is never read as docs-relative
 - `--title`, `--description`, `--icon`, `--order` - written into frontmatter
 - `--tags` - comma-separated
 

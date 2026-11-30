@@ -450,7 +450,18 @@ arbitrario sotto `docs/`, con il frontmatter richiesto già compilato.
 bxSites page:new --path=guides/setup.md [--title=...] [--description=...] [--icon=...] [--tags=...] [--order=...]
 ```
 
-- `--path` (obbligatorio) - relativo a `docs/`, deve terminare in `.md`
+- `--path` (obbligatorio) - deve terminare in `.md`. Di solito relativo a
+  `docs/` (`guides/setup.md`), ma funzionano anche queste forme: un
+  percorso assoluto dentro la cartella docs
+  (`C:\sites\mysite\docs\guides\setup.md` o
+  `/home/me/site/docs/guides/setup.md`), un percorso relativo alla radice
+  del progetto (`docs/guides/setup.md`) e `\guides\setup.md` (una barra
+  rovesciata iniziale significa "dalla cartella docs", quindi i percorsi
+  Windows funzionano come digitati). Le cartelle mancanti vengono create.
+  Un percorso fuori dalla cartella docs, un `/` iniziale che non punta al
+  suo interno o qualsiasi `..` viene rifiutato con un messaggio chiaro: su
+  Linux e macOS un `/` iniziale è un percorso assoluto reale, quindi non
+  viene mai letto come relativo a docs
 - `--title`, `--description`, `--icon`, `--order` - scritti nel frontmatter
 - `--tags` - separati da virgola
 

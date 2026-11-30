@@ -452,7 +452,18 @@ unter `docs/`, mit bereits ausgefülltem angefordertem Frontmatter.
 bxSites page:new --path=guides/setup.md [--title=...] [--description=...] [--icon=...] [--tags=...] [--order=...]
 ```
 
-- `--path` (erforderlich) - relativ zu `docs/`, muss auf `.md` enden
+- `--path` (erforderlich) - muss auf `.md` enden. Meist relativ zu `docs/`
+  (`guides/setup.md`), aber diese Formen funktionieren ebenfalls: ein
+  absoluter Pfad innerhalb des Docs-Ordners
+  (`C:\sites\mysite\docs\guides\setup.md` oder
+  `/home/me/site/docs/guides/setup.md`), ein relativ zum Projektstamm
+  angegebener Pfad (`docs/guides/setup.md`) und `\guides\setup.md` (ein
+  führender Backslash bedeutet "ab dem Docs-Ordner", sodass Windows-Pfade
+  wie eingegeben funktionieren). Fehlende Ordner werden angelegt. Ein Pfad
+  außerhalb des Docs-Ordners, ein führendes `/`, das nicht dorthin zeigt,
+  oder jedes `..` wird mit einer klaren Meldung abgelehnt - unter Linux und
+  macOS ist ein führendes `/` ein echter absoluter Pfad und wird nie als
+  relativ zu docs gelesen
 - `--title`, `--description`, `--icon`, `--order` - werden ins Frontmatter geschrieben
 - `--tags` - kommagetrennt
 
