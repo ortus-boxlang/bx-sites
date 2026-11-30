@@ -339,6 +339,17 @@ nie zwei Konfigurationen hinterlässt), die Start-<code>index.md</code>,
 <code>.markdownlint.json</code> und die Agenten-Anweisungsdateien. Alle anderen Seiten,
 <code>theme/</code>, Assets und Plugins bleiben unberührt. Gibt es kein Terminal für
 die Antwort (CI, Pipe), endet <code>new</code> mit <code>1</code> und weist auf <code>--force</code> hin.</p>
+<p><code>new</code> legt außerdem <code>docs/includes/</code> an (<code>src/includes/</code> mit
+<code>--source=src</code>) mit einer kurzen <code>README.md</code>: der Ordner, gegen den
+<code>::: include src=&quot;notice.md&quot;</code> aufgelöst wird (siehe
+<a href="/de/guides/content-blocks/index.html#reusable-content-includes">Wiederverwendbare Inhalte</a>).
+Nichts darin wird je als Seite gebaut.</p>
+<p><code>new</code> schreibt außerdem eine Start-<code>functions.bxs</code> in den Quellordner mit
+einigen grundlegenden <a href="/de/guides/variables-and-functions/index.html#magische-funktionen">Magic Functions</a>
+(<code>&#x24;jsonAttr&#x60;, &#x60;&#x24;stars</code>, <code>&#x24;progress&#x60;, &#x60;&#x24;trend</code>). Eine vorhandene
+<code>functions.bxs</code> bleibt erhalten - auch wenn ein Projekt nach der Rückfrage
+ersetzt wird - und nur <code>--force</code> ersetzt sie ebenfalls, da es Code ist, den
+Sie geschrieben haben.</p>
 <p>Schreibt außerdem immer <code>.markdownlint.json</code> - ein projektweites
 Markdownlint-Regelwerk, abgestimmt auf bx-sites-Inhalte.</p>
 <h2 id="build"><a href="#build" id="build" name="build" class="anchor"></a><code>build</code></h2>
@@ -598,6 +609,9 @@ des Snapshots).</p>
 <ul>
 <li><code>--name</code> (erforderlich) - der Versionsordner/-name, z. B. <code>1.0</code></li>
 </ul>
+<p>Includes werden pro Baum aufgelöst, daher bekommt die neue Version ihren
+eigenen <code>includes/</code>-Ordner: der aktuelle wird kopiert, und ein Projekt ohne
+einen erhält einen leeren Ordner mit einer kurzen <code>README.md</code>.</p>
 <p>Siehe <a href="/de/configuration/index.html#versioning">Konfiguration, Abschnitt &quot;Versionierung&quot;</a>.</p>
 <h2 id="i18nstatus"><a href="#i18nstatus" id="i18nstatus" name="i18nstatus" class="anchor"></a><code>i18n:status</code></h2>
 <p>Meldet die Übersetzungsabdeckung pro Locale - für jedes konfigurierte
@@ -615,6 +629,9 @@ sofern eine existiert.</p>
 <ul>
 <li><code>--code</code> (erforderlich) - der Locale-Code, z. B. <code>es</code>, <code>fr</code>, <code>pt-BR</code></li>
 </ul>
+<p>Die neue Locale erhält außerdem einen eigenen <code>includes/</code>-Ordner mit einer
+kurzen <code>README.md</code>, da jede Locale <code>::: include</code> gegen ihre eigenen
+Partials auflöst.</p>
 <p>Siehe <a href="/de/guides/i18n/index.html">Internationalisierung</a>, um das neue Locale in
 <code>bxsites.yaml</code>s <code>i18n.locales</code> einzubinden.</p>
 <h2 id="pagenew"><a href="#pagenew" id="pagenew" name="pagenew" class="anchor"></a><code>page:new</code></h2>
@@ -890,7 +907,7 @@ reichhaltiger.</p>
 
 	
 	
-		<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/i18n/de/cli-reference.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Diese Seite bearbeiten</a><a href="/de/cli-reference.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Markdown herunterladen</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Zuletzt aktualisiert Nov 30, 2026, 2&#x3a;01&#x3a;24 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20CLI-Referenz&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Fde%2Fcli-reference%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+		<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/i18n/de/cli-reference.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Diese Seite bearbeiten</a><a href="/de/cli-reference.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Markdown herunterladen</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Zuletzt aktualisiert Nov 30, 2026, 2&#x3a;22&#x3a;46 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20CLI-Referenz&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Fde%2Fcli-reference%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 	
 </article>
 

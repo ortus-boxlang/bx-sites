@@ -95,6 +95,14 @@ Markdown, e invocable directamente, sin nada más, desde las propias
 sobrescrituras `.bxm` de [`.theme/`](themes.md#sobrescribir-un-tema) de un
 proyecto.
 
+`bxSites new` inicia cada proyecto con un `docs/functions.bxs` (o
+`src/functions.bxs`) que ya incluye algunas funciones básicas: `$jsonAttr()`
+(JSON seguro para un atributo HTML, consulta [Archivos de datos](data-files.md))
+y los pequeños ayudantes visuales `$stars()`, `$progress()` y `$trend()` de
+las [recetas de visualización](#recetas-de-visualizacion). Edítalas, bórralas o
+añade las tuyas con libertad. bxSites nunca vuelve a tocar el archivo salvo
+que ejecutes `bxSites new --force`.
+
 ```bx title="docs/functions.bxs" linenums="1"
 function $shout( text ) {
 	return uCase( arguments.text ) & "!"

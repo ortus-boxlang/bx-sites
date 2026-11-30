@@ -93,6 +93,14 @@ Jede Funktion, die du mit einem führenden `$` benennst, wird zu einer
 direkt, aus den eigenen [`.theme/`](themes.md#ein-theme-überschreiben)
 `.bxm`-Überschreibungen eines Projekts.
 
+`bxSites new` startet jedes Projekt mit einer `docs/functions.bxs` (bzw.
+`src/functions.bxs`), die bereits ein paar Grundlagen enthält: `$jsonAttr()`
+(sicheres JSON für ein HTML-Attribut, siehe [Datendateien](data-files.md))
+und die kleinen visuellen Helfer `$stars()`, `$progress()` und `$trend()`
+aus den [Visualizer-Rezepten](#visualizer-rezepte). Bearbeiten, löschen oder
+ergänzen Sie sie nach Belieben. bxSites fasst die Datei nie wieder an,
+außer Sie führen `bxSites new --force` aus.
+
 ```bx title="docs/functions.bxs" linenums="1"
 function $shout( text ) {
 	return uCase( arguments.text ) & "!"

@@ -87,6 +87,19 @@ instrucciones para agentes. Cualquier otra página, `theme/`, los assets y
 los plugins no se tocan. Sin terminal donde responder (CI, una tubería),
 `new` termina con `1` e indica que uses `--force`.
 
+`new` también crea `docs/includes/` (`src/includes/` con `--source=src`)
+con un `README.md` breve: la carpeta contra la que se resuelve
+`::: include src="notice.md"` (consulta
+[Contenido reutilizable](guides/content-blocks.md#reusable-content-includes)).
+Nada de lo que contiene se construye nunca como página.
+
+`new` también escribe un `functions.bxs` inicial en la carpeta de origen
+con algunas [funciones mágicas](guides/variables-and-functions.md#funciones-magicas)
+básicas (`$jsonAttr`, `$stars`, `$progress`, `$trend`). Un `functions.bxs`
+existente se conserva - también cuando se reemplaza un proyecto tras la
+pregunta - y solo `--force` lo reemplaza también, ya que es código que
+escribiste tú.
+
 También escribe siempre `.markdownlint.json` - un conjunto de reglas de
 markdownlint para todo el proyecto, ajustado al contenido de bx-sites.
 
@@ -412,6 +425,10 @@ bxSites version:new --name=1.0
 
 - `--name` (obligatorio) - la carpeta/etiqueta de la versión, por ejemplo `1.0`
 
+Los includes se resuelven por árbol, así que la nueva versión recibe su
+propia carpeta `includes/`: se copia la actual, y un proyecto que no tenga
+una obtiene una carpeta vacía con un `README.md` breve.
+
 Consulta [la sección "Versionado" de Configuración](configuration.md#versionado).
 
 ## `i18n:status`
@@ -437,6 +454,10 @@ bxSites i18n:new --code=es
 ```
 
 - `--code` (obligatorio) - el código del idioma, por ejemplo `es`, `fr`, `pt-BR`
+
+El nuevo idioma también recibe su propia carpeta `includes/` con un
+`README.md` breve, ya que cada idioma resuelve `::: include` contra sus
+propios partials.
 
 Consulta [Internacionalización](guides/i18n.md) para conectar el nuevo
 idioma en el `i18n.locales` de `bxsites.yaml`.

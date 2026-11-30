@@ -97,6 +97,18 @@ documentation site. The choice affects the initial folder only; all later
 verbs resolve the existing `docs/` or `src/` source folder automatically.
 Use only one of `--docs` or `--site`; build output is always written to `site/`.
 
+`new` also creates `docs/includes/` (`src/includes/` with `--source=src`)
+with a short `README.md`: the folder that `::: include src="notice.md"`
+resolves against (see
+[Reusable content](guides/content-blocks.md#reusable-content-includes)).
+Nothing in it is ever built as a page.
+
+`new` also writes a starter `functions.bxs` into the source folder
+with a few basic [magic functions](guides/variables-and-functions.md#magic-functions)
+(`$jsonAttr`, `$stars`, `$progress`, `$trend`). An existing `functions.bxs` is
+kept - when a project is replaced after the prompt too - and only `--force`
+replaces it as well, since it is code you wrote.
+
 Also always writes `.markdownlint.json` - a project-wide markdownlint
 ruleset tuned for bx-sites content (relaxes line-length, hard-tab, and
 bare-URL rules that would otherwise flag normal Markdown here).
@@ -430,6 +442,10 @@ bxSites version:new --name=1.0
 
 - `--name` (required) - the version folder/label, e.g. `1.0`
 
+Includes resolve per tree, so the new version gets its own `includes/`: the
+current one is copied over, and a project without one gets an empty folder
+with a short `README.md`.
+
 See [Configuration's "Versioning" section](configuration.md#versioning).
 
 ## `i18n:status`
@@ -454,6 +470,10 @@ bxSites i18n:new --code=es
 ```
 
 - `--code` (required) - the locale code, e.g. `es`, `fr`, `pt-BR`
+
+The new locale also gets its own `includes/` folder with a short
+`README.md`, since each locale resolves `::: include` against its own
+partials.
 
 See [Internationalization](guides/i18n.md) for wiring the new locale into
 `bxsites.yaml`'s `i18n.locales`.

@@ -422,6 +422,9 @@ docs/
         └── setup.md
 ```
 
+`bxSites new`, `version:new` und `i18n:new` legen diesen Ordner für Sie an,
+mit einer kurzen `README.md`, die die Konvention erklärt.
+
 Ein **bloßer** `src` (ohne führendes `./` oder `../`) wird immer gegen
 das eigene `docs/includes/` des aktuellen Baums aufgelöst, egal wie tief
 die einbindende Seite selbst verschachtelt ist - `guides/deep/setup.md`

@@ -249,6 +249,16 @@ exits <code>1</code> and tells you to pass <code>--force</code>.</p>
 documentation site. The choice affects the initial folder only; all later
 verbs resolve the existing <code>docs/</code> or <code>src/</code> source folder automatically.
 Use only one of <code>--docs</code> or <code>--site</code>; build output is always written to <code>site/</code>.</p>
+<p><code>new</code> also creates <code>docs/includes/</code> (<code>src/includes/</code> with <code>--source=src</code>)
+with a short <code>README.md</code>: the folder that <code>::: include src=&quot;notice.md&quot;</code>
+resolves against (see
+<a href="/theme/justthedocs/guides/content-blocks/index.html#reusable-content-includes">Reusable content</a>).
+Nothing in it is ever built as a page.</p>
+<p><code>new</code> also writes a starter <code>functions.bxs</code> into the source folder
+with a few basic <a href="/theme/justthedocs/guides/variables-and-functions/index.html#magic-functions">magic functions</a>
+(<code>&#x24;jsonAttr&#x60;, &#x60;&#x24;stars</code>, <code>&#x24;progress&#x60;, &#x60;&#x24;trend</code>). An existing <code>functions.bxs</code> is
+kept - when a project is replaced after the prompt too - and only <code>--force</code>
+replaces it as well, since it is code you wrote.</p>
 <p>Also always writes <code>.markdownlint.json</code> - a project-wide markdownlint
 ruleset tuned for bx-sites content (relaxes line-length, hard-tab, and
 bare-URL rules that would otherwise flag normal Markdown here).</p>
@@ -512,6 +522,9 @@ loaded tree, not part of the snapshot).</p>
 <ul>
 <li><code>--name</code> (required) - the version folder/label, e.g. <code>1.0</code></li>
 </ul>
+<p>Includes resolve per tree, so the new version gets its own <code>includes/</code>: the
+current one is copied over, and a project without one gets an empty folder
+with a short <code>README.md</code>.</p>
 <p>See <a href="/theme/justthedocs/configuration/index.html#versioning">Configuration's &quot;Versioning&quot; section</a>.</p>
 <h2 id="i18nstatus"><a href="#i18nstatus" id="i18nstatus" name="i18nstatus" class="anchor"></a><code>i18n:status</code></h2>
 <p>Reports per-locale translation coverage - for every configured locale,
@@ -528,6 +541,9 @@ copied from the default locale's own <code>index.md</code> when one exists.</p>
 <ul>
 <li><code>--code</code> (required) - the locale code, e.g. <code>es</code>, <code>fr</code>, <code>pt-BR</code></li>
 </ul>
+<p>The new locale also gets its own <code>includes/</code> folder with a short
+<code>README.md</code>, since each locale resolves <code>::: include</code> against its own
+partials.</p>
 <p>See <a href="/theme/justthedocs/guides/i18n/index.html">Internationalization</a> for wiring the new locale into
 <code>bxsites.yaml</code>'s <code>i18n.locales</code>.</p>
 <h2 id="pagenew"><a href="#pagenew" id="pagenew" name="pagenew" class="anchor"></a><code>page:new</code></h2>
@@ -800,7 +816,7 @@ still generated and says what's missing.</p>
 
 			</div>
 
-	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/cli-reference.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/justthedocs/cli-reference.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 2&#x3a;01&#x3a;24 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20CLI%20Reference&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fjustthedocs%2Fcli-reference%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/cli-reference.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/justthedocs/cli-reference.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 2&#x3a;22&#x3a;46 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20CLI%20Reference&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fjustthedocs%2Fcli-reference%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 
 			</article>
 

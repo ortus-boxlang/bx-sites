@@ -413,6 +413,9 @@ docs/
         └── setup.md
 ```
 
+`bxSites new`, `version:new` and `i18n:new` create this folder for you, with
+a short `README.md` explaining the convention.
+
 A **bare** `src` (no leading `./` or `../`) always resolves against the
 current tree's own `docs/includes/`, no matter how deeply nested the
 including page is - `guides/deep/setup.md` above reaches the same file

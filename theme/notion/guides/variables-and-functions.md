@@ -120,6 +120,14 @@ function*: callable from `{{ }}` in Markdown, and callable bare, directly,
 from a project's own [`.theme/`](themes.md#overriding-a-theme)
 `.bxm` overrides.
 
+`bxSites new` starts every project with a `docs/functions.bxs` (or
+`src/functions.bxs`) that already holds a few basics: `$jsonAttr()` (safe JSON
+for an HTML attribute, see [Data Files](data-files.md)) and the small
+visual helpers `$stars()`, `$progress()` and `$trend()` from
+[Visualizer recipes](#visualizer-recipes). Edit, delete or add to them
+freely. bxSites never touches the file again unless you run
+`bxSites new --force`.
+
 ```bx title="docs/functions.bxs" linenums="1"
 function $shout( text ) {
 	return uCase( arguments.text ) & "!"

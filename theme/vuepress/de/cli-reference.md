@@ -87,6 +87,19 @@ nie zwei Konfigurationen hinterlässt), die Start-`index.md`,
 `theme/`, Assets und Plugins bleiben unberührt. Gibt es kein Terminal für
 die Antwort (CI, Pipe), endet `new` mit `1` und weist auf `--force` hin.
 
+`new` legt außerdem `docs/includes/` an (`src/includes/` mit
+`--source=src`) mit einer kurzen `README.md`: der Ordner, gegen den
+`::: include src="notice.md"` aufgelöst wird (siehe
+[Wiederverwendbare Inhalte](guides/content-blocks.md#reusable-content-includes)).
+Nichts darin wird je als Seite gebaut.
+
+`new` schreibt außerdem eine Start-`functions.bxs` in den Quellordner mit
+einigen grundlegenden [Magic Functions](guides/variables-and-functions.md#magische-funktionen)
+(`$jsonAttr`, `$stars`, `$progress`, `$trend`). Eine vorhandene
+`functions.bxs` bleibt erhalten - auch wenn ein Projekt nach der Rückfrage
+ersetzt wird - und nur `--force` ersetzt sie ebenfalls, da es Code ist, den
+Sie geschrieben haben.
+
 Schreibt außerdem immer `.markdownlint.json` - ein projektweites
 Markdownlint-Regelwerk, abgestimmt auf bx-sites-Inhalte.
 
@@ -414,6 +427,10 @@ bxSites version:new --name=1.0
 
 - `--name` (erforderlich) - der Versionsordner/-name, z. B. `1.0`
 
+Includes werden pro Baum aufgelöst, daher bekommt die neue Version ihren
+eigenen `includes/`-Ordner: der aktuelle wird kopiert, und ein Projekt ohne
+einen erhält einen leeren Ordner mit einer kurzen `README.md`.
+
 Siehe [Konfiguration, Abschnitt "Versionierung"](configuration.md#versioning).
 
 ## `i18n:status`
@@ -439,6 +456,10 @@ bxSites i18n:new --code=es
 ```
 
 - `--code` (erforderlich) - der Locale-Code, z. B. `es`, `fr`, `pt-BR`
+
+Die neue Locale erhält außerdem einen eigenen `includes/`-Ordner mit einer
+kurzen `README.md`, da jede Locale `::: include` gegen ihre eigenen
+Partials auflöst.
 
 Siehe [Internationalisierung](guides/i18n.md), um das neue Locale in
 `bxsites.yaml`s `i18n.locales` einzubinden.

@@ -94,6 +94,14 @@ diventa una *funzione magica*: richiamabile da `{{ }}` nel Markdown, e
 richiamabile allo stato puro, direttamente, dalle sovrascritture `.bxm`
 del proprio [`.theme/`](themes.md#sovrascrivere-un-tema) di un progetto.
 
+`bxSites new` avvia ogni progetto con un `docs/functions.bxs` (o
+`src/functions.bxs`) che contiene già alcune funzioni di base: `$jsonAttr()`
+(JSON sicuro per un attributo HTML, vedi [File di dati](data-files.md)) e i
+piccoli helper visivi `$stars()`, `$progress()` e `$trend()` delle
+[ricette di visualizzazione](#ricette-per-i-visualizzatori). Modificale, eliminale o
+aggiungi le tue liberamente. bxSites non tocca più il file, a meno che tu non
+esegua `bxSites new --force`.
+
 ```bx title="docs/functions.bxs" linenums="1"
 function $shout( text ) {
 	return uCase( arguments.text ) & "!"

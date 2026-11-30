@@ -417,6 +417,9 @@ docs/
         └── setup.md
 ```
 
+`bxSites new`, `version:new` e `i18n:new` creano questa cartella per te, con
+un breve `README.md` che spiega la convenzione.
+
 Uno `src` **nudo** (senza `./` o `../` iniziale) si risolve sempre
 rispetto al proprio `docs/includes/` dell'albero corrente, non importa
 quanto in profondità sia annidata la pagina che include - `guides/deep/setup.md`
