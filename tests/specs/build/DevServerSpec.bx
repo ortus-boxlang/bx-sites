@@ -153,6 +153,32 @@ class extends="testbox.system.BaseSpec" {
 				devServer.stopWatching();
 			} );
 
+			it( "startWatching() rebuilds for the LAST of several saves made in quick succession, not just the first", function() {
+				var root = newProject();
+				devServer.start( root, 0, "127.0.0.1" );
+				devServer.startWatching();
+
+				// Five saves, 60ms apart: all inside one 250ms window. The watcher used to deliver
+				// the first and silently drop the rest, so a rebuild that ran mid-burst left the
+				// preview on an earlier save for good. The scheduler ticks every 300ms from the
+				// moment watching starts, so the burst begins 150ms in, which puts a tick in the
+				// middle of it (after save 3), not after it.
+				sleep( 150 );
+				for ( var n = 1; n <= 5; n++ ) {
+					fileWrite( root & "/docs/index.md", "Save number " & n );
+					sleep( 60 );
+				}
+
+				var deadline = getTickCount() + 8000;
+				while ( !fileRead( root & "/site/index.html" ).findNoCase( "Save number 5" ) && getTickCount() < deadline ) {
+					sleep( 100 );
+				}
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "Save number 5" );
+
+				devServer.stopWatching();
+			} );
+
 			it( "startWatching() also reacts to a bxsites.json change", function() {
 				var root = newProject();
 				devServer.start( root, 0, "127.0.0.1" );
