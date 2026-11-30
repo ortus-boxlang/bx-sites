@@ -132,6 +132,16 @@ zum Beispiel `bxSites serve --port 9191 --host 127.0.0.1`.
 
 Läuft im Vordergrund, bis es unterbrochen wird (Strg+C).
 
+Ein fehlgeschlagener Build beendet `serve` nie, auch nicht der erste. Das
+Terminal zeigt `✖ Build failed: <Meldung>`, und `serve` läuft und überwacht
+weiter; der Browser zeigt auf der geöffneten Seite ein rotes
+"Build failed"-Banner (oder unter `/` eine Fehlerseite, wenn der
+fehlgeschlagene Build keine Seiten hinterlassen hat), und ein späteres
+Speichern, das sauber baut, entfernt es und lädt von selbst neu. Ein Fehler,
+den `serve` erwartet (zum Beispiel eine unbekannte `{{ Variable }}`), gibt
+nur diese Zeile aus; mit `--verbose` wird zusätzlich der Stacktrace
+ausgegeben.
+
 ## `search-index`
 
 Baut `site/search-index.json` eigenständig neu, ohne Seiten neu zu

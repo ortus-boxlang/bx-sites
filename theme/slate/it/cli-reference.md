@@ -132,6 +132,15 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 
 Gira in primo piano finché non viene interrotto (Ctrl+C).
 
+Una compilazione che fallisce non ferma mai `serve`, nemmeno la prima. Il
+terminale mostra `✖ Build failed: <messaggio>` e `serve` continua a girare e
+a osservare; il browser mostra un banner rosso "Build failed" sulla pagina
+aperta (o una pagina di errore su `/` quando la compilazione fallita non ha
+lasciato pagine), e un salvataggio successivo che compila correttamente lo
+rimuove e ricarica da solo. Un errore che `serve` prevede (ad esempio una
+`{{ variabile }}` sconosciuta) stampa solo quella riga; passa `--verbose`
+per stampare anche lo stack trace.
+
 ## `search-index`
 
 Ricompila `site/search-index.json` in modo autonomo, senza rirenderizzare

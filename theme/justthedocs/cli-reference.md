@@ -144,6 +144,14 @@ watcher - not a poll loop - reacts to a saved change immediately, and only
 reconverts the page(s) that actually changed rather than the whole site,
 so the save-and-reload loop stays fast.
 
+A build that fails never stops `serve`, not even the first one. The terminal
+shows `✖ Build failed: <message>` and `serve` keeps running and watching;
+the browser shows a red "Build failed" banner on the page that is open (or an
+error page at `/` when the failed build left no pages), and a later save that
+builds cleanly clears it and reloads on its own. An error `serve` expects
+(for example an unknown `{{ variable }}`) prints just that line; pass
+`--verbose` to also print the stack trace.
+
 ## `search-index`
 
 Rebuild `site/search-index.json` standalone, without re-rendering pages or
