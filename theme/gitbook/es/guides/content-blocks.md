@@ -16,7 +16,7 @@ de contenedor `::: name ... :::` (un `:::` solo en su propia línea
 cierra el bloque que esté abierto en ese momento, o escribe el `:::` de
 cierre en la misma línea para un bloque sin cuerpo propio -
 `::: file src="assets/spec.pdf" :::` funciona exactamente igual que la
-forma de dos líneas) - sin necesidad de configuración en `bxsites.yaml`,
+forma de dos líneas, y el espacio antes de ese `:::` de cierre es opcional; un bloque que nunca se cierra se traga el resto de la página, y la compilación lo avisa) - sin necesidad de configuración en `bxsites.yaml`,
 siempre disponible. Un bloque puede anidarse dentro de otro (un
 expandible que contiene un grupo de tarjetas, por ejemplo) - cada uno se
 vuelve a analizar en busca de más bloques dentro de su propio contenido.

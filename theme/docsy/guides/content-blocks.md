@@ -14,7 +14,7 @@ one uses the same `::: name ... :::` container syntax (a bare `:::` on
 its own line closes whichever block is currently open, or write the
 closing `:::` right on the same line for a block with no body of its
 own - `::: file src="assets/spec.pdf" :::` works exactly the same as the
-two-line form) - no `bxsites.yaml` config needed, always available. A
+two-line form, and the space before that closing `:::` is optional; a block that is never closed swallows the rest of the page, and the build warns about it) - no `bxsites.yaml` config needed, always available. A
 block can nest inside another (an expandable containing a cards group,
 for instance) - each is scanned again for further blocks inside its own
 content. Migrating from GitBook? Every block here maps directly onto its

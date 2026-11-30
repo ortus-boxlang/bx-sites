@@ -15,7 +15,7 @@ Downloads, Embeds und mehr. Jeder verwendet dieselbe Container-Syntax
 den jeweils gerade offenen Block, oder du schreibst das schließende
 `:::` direkt in dieselbe Zeile für einen Block ohne eigenen Inhalt -
 `::: file src="assets/spec.pdf" :::` funktioniert genau wie die
-zweizeilige Form) - keine `bxsites.yaml`-Konfiguration nötig, immer
+zweizeilige Form, und das Leerzeichen vor diesem schließenden `:::` ist optional; ein nie geschlossener Block verschluckt den Rest der Seite, und der Build warnt davor) - keine `bxsites.yaml`-Konfiguration nötig, immer
 verfügbar. Ein Block kann in einem anderen verschachtelt sein (etwa ein
 Expandable mit einer Cards-Gruppe darin) - jeder wird erneut nach
 weiteren Blöcken in seinem eigenen Inhalt durchsucht. Migrierst du von
