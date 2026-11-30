@@ -1,0 +1,28 @@
+/**
+ * The `page.course` struct a page that is not part of any course carries
+ * (docs/guides/variables-and-functions.md: "always present"). One place
+ * defines its shape, because three stages need the same empty value:
+ * DocsLoader/BlogDiscoverer seed it when a page is loaded (so a magic
+ * function called from Markdown can read `page.course.id` before
+ * CourseBuilder has run, BXSITES-55), CourseBuilder.assignCourseContext()
+ * gives a page outside every course the same value, and ThemeRenderer
+ * fills it in for a page that somehow still lacks one.
+ */
+class {
+
+	/**
+	 * @return An empty course context: no id/title, no lesson navigation, no index URL
+	 */
+	struct function empty() {
+		return {
+			id          : "",
+			courseTitle : "",
+			lessonIndex : 0,
+			lessonTotal : 0,
+			prevLesson  : { title : "", url : "" },
+			nextLesson  : { title : "", url : "" },
+			indexUrl    : ""
+		}
+	}
+
+}

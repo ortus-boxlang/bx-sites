@@ -101,6 +101,32 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} );
 
+			it( "gives every loaded page an empty page.course, before any course has been assigned (BXSITES-55)", function() {
+				var dir = newDocsDir();
+				fileWrite( dir & "/plain.md", "Not in a course" );
+
+				var course = loader.load( dir )[ 1 ].course;
+
+				expect( course.id ).toBe( "" );
+				expect( course.courseTitle ).toBe( "" );
+				expect( course.lessonIndex ).toBe( 0 );
+				expect( course.lessonTotal ).toBe( 0 );
+				expect( course.prevLesson ).toBe( { title : "", url : "" } );
+				expect( course.nextLesson ).toBe( { title : "", url : "" } );
+				expect( course.indexUrl ).toBe( "" );
+			} );
+
+			it( "does not share one course struct between pages", function() {
+				var dir = newDocsDir();
+				fileWrite( dir & "/a.md", "A" );
+				fileWrite( dir & "/b.md", "B" );
+
+				var pages = loader.load( dir );
+				pages[ 1 ].course.id = "changed";
+
+				expect( pages[ 2 ].course.id ).toBe( "" );
+			} );
+
 			it( "maps a root index.md to index.html directly, not a subfolder", function() {
 				var dir = newDocsDir();
 				fileWrite( dir & "/index.md", "Welcome" );
