@@ -15,9 +15,12 @@ class {
         if(!directoryExists(contentDir & "/data")){
             directoryCreate(contentDir & "/data");
         }
-        fileWrite(contentDir & "/data/coldbox.json", JSONserialize({
+        var cbJson = {
             app: app,
-            routes: routes,
+            routes: routes.map((route,idx)=>{
+                route.mountOrder=idx;
+                return route;
+            }),
             pagePathPrefix: pagePathPrefix,
             tags: tags,
             include: include,
@@ -26,7 +29,8 @@ class {
             mappings: mappings,
             interceptors: interceptors,
             tasks: tasks
-        }));
+        };
+        fileWrite(contentDir & "/data/coldbox.json", cbJson.toJson(pretty=true));
         println("ColdBox JSON file generated at: " & contentDir & "/data/coldbox.json");
 
 
