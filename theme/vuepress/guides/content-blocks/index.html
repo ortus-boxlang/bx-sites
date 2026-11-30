@@ -483,14 +483,34 @@ one setting this particular block should show for. Every variant always
 renders in the HTML - hidden client-side, never omitted - so a reader with
 JavaScript disabled (or a search crawler) still sees every variant rather
 than none.</p>
-<p><code>::: audience-switcher key=&quot;...&quot; options=&quot;value:Label,value:Label,...&quot;</code> is
-an optional, ready-made control - one button per option, switching every
+<p>There are several ways that key can change value:</p>
+<ol>
+<li>Audience-Switcher - this is an optional, ready-made control - one button per option, switching every
 <code>::: conditional</code> block sharing that same <code>key</code> immediately, anywhere on
-the page. You don't need it at all: a link ending in <code>?plan=pro</code> sets the
-same preference automatically on load (handy for sharing a direct link to
-&quot;the Pro version of this page&quot;), and a project's own theme override can
-call <code>window.bxSitesSetPreference( key, value )</code> directly to drive it from
+the page. It is implemented like this.</li>
+</ol>
+<pre><code class="language-html">::: audience-switcher key=&quot;...&quot; options=&quot;value:Label,value:Label,...&quot;
+</code></pre>
+<p>The <code>key</code> is the preference name you are changing. The options are a list of values and labels which serve as the user's choices.</p>
+<ol start="2">
+<li>Via the URL by adding a tiny bit of JavaScript to the bottom of your .md page. Using the example above, adding the following will allow a link ending in <code>?plan=pro</code> to take the user to the <code>pro</code> plan. Handy for sharing a direct link to &quot;the Pro version of this page&quot;. The JavaScript below will also default the page to the free plan if no plan as been set.</li>
+</ol>
+<pre><code class="language-Javascript">&lt;script type=&quot;text/javascript&quot;&gt;
+    window.addEventListener(&quot;load&quot;, function() {
+        const params = new URLSearchParams(window.location.search);
+        window.bxSitesSetPreference( &quot;plan&quot;, params.has('plan') ? params.get('plan') : &quot;free&quot;);
+    });
+&lt;/script&gt;
+</code></pre>
+<ol start="3">
+<li>
+<p>You can also use JavaScript with the <a href="/configuration/index.html#extracss--extrajs">ExtraJS feature</a>.</p>
+</li>
+<li>
+<p>A project's own theme override can call <code>window.bxSitesSetPreference( key, value )</code> directly to drive it from
 custom UI instead.</p>
+</li>
+</ol>
 <h2 id="contact-forms"><a href="#contact-forms" id="contact-forms" name="contact-forms" class="anchor"></a>Contact forms</h2>
 <blockquote>
 <p><strong>Premium feature.</strong> A <code>::: contact-form</code> block always renders as a
@@ -686,7 +706,7 @@ tracked once the index is on the page.</p>
 
 			</div>
 
-	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/guides/content-blocks.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/vuepress/guides/content-blocks.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 4&#x3a;29&#x3a;54 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Content%20Blocks&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fvuepress%2Fguides%2Fcontent-blocks%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/guides/content-blocks.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/vuepress/guides/content-blocks.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 4&#x3a;31&#x3a;01 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Content%20Blocks&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fvuepress%2Fguides%2Fcontent-blocks%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 
 			</article>
 
