@@ -40,7 +40,8 @@ class {
 	 * user is asked first (default no), or passes `--force`. "Replace" means exactly what
 	 * a brand new project writes - the config, the starter `index.md`, `.markdownlint.json`
 	 * and the agent instruction files - and nothing else; other pages, `theme/`, assets and
-	 * plugins are left alone. With no terminal to answer on (CI, piped), it refuses with
+	 * plugins are left alone. The starter `functions.bxs` is the one file written only when it
+	 * is missing, since it is code the author edits; `--force` replaces it too. With no terminal to answer on (CI, piped), it refuses with
 	 * exit code 1 and a `--force` hint rather than guessing.
 	 */
 	struct function run( struct options = {} ) {
@@ -105,7 +106,7 @@ class {
 			}
 		}
 
-		var result = scaffolder.scaffold( projectRoot, name, theme, arguments.options.description ?: "", format, source, replacing )
+		var result = scaffolder.scaffold( projectRoot, name, theme, arguments.options.description ?: "", format, source, replacing, arguments.options.force ?: false )
 
 		var agentsGenerator = new "models.build.AgentsFileGenerator@bxsites"()
 		agentsGenerator.writeMarkdownLintConfig( result.projectRoot )
@@ -116,6 +117,9 @@ class {
 		}
 
 		var summary = " (theme: #theme#, config: #result.configPath.listLast( '/' )#)"
+		if ( replacing && result.functionsKept ) {
+			summary &= " - kept your existing functions.bxs (pass --force to replace it too)"
+		}
 		return {
 			exitCode : 0,
 			message  : ( replacing

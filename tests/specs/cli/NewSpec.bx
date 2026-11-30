@@ -284,6 +284,27 @@ class extends="testbox.system.BaseSpec" {
 					expect( fileRead( dir & "/bxsites.yaml" ) ).toInclude( "Forced" );
 				} );
 
+				it( "keeps the author's functions.bxs on a confirmed replace, and says so", function() {
+					var dir = existingProject();
+					fileWrite( dir & "/docs/functions.bxs", "function $mine() { return 1 }" );
+					verb.setPrompter( ( message ) => "y" );
+
+					var result = verb.run( { projectRoot : dir } );
+
+					expect( fileRead( dir & "/docs/functions.bxs" ) ).toBe( "function $mine() { return 1 }" );
+					expect( result.message ).toInclude( "kept your existing functions.bxs" );
+				} );
+
+				it( "replaces functions.bxs too when --force is passed", function() {
+					var dir = existingProject();
+					fileWrite( dir & "/docs/functions.bxs", "function $mine() { return 1 }" );
+
+					var result = verb.run( { projectRoot : dir, force : true } );
+
+					expect( fileRead( dir & "/docs/functions.bxs" ) ).toInclude( "function $jsonAttr(" );
+					expect( result.message ).notToInclude( "kept your existing" );
+				} );
+
 				it( "leaves exactly one config when the replacement uses another format", function() {
 					var dir = existingProject();
 					verb.setPrompter( ( message ) => "y" );

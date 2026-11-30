@@ -93,6 +93,13 @@ con un `README.md` breve: la carpeta contra la que se resuelve
 [Contenido reutilizable](guides/content-blocks.md#reusable-content-includes)).
 Nada de lo que contiene se construye nunca como página.
 
+`new` también escribe un `functions.bxs` inicial en la carpeta de origen
+con algunas [funciones mágicas](guides/variables-and-functions.md#funciones-magicas)
+básicas (`$jsonAttr`, `$stars`, `$progress`, `$trend`). Un `functions.bxs`
+existente se conserva - también cuando se reemplaza un proyecto tras la
+pregunta - y solo `--force` lo reemplaza también, ya que es código que
+escribiste tú.
+
 También escribe siempre `.markdownlint.json` - un conjunto de reglas de
 markdownlint para todo el proyecto, ajustado al contenido de bx-sites.
 

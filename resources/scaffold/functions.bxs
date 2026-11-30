@@ -1,0 +1,43 @@
+/**
+ * Magic functions for this project. Any function whose name starts with `$`
+ * is callable from Markdown as {{ $name(args) }}, and bare as $name(args)
+ * from a theme override. A function without the `$` is a private helper for
+ * the others in this file. Edit, delete or add your own freely - bxSites
+ * never changes this file unless you run `bxSites new --force`.
+ *
+ * Guide: guides/variables-and-functions.md
+ */
+
+/**
+ * `jsonSerialize()` alone isn't safe inside an HTML attribute; this adds the
+ * encoding. Feed Alpine from a data file:
+ *
+ *   <div x-data="{ team: {{ $jsonAttr(data.team) }} }"> ... </div>
+ *
+ * See guides/data-files.md.
+ */
+function $jsonAttr( required any value ) {
+	return encodeForHtmlAttribute( jsonSerialize( arguments.value ) )
+}
+
+// Small visual helpers - see "Visualizer recipes" in guides/variables-and-functions.md.
+
+function $stars( required numeric rating, numeric max = 5 ) {
+	var filled = min( max( round( arguments.rating ), 0 ), arguments.max )
+	var stars = repeatString( "★", filled ) & repeatString( "☆", arguments.max - filled )
+	return '<span title="' & arguments.rating & ' out of ' & arguments.max & '" style="color:##f5a623;letter-spacing:2px">' & stars & '</span>'
+}
+
+function $progress( required numeric percent ) {
+	var pct = min( max( arguments.percent, 0 ), 100 )
+	return '<span style="display:inline-block;width:120px;height:8px;background:##e5e7eb;border-radius:999px;overflow:hidden;vertical-align:middle"><span style="display:block;height:100%;width:'
+		& pct & '%;background:##2563eb"></span></span> ' & pct & "%"
+}
+
+function $trend( required numeric value ) {
+	var isUp = arguments.value >= 0
+	var arrow = isUp ? "▲" : "▼"
+	var color = isUp ? "##16a34a" : "##dc2626"
+	var sign = isUp ? "+" : ""
+	return '<span style="color:' & color & ';font-weight:600">' & arrow & " " & sign & numberFormat( arguments.value, "0.0" ) & "%</span>"
+}
