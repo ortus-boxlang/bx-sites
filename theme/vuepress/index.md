@@ -6,6 +6,8 @@ summary: bxSites is the AI-first static site generator. It turns Markdown into f
 toc: false
 layout: home
 ogImage: assets/og-image.png
+seoTitle: "bxSites: The AI-first static site generator for Markdown"
+description: "Turn Markdown into fast, themed, searchable sites that AI agents can read. Docs, blogs and knowledge bases. Host it anywhere. Free and open source."
 ---
 
 <!--

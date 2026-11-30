@@ -58,6 +58,10 @@ Se hai già la CLI di ColdBox, può installare direttamente dalla stessa
 fonte GitHub - vedi la
 [BoxLang Skills Directory](https://skills.boxlang.io/):
 
+```bash title="Installa tutte le skill"
+coldbox ai skills install ortus-boxlang/bx-sites-skills
+```
+
 ```bash title="Installare un solo skill"
 coldbox ai skills install ortus-boxlang/bx-sites-skills/bx-sites-deployment
 ```

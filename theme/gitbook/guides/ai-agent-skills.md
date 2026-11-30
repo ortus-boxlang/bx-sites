@@ -51,6 +51,10 @@ npx skills add ortus-boxlang/bx-sites-skills/skills/bx-sites-deployment
 If you already have the ColdBox CLI, it can install straight from the same
 GitHub source - see the [BoxLang Skills Directory](https://skills.boxlang.io/):
 
+```bash title="Install every skill"
+coldbox ai skills install ortus-boxlang/bx-sites-skills
+```
+
 ```bash title="Install a single skill"
 coldbox ai skills install ortus-boxlang/bx-sites-skills/bx-sites-deployment
 ```
