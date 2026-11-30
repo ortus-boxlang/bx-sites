@@ -95,8 +95,8 @@ class {
 			title        : len( trim( fm.title ?: "" ) ) ? fm.title : titleFromFileName( relativePath ),
 			description  : trim( fm.description ?: "" ),
 			order        : isNumeric( fm.order ?: "" ) ? val( fm.order ) : 999999,
-			hidden       : ( fm.hidden ?: false ) ? true : false,
-			showToc      : ( fm.toc ?: true ) ? true : false,
+			hidden       : variables.frontmatterParser.toBoolean( fm.hidden ?: "", false ),
+			showToc      : variables.frontmatterParser.toBoolean( fm.toc ?: "", true ),
 			tags         : isArray( fm.tags ?: "" ) ? fm.tags : [],
 			redirectFrom : isArray( fm.redirect_from ?: "" ) ? fm.redirect_from : [],
 			// The raw, unfiltered frontmatter struct - every key above is
