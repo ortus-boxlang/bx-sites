@@ -144,6 +144,29 @@ class extends="testbox.system.BaseSpec" {
 				} ).toThrow( "BxSites.ProjectAlreadyExists" );
 			} );
 
+			it( "creates includes/ with a README for the docs source, and for src", function() {
+				var docsProject = newTargetDir();
+				scaffolder.scaffold( docsProject, "My Site", "bootstrap" );
+				expect( fileExists( docsProject & "/docs/includes/README.md" ) ).toBeTrue();
+
+				var srcProject = newTargetDir();
+				scaffolder.scaffold( srcProject, "My Site", "bootstrap", "", "yaml", "src" );
+				expect( fileExists( srcProject & "/src/includes/README.md" ) ).toBeTrue();
+				expect( directoryExists( srcProject & "/docs" ) ).toBeFalse();
+			} );
+
+			it( "keeps an edited includes/README.md when an existing project is replaced", function() {
+				var dir = newTargetDir();
+				scaffolder.scaffold( dir, "My Site", "bootstrap" );
+				fileWrite( dir & "/docs/includes/README.md", "my notes" );
+				fileWrite( dir & "/docs/includes/notice.md", "Heads up" );
+
+				scaffolder.scaffold( dir, "My Site", "bootstrap", "", "yaml", "docs", true );
+
+				expect( fileRead( dir & "/docs/includes/README.md" ) ).toBe( "my notes" );
+				expect( fileRead( dir & "/docs/includes/notice.md" ) ).toBe( "Heads up" );
+			} );
+
 			it( "findExistingConfig() names the config a folder already has, or returns an empty string", function() {
 				var dir = newTargetDir();
 				expect( scaffolder.findExistingConfig( dir ) ).toBe( "" );

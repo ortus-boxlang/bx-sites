@@ -198,6 +198,22 @@ class extends="testbox.system.BaseSpec" {
 				expect( homeHtml ).toInclude( '<span class="bxsites-page-link__title">Setup</span>' );
 			} );
 
+			it( "builds a freshly scaffolded project with an includes README: no page, nav or search entry for it, and the documented include resolves", function() {
+				var root = createTempDirectory( prefix = "bxsites-buildpipeline-includes-" );
+				tempDirs.append( root );
+				new "models.build.ProjectScaffolder@bxsites"().scaffold( root, "Fresh Site", "bootstrap" );
+				fileWrite( root & "/docs/includes/notice.md", "Partial from the includes folder." );
+				fileWrite( root & "/docs/index.md", '::: include src="notice.md"' );
+				new "models.build.LocaleScaffolder@bxsites"().scaffold( root & "/docs", "es" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "Partial from the includes folder." );
+				expect( directoryExists( root & "/site/includes" ) ).toBeFalse();
+				expect( directoryExists( root & "/site/es/includes" ) ).toBeFalse();
+				expect( fileRead( root & "/site/search-index.json" ) ).notToInclude( "Reusable Markdown partials" );
+			} );
+
 			it( "prefixes a ::: file block's own href with basePath, so it doesn't 404 under a non-root baseURL", function() {
 				var root = newProject();
 				fileWrite(

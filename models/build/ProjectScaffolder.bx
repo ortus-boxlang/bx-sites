@@ -92,6 +92,7 @@ class {
 		directoryCreate( path = dir, createPath = true, ignoreExists = true )
 		directoryCreate( path = dir & "/" & sourceDir, createPath = true, ignoreExists = true )
 		directoryCreate( path = dir & "/" & sourceDir & "/assets", createPath = true, ignoreExists = true )
+		new "models.build.IncludesFolder@bxsites"().ensure( dir & "/" & sourceDir )
 
 		var indexPath = dir & "/" & sourceDir & "/index.md"
 		fileWrite( indexPath, renderIndexMd( arguments.name, sourceDir ) )

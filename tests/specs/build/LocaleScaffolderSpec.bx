@@ -27,6 +27,14 @@ class extends="testbox.system.BaseSpec" {
 				return docsDir;
 			}
 
+			it( "gives the new locale its own includes/ with a README", function() {
+				var docsDir = newDocsDir();
+
+				var result = scaffolder.scaffold( docsDir : docsDir, code : "es" );
+
+				expect( fileExists( result.localeDir & "/includes/README.md" ) ).toBeTrue();
+			} );
+
 			it( "throws BxSites.MissingLocaleCode when code is blank", function() {
 				expect( function() {
 					scaffolder.scaffold( docsDir : newDocsDir(), code : "  " );

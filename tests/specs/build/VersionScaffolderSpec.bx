@@ -32,6 +32,26 @@ class extends="testbox.system.BaseSpec" {
 				return docsDir;
 			}
 
+			it( "gives the new version its own includes/ with a README when the source had none", function() {
+				var docsDir = newDocsDir();
+
+				var result = scaffolder.scaffold( docsDir : docsDir, name : "2.0" );
+
+				expect( fileExists( result.versionDir & "/includes/README.md" ) ).toBeTrue();
+			} );
+
+			it( "carries the current includes/ over, partials and the author's own README intact", function() {
+				var docsDir = newDocsDir();
+				directoryCreate( docsDir & "/includes", true, true );
+				fileWrite( docsDir & "/includes/notice.md", "Heads up" );
+				fileWrite( docsDir & "/includes/README.md", "my notes" );
+
+				var result = scaffolder.scaffold( docsDir : docsDir, name : "2.0" );
+
+				expect( fileRead( result.versionDir & "/includes/notice.md" ) ).toBe( "Heads up" );
+				expect( fileRead( result.versionDir & "/includes/README.md" ) ).toBe( "my notes" );
+			} );
+
 			it( "throws BxSites.MissingVersionName when name is blank", function() {
 				expect( function() {
 					scaffolder.scaffold( docsDir : newDocsDir(), name : "  " );
