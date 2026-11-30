@@ -400,7 +400,8 @@ abonnieren können.
 ## Wiederverwendbare Inhalte (Includes)
 
 `::: include src="..."` fügt an dieser Stelle das rohe Markdown einer
-anderen Datei ein. Anders als jeder Block oben wird daraus echter
+anderen Datei ein (die einzeilige Form mit schließendem `:::`,
+`::: include src="..." :::`, funktioniert ebenfalls). Anders als jeder Block oben wird daraus echter
 Seiteninhalt (Überschriften, Absätze, seine eigenen verschachtelten
 Blöcke), nicht etwas, das in ein Widget verpackt wird - nützlich für
 einen Warn-/Hinweistext, der sich über mehrere Seiten wiederholt. Lege

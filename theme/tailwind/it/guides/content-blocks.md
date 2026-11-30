@@ -396,7 +396,8 @@ così i lettori possono iscriversi solo al changelog di quella pagina.
 ## Contenuto riutilizzabile (include)
 
 `::: include src="..."` inserisce il Markdown grezzo di un altro file in
-quel punto. A differenza di ogni blocco sopra, questo diventa vero
+quel punto (funziona anche la forma su una riga con `:::` di chiusura,
+`::: include src="..." :::`). A differenza di ogni blocco sopra, questo diventa vero
 contenuto di pagina (intestazioni, paragrafi, i propri blocchi
 annidati), non qualcosa avvolto in un widget - utile per un avviso/nota
 ripetuto su più pagine. Metti il partial stesso sotto `docs/includes/` -
