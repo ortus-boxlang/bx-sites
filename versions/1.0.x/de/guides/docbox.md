@@ -26,7 +26,7 @@ Das Modul `bx-docbox` muss in der BoxLang-Laufzeit installiert sein:
 
 ```bash frame="terminal" title="Terminal"
 # OS-Binary
-install-bx-module bx-docbox
+bx-module install bx-docbox
 
 # CommandBox
 box install bx-docbox

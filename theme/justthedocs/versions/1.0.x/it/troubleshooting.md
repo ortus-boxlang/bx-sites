@@ -48,7 +48,7 @@ va; nulla di tutto ciò modifica il tuo progetto.
     `build`, `serve` e `search-index` richiedono tutti e quattro questi
     moduli BoxLang. Installare `bx-sites` stesso li installa
     automaticamente come dipendenze di `box.json`
-    (`install-bx-module bx-sites` oppure `box install bx-sites`) - se
+    (`bx-module install bx-sites` oppure `box install bx-sites`) - se
     vedi questo errore, o l'installazione non è andata a buon fine, o il
     modulo è stato registrato manualmente senza le sue dipendenze.
     Rieseguire `box install` dalla radice del progetto risolve tutto di

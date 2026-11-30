@@ -49,7 +49,7 @@ El módulo incluye scripts de autocompletado para bash, fish y PowerShell en su 
 
 | Shell | Instalación |
 |---|---|
-| bash | Automática con `install-bx-module bx-sites`, que lee `boxlang.completions` del `box.json` del módulo. En otro caso, añade `source <carpeta del módulo>/completions/bxSites.bash` a `~/.bashrc`. |
+| bash | Automática con `bx-module install bx-sites`, que lee `boxlang.completions` del `box.json` del módulo. En otro caso, añade `source <carpeta del módulo>/completions/bxSites.bash` a `~/.bashrc`. |
 | fish | `cp <carpeta del módulo>/completions/bxSites.fish ~/.config/fish/completions/` |
 | PowerShell | Añade `. <carpeta del módulo>/completions/bxSites.ps1` a tu `$PROFILE`. |
 
@@ -756,7 +756,7 @@ bxSites docbox --jsonDir=build/docbox-json
 
 Sin mappings documenta las carpetas convencionales: `models`, `handlers`,
 `bifs`, `components`, `interceptors`. Necesita el módulo `bx-docbox`
-(`install-bx-module bx-docbox`).
+(`bx-module install bx-docbox`).
 
 ## `coldbox`
 

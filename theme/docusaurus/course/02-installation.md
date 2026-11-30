@@ -36,7 +36,7 @@ With BoxLang in place, install the module itself - either via BoxLang's
 own installer:
 
 ```bash title="Terminal"
-install-bx-module bx-sites
+bx-module install bx-sites
 ```
 
 or via [CommandBox](https://commandbox.ortusbooks.com/), if you already

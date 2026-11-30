@@ -49,7 +49,7 @@ Il modulo include script di completamento per bash, fish e PowerShell nella cart
 
 | Shell | Installazione |
 |---|---|
-| bash | Automatica con `install-bx-module bx-sites`, che legge `boxlang.completions` dal `box.json` del modulo. Altrimenti aggiungi `source <cartella del modulo>/completions/bxSites.bash` a `~/.bashrc`. |
+| bash | Automatica con `bx-module install bx-sites`, che legge `boxlang.completions` dal `box.json` del modulo. Altrimenti aggiungi `source <cartella del modulo>/completions/bxSites.bash` a `~/.bashrc`. |
 | fish | `cp <cartella del modulo>/completions/bxSites.fish ~/.config/fish/completions/` |
 | PowerShell | Aggiungi `. <cartella del modulo>/completions/bxSites.ps1` al tuo `$PROFILE`. |
 
@@ -753,7 +753,7 @@ bxSites docbox --jsonDir=build/docbox-json
 
 Senza mapping documenta le cartelle convenzionali: `models`, `handlers`,
 `bifs`, `components`, `interceptors`. Richiede il modulo `bx-docbox`
-(`install-bx-module bx-docbox`).
+(`bx-module install bx-docbox`).
 
 ## `coldbox`
 

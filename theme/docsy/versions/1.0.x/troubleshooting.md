@@ -46,7 +46,7 @@ project.
 ??? bug "`bx-markdown`/`bx-esapi`/`bx-yaml`/`bx-image` not installed/activated"
     `build`, `serve`, and `search-index` all need these four BoxLang
     modules. Installing `bx-sites` itself installs them automatically as
-    `box.json` dependencies (`install-bx-module bx-sites` or
+    `box.json` dependencies (`bx-module install bx-sites` or
     `box install bx-sites`) - if you're seeing this, either the install
     didn't finish, or the module was registered by hand without its
     dependencies. Re-running `box install` from your project root

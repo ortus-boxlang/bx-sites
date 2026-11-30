@@ -47,7 +47,7 @@ imprime qué está mal; nada de esto modifica tu proyecto.
 ??? bug "`bx-markdown`/`bx-esapi`/`bx-yaml`/`bx-image` no instalado/activado"
     `build`, `serve` y `search-index` necesitan estos cuatro módulos de
     BoxLang. Instalar `bx-sites` en sí los instala automáticamente como
-    dependencias de `box.json` (`install-bx-module bx-sites` o
+    dependencias de `box.json` (`bx-module install bx-sites` o
     `box install bx-sites`) - si ves esto, o la instalación no terminó, o
     el módulo se registró a mano sin sus dependencias. Volver a ejecutar
     `box install` desde la raíz de tu proyecto resuelve todo de nuevo;

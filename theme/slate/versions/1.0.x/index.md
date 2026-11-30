@@ -108,7 +108,7 @@ screenshot, the real thing:
 
 ::: stepper
 ::: step "Install"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scaffold"
 `bxSites new`

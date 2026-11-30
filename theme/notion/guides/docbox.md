@@ -26,7 +26,7 @@ The `bx-docbox` module has to be installed in the BoxLang runtime:
 
 ```bash frame="terminal" title="Terminal"
 # OS binary
-install-bx-module bx-docbox
+bx-module install bx-docbox
 
 # CommandBox
 box install bx-docbox

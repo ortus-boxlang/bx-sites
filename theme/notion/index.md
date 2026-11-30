@@ -30,7 +30,7 @@ repository's own `docs/` folder. Content lives in `docs/` by default, or
 ## Quick start
 
 ```bash
-install-bx-module bx-sites
+bx-module install bx-sites
 bxSites new
 bxSites serve
 ```

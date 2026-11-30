@@ -140,7 +140,7 @@ un model, i loro argomenti e commenti - arriva da [DocBox](docbox.md),
 quindi installare `bx-docbox` rende quelle pagine molto più ricche:
 
 ```bash frame="terminal" title="Terminal"
-install-bx-module bx-docbox
+bx-module install bx-docbox
 ```
 
 Senza di esso il verbo funziona comunque ed elenca ancora ogni handler,

@@ -104,7 +104,7 @@ homepage - non uno screenshot, la cosa vera:
 
 ::: stepper
 ::: step "Installa"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Genera lo scheletro"
 `bxSites new`

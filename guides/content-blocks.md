@@ -118,7 +118,7 @@ A numbered, connected sequence of steps:
 ```markdown title="Example" linenums="1"
 ::: stepper
 ::: step "Install"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scaffold"
 `bxSites new`
@@ -128,7 +128,7 @@ A numbered, connected sequence of steps:
 
 ::: stepper
 ::: step "Install"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scaffold"
 `bxSites new`

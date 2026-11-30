@@ -102,7 +102,7 @@ mismo en la página de inicio - no es una captura de pantalla, es lo real:
 
 ::: stepper
 ::: step "Instalar"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Crear estructura"
 `bxSites new`

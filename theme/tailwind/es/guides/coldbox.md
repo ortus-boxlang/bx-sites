@@ -141,7 +141,7 @@ métodos de un modelo, sus argumentos y comentarios - sale de
 bastante más ricas:
 
 ```bash frame="terminal" title="Terminal"
-install-bx-module bx-docbox
+bx-module install bx-docbox
 ```
 
 Sin él el verbo sigue funcionando y sigue listando cada handler, modelo,

@@ -49,7 +49,7 @@ Das Modul liefert Vervollständigungs-Skripte für bash, fish und PowerShell im 
 
 | Shell | Installation |
 |---|---|
-| bash | Automatisch mit `install-bx-module bx-sites`, das `boxlang.completions` aus der `box.json` des Moduls liest. Andernfalls `source <Modulordner>/completions/bxSites.bash` in `~/.bashrc` eintragen. |
+| bash | Automatisch mit `bx-module install bx-sites`, das `boxlang.completions` aus der `box.json` des Moduls liest. Andernfalls `source <Modulordner>/completions/bxSites.bash` in `~/.bashrc` eintragen. |
 | fish | `cp <Modulordner>/completions/bxSites.fish ~/.config/fish/completions/` |
 | PowerShell | `. <Modulordner>/completions/bxSites.ps1` in `$PROFILE` eintragen. |
 
@@ -760,7 +760,7 @@ bxSites docbox --jsonDir=build/docbox-json
 
 Ohne Mappings werden die üblichen Ordner dokumentiert: `models`,
 `handlers`, `bifs`, `components`, `interceptors`. Benötigt das Modul
-`bx-docbox` (`install-bx-module bx-docbox`).
+`bx-docbox` (`bx-module install bx-docbox`).
 
 ## `coldbox`
 

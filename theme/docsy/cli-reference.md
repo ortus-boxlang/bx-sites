@@ -53,7 +53,7 @@ The module ships completion scripts for bash, fish and PowerShell in its `comple
 
 | Shell | Install |
 |---|---|
-| bash | Automatic with `install-bx-module bx-sites`, which reads `boxlang.completions` from the module's `box.json`. Otherwise add `source <module folder>/completions/bxSites.bash` to `~/.bashrc`. |
+| bash | Automatic with `bx-module install bx-sites`, which reads `boxlang.completions` from the module's `box.json`. Otherwise add `source <module folder>/completions/bxSites.bash` to `~/.bashrc`. |
 | fish | `cp <module folder>/completions/bxSites.fish ~/.config/fish/completions/` |
 | PowerShell | Add `. <module folder>/completions/bxSites.ps1` to your `$PROFILE`. |
 
@@ -781,7 +781,7 @@ bxSites docbox --jsonDir=build/docbox-json
 With no mappings configured or passed, it documents whichever conventional
 folders the project has: `models`, `handlers`, `bifs`, `components`,
 `interceptors`. Needs the `bx-docbox` module installed
-(`install-bx-module bx-docbox`), and says so plainly when it isn't.
+(`bx-module install bx-docbox`), and says so plainly when it isn't.
 
 ## `coldbox`
 

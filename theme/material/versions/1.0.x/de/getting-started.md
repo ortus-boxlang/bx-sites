@@ -11,7 +11,7 @@ tags: [anleitungen, einrichtung]
 ## Voraussetzung: BoxLang installieren
 
 Alles Folgende setzt voraus, dass die BoxLang-Laufzeitumgebung selbst
-(1.18 oder neuer) bereits auf deinem Rechner vorhanden ist - `install-bx-module` ist
+(1.18 oder neuer) bereits auf deinem Rechner vorhanden ist - `bx-module` ist
 BoxLangs eigener CLI-Befehl zum Installieren eines Moduls in eine
 bestehende Installation, und CommandBox' `box install` benötigt ebenfalls
 eine bereits vorhandene BoxLang-Engine, gegen die es laufen kann. Falls du
@@ -49,7 +49,7 @@ sodass die Installation von `bx-sites` selbst der einzige nötige Befehl ist,
 entweder über BoxLangs eigenen OS-Binary-Installer:
 
 ```bash frame="terminal" title="Terminal"
-install-bx-module bx-sites
+bx-module install bx-sites
 ```
 
 oder über [CommandBox](https://commandbox.ortusbooks.com/):
