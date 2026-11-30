@@ -47,7 +47,7 @@ details.
 
 ```bash
 # OS Binary
-install-bx-module bx-sites
+bx-module install bx-sites
 
 # CommandBox
 box install bx-sites

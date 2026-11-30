@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+* The install command is now `bx-module install bx-sites` everywhere (docs, translations, versioned docs, CLI hints, `doctor`), replacing `install-bx-module`.
+* Home page: the install command is click-to-copy, the Markdown card shows `src/`, the "coming soon" Cloud section and its links are removed, and Search plus Versions and languages join Themes, AI ready and Deploy in a tabbed tour.
+
 ### Fixed
 
 * `page.toc` is now present on every page, as an empty list until the page's headings are built. A `{{ page.toc }}` or a magic function reading `page.toc` from Markdown used to fail with a missing key, because the heading list is only built after Markdown is converted. The guide now explains the three related names: `page.toc` (the headings list), `page.showToc` (the frontmatter `toc: true|false` switch, a boolean defaulting to `true`) and `page.frontmatter.toc` (the raw frontmatter value).

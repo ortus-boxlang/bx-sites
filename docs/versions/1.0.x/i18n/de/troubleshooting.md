@@ -49,7 +49,7 @@ aus, was nicht stimmt; nichts hiervon verändert dein Projekt.
     `build`, `serve` und `search-index` benötigen alle vier
     BoxLang-Module. Die Installation von `bx-sites` selbst installiert sie
     automatisch als `box.json`-Abhängigkeiten
-    (`install-bx-module bx-sites` oder `box install bx-sites`) - siehst du
+    (`bx-module install bx-sites` oder `box install bx-sites`) - siehst du
     diesen Fehler trotzdem, ist entweder die Installation nicht
     abgeschlossen, oder das Modul wurde von Hand ohne seine
     Abhängigkeiten registriert. Ein erneutes `box install` im
