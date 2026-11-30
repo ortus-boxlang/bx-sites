@@ -938,10 +938,10 @@ your first site.</pre>
 					<b>BoxLang <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
 					<span>The dynamic JVM language bxSites is built on.</span>
 				</a>
-				<a class="eco-card" style="--d:0.05s" href="https://boxlang.io/plans" target="_blank" rel="noopener noreferrer">
-					<div class="ic ic--plus">#homeIcon( "seal-check" )#</div>
-					<b>BoxLang+ <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
-					<span>Support, modules and the features that run a fleet.</span>
+				<a class="eco-card" style="--d:0.05s" href="https://bxaudio.boxlang.io" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/bxaudio.png" width="52" height="52" loading="lazy" alt="BxAudio"></div>
+					<b>BxAudio <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>Make, mix, master and speak audio from BoxLang, with no native tools.</span>
 				</a>
 				<a class="eco-card" style="--d:0.1s" href="https://ai.boxlang.io" target="_blank" rel="noopener noreferrer">
 					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/boxlang-ai.svg" width="52" height="52" loading="lazy" alt="BoxLang AI"></div>
