@@ -21,6 +21,23 @@ content. Migrating from GitBook? Every block here maps directly onto its
 GitBook counterpart of the same name - see
 [Migrating from GitBook](migrating-from-gitbook.md).
 
+## In a table cell
+
+A one-line block, the form that closes itself with a trailing `:::`, also
+works inside a Markdown table cell - handy for a row of buttons or file
+links:
+
+```markdown title="Example" linenums="1"
+| | small | large |
+|:---:|:---:|:---:|
+| primary | ::: button "Go" style="primary" size="small" href="https://example.com" ::: | ::: button "Go" style="primary" href="https://example.com" ::: |
+```
+
+Only blocks that need no body of their own fit in a cell (a `button`, `file`,
+`page-link`, ...), and the attributes can't contain a `|`, since that ends the
+cell. A `:::` written inside backticks stays plain text, so a table can still
+show the syntax.
+
 ## Expandable
 
 A plain collapsible section - no callout icon/color, unlike a

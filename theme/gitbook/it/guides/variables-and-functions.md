@@ -202,11 +202,18 @@ Markdown, `page` è lo struct proprio di questa specifica pagina *così come
 caricato da disco* - `title`/`description`/`tags`/`icon`/`summary`/
 `ogImage`/`urlPath`/`relativePath`/`body`/ecc. sono già presenti, ma i
 campi noti solo dopo che ogni pagina dell'albero ha terminato la
-conversione - `toc`, `prevPage`/`nextPage`, `breadcrumbs`,
+conversione - `prevPage`/`nextPage`, `breadcrumbs`,
 `editUrl`/`lastUpdated`, `iconHtml`, `markdownUrl`, `canonicalUrl` -
 non esistono ancora su di essa. Se richiamata allo stato puro
 da `page.bxm`, `page` è invece lo struct completamente arricchito, con
 tutti questi campi inclusi.
+
+`page.toc` è l'elenco delle intestazioni "In questa pagina" della pagina. È sempre
+presente, ma viene costruito solo dopo la conversione del Markdown, quindi da Markdown è
+un elenco vuoto e quello reale è in `page.bxm`. Tre nomi si confondono facilmente:
+`page.toc` (l'elenco delle intestazioni), `page.showToc` (l'interruttore di frontmatter
+`toc: true|false`, letto come booleano con valore predefinito `true`) e
+`page.frontmatter.toc` (quel valore di frontmatter esattamente come scritto).
 
 `page.course` è sempre presente (uno struct completamente vuoto
 `{id:"", courseTitle:"", lessonIndex:0, lessonTotal:0,

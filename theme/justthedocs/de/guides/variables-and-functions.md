@@ -200,10 +200,17 @@ aufgerufen, ist `page` das eigene Struct dieser konkreten Seite *wie von der
 Festplatte geladen* - `title`/`description`/`tags`/`icon`/`summary`/
 `ogImage`/`urlPath`/`relativePath`/`body`/etc. sind bereits vorhanden, aber
 die Felder, die erst bekannt sind, sobald jede Seite im Baum fertig
-konvertiert wurde - `toc`, `prevPage`/`nextPage`, `breadcrumbs`,
+konvertiert wurde - `prevPage`/`nextPage`, `breadcrumbs`,
 `editUrl`/`lastUpdated`, `iconHtml`, `markdownUrl`, `canonicalUrl` -
 existieren darauf noch nicht. Bar aus `page.bxm` aufgerufen,
 ist `page` das vollständig angereicherte Struct, all das eingeschlossen.
+
+`page.toc` ist die "Auf dieser Seite"-Liste der Überschriften der Seite. Sie ist immer
+vorhanden, wird aber erst nach der Konvertierung des Markdowns aufgebaut; aus Markdown
+ist sie also eine leere Liste, und die echte steht in `page.bxm`. Drei Namen werden leicht
+verwechselt: `page.toc` (die Überschriftenliste), `page.showToc` (der Frontmatter-Schalter
+`toc: true|false`, als Boolean gelesen, Standard `true`) und `page.frontmatter.toc`
+(dieser Frontmatter-Wert genau wie geschrieben).
 
 `page.course` ist immer vorhanden (ein durchweg leeres `{id:"",
 courseTitle:"", lessonIndex:0, lessonTotal:0,

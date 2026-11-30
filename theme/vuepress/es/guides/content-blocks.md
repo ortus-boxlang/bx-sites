@@ -24,6 +24,23 @@ vuelve a analizar en busca de más bloques dentro de su propio contenido.
 directamente con su homólogo de GitBook del mismo nombre - consulta
 [Migrar desde GitBook](migrating-from-gitbook.md).
 
+## En una celda de tabla
+
+Un bloque de una línea, es decir, la forma que se cierra sola con un `:::` final,
+también funciona dentro de una celda de tabla Markdown - útil para una fila de
+botones o enlaces a archivos:
+
+```markdown title="Ejemplo" linenums="1"
+| | small | large |
+|:---:|:---:|:---:|
+| primary | ::: button "Go" style="primary" size="small" href="https://example.com" ::: | ::: button "Go" style="primary" href="https://example.com" ::: |
+```
+
+Solo caben en una celda los bloques que no necesitan cuerpo propio (un `button`,
+`file`, `page-link`, ...), y los atributos no pueden contener un `|`, porque
+termina la celda. Un `:::` escrito entre comillas invertidas sigue siendo texto
+normal, así que una tabla todavía puede mostrar la sintaxis.
+
 ## Expandible
 
 Una sección colapsable simple - sin icono/color de aviso, a diferencia de

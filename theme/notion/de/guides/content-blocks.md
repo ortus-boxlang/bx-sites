@@ -23,6 +23,23 @@ GitBook? Jeder Block hier bildet direkt auf sein gleichnamiges
 GitBook-Gegenstück ab - siehe
 [Migration von GitBook](migrating-from-gitbook.md).
 
+## In einer Tabellenzelle
+
+Ein einzeiliger Block, also die Form, die sich mit einem abschließenden `:::`
+selbst schließt, funktioniert auch in einer Markdown-Tabellenzelle - praktisch
+für eine Reihe von Buttons oder Datei-Links:
+
+```markdown title="Beispiel" linenums="1"
+| | small | large |
+|:---:|:---:|:---:|
+| primary | ::: button "Go" style="primary" size="small" href="https://example.com" ::: | ::: button "Go" style="primary" href="https://example.com" ::: |
+```
+
+Nur Blöcke ohne eigenen Inhalt passen in eine Zelle (ein `button`, `file`,
+`page-link`, ...), und die Attribute dürfen kein `|` enthalten, da das die
+Zelle beendet. Ein `:::` in Backticks bleibt einfacher Text, sodass eine Tabelle
+die Syntax weiterhin zeigen kann.
+
 ## Expandable
 
 Ein einfacher einklappbarer Bereich - kein Callout-Icon/keine Farbe, im
