@@ -132,6 +132,15 @@ ejemplo `bxSites serve --port 9191 --host 127.0.0.1`.
 
 Se ejecuta en primer plano hasta que se interrumpe (Ctrl+C).
 
+Una compilación que falla nunca detiene `serve`, ni siquiera la primera. La
+terminal muestra `✖ Build failed: <mensaje>` y `serve` sigue en ejecución y
+observando; el navegador muestra un banner rojo "Build failed" en la página
+abierta (o una página de error en `/` cuando la compilación fallida no dejó
+páginas), y un guardado posterior que compile bien lo quita y recarga solo.
+Un error que `serve` espera (por ejemplo una `{{ variable }}` desconocida)
+imprime solo esa línea; pasa `--verbose` para imprimir también el stack
+trace.
+
 ## `search-index`
 
 Reconstruye `site/search-index.json` de forma independiente, sin volver a
