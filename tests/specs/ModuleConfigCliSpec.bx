@@ -27,6 +27,52 @@ class extends="testbox.system.BaseSpec" {
 				return dir;
 			}
 
+			describe( "error output", function() {
+
+				it( "prints just the message for an expected BxSites.* error", function() {
+					makePublic( moduleConfig, "formatError" );
+					var error = { type : "BxSites.ProjectAlreadyExists", message : "[x] already contains a bxsites.yaml", detail : "", stacktrace : "java.lang.Exception at Foo.bar(Foo.java:1)" };
+
+					var text = moduleConfig.formatError( error, false );
+
+					expect( text ).toBe( "Error: [x] already contains a bxsites.yaml" );
+					expect( text ).notToInclude( "Foo.bar" );
+				} );
+
+				it( "adds the stack trace to an expected error under --verbose", function() {
+					makePublic( moduleConfig, "formatError" );
+					var error = { type : "BxSites.ProjectAlreadyExists", message : "boom", detail : "", stacktrace : "java.lang.Exception at Foo.bar(Foo.java:1)" };
+
+					expect( moduleConfig.formatError( error, true ) ).toInclude( "Foo.bar" );
+				} );
+
+				it( "always keeps the stack trace for an unexpected error", function() {
+					makePublic( moduleConfig, "formatError" );
+					var error = { type : "java.lang.NullPointerException", message : "oops", detail : "", stacktrace : "java.lang.NullPointerException at Foo.bar(Foo.java:1)" };
+
+					var text = moduleConfig.formatError( error, false );
+
+					expect( text ).toInclude( "Error: oops" );
+					expect( text ).toInclude( "Foo.bar" );
+				} );
+
+				it( "includes the error detail after the message when there is one", function() {
+					makePublic( moduleConfig, "formatError" );
+					var error = { type : "BxSites.InvalidPagePath", message : "bad path", detail : "use a .md file", stacktrace : "" };
+
+					expect( moduleConfig.formatError( error, false ) ).toBe( "Error: bad path use a .md file" );
+				} );
+
+				it( "exits 1 for `page:new` over an existing page", function() {
+					var projectRoot = newTempDir() & "/site";
+					moduleConfig.dispatch( [ "new", "--projectRoot=" & projectRoot ] );
+					moduleConfig.dispatch( [ "page:new", "--projectRoot=" & projectRoot, "--path=guide.md" ] );
+
+					expect( moduleConfig.dispatch( [ "page:new", "--projectRoot=" & projectRoot, "--path=guide.md" ] ) ).toBe( 1 );
+				} );
+
+			} );
+
 			it( "returns exit code 1 and prints usage when no verb is given", function() {
 				expect( moduleConfig.dispatch( [] ) ).toBe( 1 );
 			} );

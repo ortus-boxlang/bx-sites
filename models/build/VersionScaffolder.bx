@@ -63,6 +63,11 @@ class {
 			}
 		}
 
+		// Includes resolve per tree, so a version needs its own `includes/`. The copy above
+		// already carried the project's partials over; this only adds the folder (and its
+		// README) when the source had none.
+		new "models.build.IncludesFolder@bxsites"().ensure( versionDir )
+
 		return { versionDir : versionDir, copiedCount : copiedCount }
 	}
 

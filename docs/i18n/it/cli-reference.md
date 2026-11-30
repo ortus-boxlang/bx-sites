@@ -39,6 +39,7 @@ la convenzione `docs/`-o-`src/`. `new` genera sempre lo scheletro di
 |---|---|
 | `-h`, `--help` | Mostra l'utilizzo ed esce |
 | `-v`, `--version` | Mostra la versione del modulo ed esce |
+| `--verbose` | Su qualsiasi verbo, stampa lo stack trace completo quando fallisce. Senza, un errore che un verbo solleva di proposito (un progetto esistente, un'opzione mancante, una pagina già presente) stampa una sola riga `Error:` e termina con `1`; un errore inatteso stampa sempre lo stack trace |
 
 I flag di percorso (`--source`, `--path`, `--dest`, `--output`) accettano un percorso assoluto, un percorso `~/` nella cartella home o un percorso relativo alla radice del progetto.
 
@@ -59,7 +60,7 @@ Gli script sono generati dalla tabella dei verbi in `ModuleConfig.bx`. Dopo aver
 Genera lo scheletro di un progetto di documentazione.
 
 ```bash title="Utilizzo"
-bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--description=...] [--format=yaml|json] [--source=docs|src] [--agents=agents,claude,cursor]
+bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--description=...] [--format=yaml|json] [--source=docs|src] [--agents=agents,claude,cursor] [--force]
 ```
 
 - `--name` - il nome del sito scritto nella configurazione del sito (per default, il nome della cartella di destinazione)
@@ -72,6 +73,32 @@ bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--d
   (`CLAUDE.md`), `cursor` (`.cursorrules`). Il valore predefinito è solo
   `agents`; `--agents=none` (o `--no-agents`) li omette tutti. Vedi
   [Istruzioni per Agenti IA](guides/ai-agent-instructions.md).
+
+- `--force` - quando la cartella contiene già un progetto, lo sostituisce
+  senza chiedere (vedi sotto)
+
+Se la cartella ha già un `bxsites.yaml`, `.yml`, `.toml` o `.json`, `new`
+chiede `Sostituirlo e rigenerare i file iniziali? [y/N]` (predefinito: no)
+invece di fallire. Rispondere sì scrive esattamente ciò che riceve un
+progetto nuovo: la configurazione del sito (il vecchio file di
+configurazione viene rimosso prima, così cambiare `--format` non ne lascia
+mai due), l'`index.md` iniziale, `.markdownlint.json` e i file di
+istruzioni per gli agenti. Tutte le altre pagine, `theme/`, gli asset e i
+plugin restano intatti. Senza un terminale su cui rispondere (CI, una
+pipe), `new` termina con `1` e indica di usare `--force`.
+
+`new` crea anche `docs/includes/` (`src/includes/` con `--source=src`) con
+un breve `README.md`: la cartella rispetto alla quale viene risolto
+`::: include src="notice.md"` (vedi
+[Contenuti riutilizzabili](guides/content-blocks.md#reusable-content-includes)).
+Nulla al suo interno viene mai compilato come pagina.
+
+`new` scrive anche un `functions.bxs` iniziale nella cartella sorgente con
+alcune [funzioni magiche](guides/variables-and-functions.md#funzioni-magiche)
+di base (`$jsonAttr`, `$stars`, `$progress`, `$trend`). Un `functions.bxs`
+esistente viene mantenuto - anche quando un progetto viene sostituito dopo
+la domanda - e solo `--force` lo sostituisce, dato che è codice scritto da
+te.
 
 Scrive inoltre sempre `.markdownlint.json` - un insieme di regole
 markdownlint per l'intero progetto, calibrato sui contenuti di bx-sites.
@@ -104,6 +131,15 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 `bxSites serve --port 9191 --host 127.0.0.1`.
 
 Gira in primo piano finché non viene interrotto (Ctrl+C).
+
+Una compilazione che fallisce non ferma mai `serve`, nemmeno la prima. Il
+terminale mostra `✖ Build failed: <messaggio>` e `serve` continua a girare e
+a osservare; il browser mostra un banner rosso "Build failed" sulla pagina
+aperta (o una pagina di errore su `/` quando la compilazione fallita non ha
+lasciato pagine), e un salvataggio successivo che compila correttamente lo
+rimuove e ricarica da solo. Un errore che `serve` prevede (ad esempio una
+`{{ variabile }}` sconosciuta) stampa solo quella riga; passa `--verbose`
+per stampare anche lo stack trace.
 
 ## `search-index`
 
@@ -398,6 +434,10 @@ bxSites version:new --name=1.0
 
 - `--name` (obbligatorio) - la cartella/etichetta di versione, ad es. `1.0`
 
+Gli include vengono risolti per albero, quindi la nuova versione ottiene
+la propria cartella `includes/`: quella corrente viene copiata e un progetto
+senza ne riceve una vuota con un breve `README.md`.
+
 Vedi [la sezione "Versionamento" di Configurazione](configuration.md#versionamento).
 
 ## `i18n:status`
@@ -424,6 +464,10 @@ bxSites i18n:new --code=es
 
 - `--code` (obbligatorio) - il codice della locale, ad es. `es`, `fr`, `pt-BR`
 
+La nuova locale riceve anche la propria cartella `includes/` con un breve
+`README.md`, poiché ogni locale risolve `::: include` rispetto ai propri
+partial.
+
 Vedi [Internazionalizzazione](guides/i18n.md) per collegare la nuova
 locale a `i18n.locales` di `bxsites.yaml`.
 
@@ -436,7 +480,18 @@ arbitrario sotto `docs/`, con il frontmatter richiesto già compilato.
 bxSites page:new --path=guides/setup.md [--title=...] [--description=...] [--icon=...] [--tags=...] [--order=...]
 ```
 
-- `--path` (obbligatorio) - relativo a `docs/`, deve terminare in `.md`
+- `--path` (obbligatorio) - deve terminare in `.md`. Di solito relativo a
+  `docs/` (`guides/setup.md`), ma funzionano anche queste forme: un
+  percorso assoluto dentro la cartella docs
+  (`C:\sites\mysite\docs\guides\setup.md` o
+  `/home/me/site/docs/guides/setup.md`), un percorso relativo alla radice
+  del progetto (`docs/guides/setup.md`) e `\guides\setup.md` (una barra
+  rovesciata iniziale significa "dalla cartella docs", quindi i percorsi
+  Windows funzionano come digitati). Le cartelle mancanti vengono create.
+  Un percorso fuori dalla cartella docs, un `/` iniziale che non punta al
+  suo interno o qualsiasi `..` viene rifiutato con un messaggio chiaro: su
+  Linux e macOS un `/` iniziale è un percorso assoluto reale, quindi non
+  viene mai letto come relativo a docs
 - `--title`, `--description`, `--icon`, `--order` - scritti nel frontmatter
 - `--tags` - separati da virgola
 

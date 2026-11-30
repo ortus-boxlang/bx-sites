@@ -65,6 +65,42 @@ class extends="testbox.system.BaseSpec" {
 				expect( pages[ 1 ].frontmatter.isEmpty() ).toBeTrue();
 			} );
 
+			it( "treats a blank hidden:/toc: as their defaults instead of throwing (BXSITES-53)", function() {
+				var dir = newDocsDir();
+				fileWrite( dir & "/blank.md", "---" & char( 10 ) & "title: Blank" & char( 10 ) & "hidden:" & char( 10 ) & "toc:" & char( 10 ) & "---" & char( 10 ) & "Body" );
+
+				var pages = loader.load( dir );
+
+				expect( pages.len() ).toBe( 1 );
+				expect( pages[ 1 ].hidden ).toBeFalse();
+				expect( pages[ 1 ].showToc ).toBeTrue();
+			} );
+
+			it( "still honors explicit hidden/toc values, including yes/no", function() {
+				var dir = newDocsDir();
+				fileWrite( dir & "/a.md", "---" & char( 10 ) & "hidden: true" & char( 10 ) & "toc: false" & char( 10 ) & "---" & char( 10 ) & "A" );
+				fileWrite( dir & "/b.md", "---" & char( 10 ) & "hidden: yes" & char( 10 ) & "toc: no" & char( 10 ) & "---" & char( 10 ) & "B" );
+
+				var pages = loader.load( dir );
+
+				for ( var page in pages ) {
+					expect( page.hidden ).toBeTrue();
+					expect( page.showToc ).toBeFalse();
+				}
+			} );
+
+			it( "falls back to the defaults for an unusable hidden value such as a list or a word", function() {
+				var dir = newDocsDir();
+				fileWrite( dir & "/a.md", "---" & char( 10 ) & "hidden: maybe" & char( 10 ) & "---" & char( 10 ) & "A" );
+				fileWrite( dir & "/b.md", "---" & char( 10 ) & "hidden:" & char( 10 ) & "  - one" & char( 10 ) & "---" & char( 10 ) & "B" );
+
+				var pages = loader.load( dir );
+
+				for ( var page in pages ) {
+					expect( page.hidden ).toBeFalse();
+				}
+			} );
+
 			it( "maps a root index.md to index.html directly, not a subfolder", function() {
 				var dir = newDocsDir();
 				fileWrite( dir & "/index.md", "Welcome" );

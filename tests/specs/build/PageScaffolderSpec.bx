@@ -83,6 +83,122 @@ class extends="testbox.system.BaseSpec" {
 				} ).toThrow( "BxSites.PageAlreadyExists" );
 			} );
 
+			describe( "--path forms (BXSITES-46, BXSITES-48)", function() {
+
+				beforeEach( function() {
+					makePublic( scaffolder, "normalizePagePath" );
+				} );
+
+				it( "leaves a plain docs-relative path alone", function() {
+					expect( scaffolder.normalizePagePath( "/site/docs", "guides/x.md" ) ).toBe( "guides/x.md" );
+				} );
+
+				it( "turns a Windows absolute path inside the docs folder into a docs-relative one", function() {
+					var docs = "C:\sites\published\dancard\docs";
+
+					expect( scaffolder.normalizePagePath( docs, "C:\sites\published\dancard\docs\includes\first.md" ) ).toBe( "includes/first.md" );
+					expect( scaffolder.normalizePagePath( docs, "C:/sites/published/dancard/docs/includes/first.md" ) ).toBe( "includes/first.md" );
+					expect( scaffolder.normalizePagePath( docs, "C:\sites/published\dancard/docs\first.md" ) ).toBe( "first.md" );
+				} );
+
+				it( "compares Windows paths without regard to case", function() {
+					expect( scaffolder.normalizePagePath( "C:\Sites\Docs", "c:\sites\docs\Guides\x.md" ) ).toBe( "Guides/x.md" );
+				} );
+
+				it( "turns a POSIX absolute path inside the docs folder into a docs-relative one", function() {
+					expect( scaffolder.normalizePagePath( "/home/me/site/docs", "/home/me/site/docs/guides/x.md" ) ).toBe( "guides/x.md" );
+				} );
+
+				it( "refuses a Windows drive path outside the docs folder, naming the folder", function() {
+					expect( function() {
+						scaffolder.normalizePagePath( "C:\sites\docs", "C:\elsewhere\x.md" );
+					} ).toThrow( "BxSites.InvalidPagePath" );
+
+					try {
+						scaffolder.normalizePagePath( "C:\sites\docs", "C:\elsewhere\x.md" );
+					} catch ( any e ) {
+						expect( e.message ).toInclude( "C:\sites\docs" );
+						expect( e.message ).toInclude( "C:\elsewhere\x.md" );
+					}
+				} );
+
+				it( "refuses a leading / that is not inside the docs folder, since it is a real absolute path on Linux and macOS", function() {
+					expect( function() {
+						scaffolder.normalizePagePath( "/home/me/site/docs", "/guides/x.md" );
+					} ).toThrow( "BxSites.InvalidPagePath" );
+					expect( function() {
+						scaffolder.normalizePagePath( "/home/me/site/docs", "/etc/x.md" );
+					} ).toThrow( "BxSites.InvalidPagePath" );
+				} );
+
+				it( "treats a backslash-rooted Windows path as docs-relative", function() {
+					expect( scaffolder.normalizePagePath( "C:\sites\docs", "\includes\third.md" ) ).toBe( "includes/third.md" );
+				} );
+
+				it( "drops a leading docs folder name given relative to the project root", function() {
+					expect( scaffolder.normalizePagePath( "/site/docs", "docs/guides/x.md" ) ).toBe( "guides/x.md" );
+					expect( scaffolder.normalizePagePath( "/site/src", "src\guides\x.md" ) ).toBe( "guides/x.md" );
+				} );
+
+				it( "keeps a leading docs/ when the docs folder really has a docs subfolder", function() {
+					var docsDir = newDocsDir();
+					directoryCreate( docsDir & "/docs", true, true );
+
+					expect( scaffolder.normalizePagePath( docsDir, "docs/guides/x.md" ) ).toBe( "docs/guides/x.md" );
+				} );
+
+				it( "refuses any .. segment so a page can never leave the docs folder", function() {
+					for ( var bad in [ "../x.md", "guides/../../x.md", "..\x.md" ] ) {
+						var badPath = bad;
+						expect( function() {
+							scaffolder.normalizePagePath( "/site/docs", badPath );
+						} ).toThrow( "BxSites.InvalidPagePath" );
+					}
+				} );
+
+				it( "writes a page given as an absolute path inside the docs folder", function() {
+					var docsDir = newDocsDir();
+
+					var result = scaffolder.scaffold( docsDir : docsDir, path : docsDir & "/includes/first.md" );
+
+					expect( result.path ).toBe( docsDir & "/includes/first.md" );
+					expect( fileExists( docsDir & "/includes/first.md" ) ).toBeTrue();
+					expect( directoryExists( docsDir & "/docs" ) ).toBeFalse();
+				} );
+
+				it( "creates every missing folder for a backslash path, with or without a leading backslash", function() {
+					var docsDir = newDocsDir();
+
+					var first = scaffolder.scaffold( docsDir : docsDir, path : "\includes\third.md" );
+					var second = scaffolder.scaffold( docsDir : docsDir, path : "deep\er\still\fourth.md" );
+
+					expect( fileExists( docsDir & "/includes/third.md" ) ).toBeTrue();
+					expect( fileExists( docsDir & "/deep/er/still/fourth.md" ) ).toBeTrue();
+					expect( first.path ).toInclude( "third.md" );
+					expect( second.path ).toInclude( "fourth.md" );
+				} );
+
+				it( "writes a project-relative docs/ path once, not under docs/docs", function() {
+					var docsDir = newDocsDir();
+
+					scaffolder.scaffold( docsDir : docsDir, path : "docs/guides/x.md" );
+
+					expect( fileExists( docsDir & "/guides/x.md" ) ).toBeTrue();
+					expect( directoryExists( docsDir & "/docs" ) ).toBeFalse();
+				} );
+
+				it( "writes nothing for a path outside the docs folder", function() {
+					var docsDir = newDocsDir();
+					var outside = getDirectoryFromPath( docsDir ) & "outside.md";
+
+					expect( function() {
+						scaffolder.scaffold( docsDir : docsDir, path : outside );
+					} ).toThrow( "BxSites.InvalidPagePath" );
+					expect( fileExists( outside ) ).toBeFalse();
+				} );
+
+			} );
+
 		} );
 	}
 
