@@ -111,7 +111,7 @@ class {
 			title        : len( trim( fm.title ?: "" ) ) ? fm.title : titleFromFileName( fileName ),
 			description  : trim( fm.description ?: "" ),
 			hidden       : false,
-			showToc      : ( fm.toc ?: true ) ? true : false,
+			showToc      : variables.frontmatterParser.toBoolean( fm.toc ?: "", true ),
 			tags         : toStringArray( fm.tags ?: "" ),
 			// See DocsLoader.bx's own loadFile() docblock comment - the raw
 			// frontmatter struct, reachable from markdown as
@@ -130,7 +130,7 @@ class {
 			date         : date,
 			authors      : toStringArray( fm.authors ?: "" ),
 			categories   : toStringArray( fm.categories ?: "" ),
-			draft        : ( fm.draft ?: false ) ? true : false,
+			draft        : variables.frontmatterParser.toBoolean( fm.draft ?: "", false ),
 			image        : trim( fm.image ?: "" )
 		}
 	}
