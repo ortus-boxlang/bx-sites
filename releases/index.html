@@ -256,14 +256,20 @@
 is what gets published to <a href="https://forgebox.io/">ForgeBox</a> and tagged in the
 repo for every release.</p>
 <ul>
-<li><strong><code>development</code></strong> is the working branch - every merge there triggers a
+<li>
+<p><strong><code>development</code></strong> is the working branch - every merge there triggers a
 snapshot build (<code>-snapshot</code> version suffix), published for early testing
-but not meant for production use.</li>
-<li><strong><code>main</code></strong> is the stable branch - a push there cuts a real, tagged
+but not meant for production use.</p>
+</li>
+<li>
+<p><strong><code>main</code></strong> is the stable branch - a push there cuts a real, tagged
 release: the <code>[Unreleased]</code> section of the project's own
 <a href="https://github.com/ortus-boxlang/bx-sites/blob/main/changelog.md"><code>changelog.md</code></a>
 is finalized under that version number, a Git tag and GitHub Release are
-created from it, and the module is published to ForgeBox.</li>
+created from it, and the module is published to ForgeBox.</p>
+<p>The Maven plugin (Maven Central) and the Gradle plugin (Gradle Plugin
+Portal) are published by the same release, under the same version number.</p>
+</li>
 </ul>
 <p>A &quot;what's new&quot; page for each version is generated automatically as part of
 that release process - pulled straight from its <code>changelog.md</code> section - and
@@ -274,7 +280,7 @@ its <a href="https://github.com/ortus-boxlang/bx-sites/releases">GitHub Release<
 
 	
 	
-		<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/releases/index.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/releases/index.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 8&#x3a;03&#x3a;58 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Release%20Policy&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Freleases%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+		<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/releases/index.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/releases/index.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 9&#x3a;33&#x3a;56 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Release%20Policy&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Freleases%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 	
 </article>
 

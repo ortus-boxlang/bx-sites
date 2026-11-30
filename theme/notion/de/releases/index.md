@@ -21,6 +21,10 @@ Repo für jedes Release getaggt wird.
   und ein GitHub Release werden daraus erstellt, und das Modul wird auf
   ForgeBox veröffentlicht.
 
+  Das Maven-Plugin (Maven Central) und das Gradle-Plugin (Gradle Plugin
+  Portal) werden mit demselben Release unter derselben Versionsnummer
+  veröffentlicht.
+
 Eine "Was ist neu"-Seite für jede Version wird als Teil dieses
 Release-Prozesses automatisch erzeugt - direkt aus dem passenden Abschnitt
 der `changelog.md` gezogen - und erscheint fortan in diesem Bereich.

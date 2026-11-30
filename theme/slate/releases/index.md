@@ -20,6 +20,9 @@ repo for every release.
   is finalized under that version number, a Git tag and GitHub Release are
   created from it, and the module is published to ForgeBox.
 
+  The Maven plugin (Maven Central) and the Gradle plugin (Gradle Plugin
+  Portal) are published by the same release, under the same version number.
+
 A "what's new" page for each version is generated automatically as part of
 that release process - pulled straight from its `changelog.md` section - and
 appears in this section going forward. The same notes are also attached to

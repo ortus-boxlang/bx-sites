@@ -22,6 +22,9 @@ repository per ogni release.
   creato un tag Git e una GitHub Release a partire da esso, e il modulo
   viene pubblicato su ForgeBox.
 
+  Il plugin Maven (Maven Central) e il plugin Gradle (Gradle Plugin Portal)
+  vengono pubblicati con la stessa versione, nella stessa release.
+
 Una pagina "novità" per ogni versione viene generata automaticamente come
 parte di quel processo di release - ricavata direttamente dalla relativa
 sezione di `changelog.md` - e compare in questa sezione man mano che si
