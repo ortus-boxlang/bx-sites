@@ -322,12 +322,15 @@ Page: {{ $pagetitle() }}
 <code>relativePath</code>/<code>body</code>/etc. are already there, but the fields only known
 once every page in the tree has finished converting - <code>toc</code>,
 <code>prevPage</code>/<code>nextPage</code>, <code>breadcrumbs</code>, <code>editUrl</code>/<code>lastUpdated</code>, <code>iconHtml</code>,
-<code>markdownUrl</code>, <code>canonicalUrl</code>, <code>course</code> - don't exist on it yet. Called
+<code>markdownUrl</code>, <code>canonicalUrl</code> - don't exist on it yet. Called
 bare from <code>page.bxm</code>, <code>page</code> is the fully-enriched struct, all of those
 included.</p>
 <p><code>page.course</code> is always present (an all-empty <code>{id:&quot;&quot;, courseTitle:&quot;&quot;, lessonIndex:0, lessonTotal:0, prevLesson:{title:&quot;&quot;,url:&quot;&quot;}, nextLesson:{title:&quot;&quot;,url:&quot;&quot;}, indexUrl:&quot;&quot;}</code> struct for a page that isn't
-part of any <a href="/theme/justthedocs/guides/courses/index.html">course</a>) - <code>prevLesson</code>/<code>nextLesson</code> are scoped
-to that one course only, independent of the site-wide <code>prevPage</code>/
+part of any <a href="/theme/justthedocs/guides/courses/index.html">course</a>); called from Markdown it is always that
+empty struct, even on a lesson page, because a page's real course is only
+worked out after Markdown has been converted, so use <code>page.bxm</code> for the
+real lesson data. <code>prevLesson</code>/<code>nextLesson</code> are scoped to that one course
+only, independent of the site-wide <code>prevPage</code>/
 <code>nextPage</code> above, which always walks the whole nav tree instead.
 Every other supporting variable (<code>siteConfig</code>, <code>nav</code>, <code>basePath</code>,
 <code>versions</code>, <code>currentVersion</code>, <code>locales</code>, <code>currentLocale</code>,
@@ -464,7 +467,7 @@ isn't an object.</li>
 
 			</div>
 
-	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/guides/variables-and-functions.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/justthedocs/guides/variables-and-functions.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 4&#x3a;15&#x3a;20 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Variables%20%26%20Magic%20Functions&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fjustthedocs%2Fguides%2Fvariables-and-functions%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/guides/variables-and-functions.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/justthedocs/guides/variables-and-functions.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 4&#x3a;25&#x3a;39 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Variables%20%26%20Magic%20Functions&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fjustthedocs%2Fguides%2Fvariables-and-functions%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 
 			</article>
 
