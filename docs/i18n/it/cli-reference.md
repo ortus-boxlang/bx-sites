@@ -87,6 +87,12 @@ istruzioni per gli agenti. Tutte le altre pagine, `theme/`, gli asset e i
 plugin restano intatti. Senza un terminale su cui rispondere (CI, una
 pipe), `new` termina con `1` e indica di usare `--force`.
 
+`new` crea anche `docs/includes/` (`src/includes/` con `--source=src`) con
+un breve `README.md`: la cartella rispetto alla quale viene risolto
+`::: include src="notice.md"` (vedi
+[Contenuti riutilizzabili](guides/content-blocks.md#reusable-content-includes)).
+Nulla al suo interno viene mai compilato come pagina.
+
 Scrive inoltre sempre `.markdownlint.json` - un insieme di regole
 markdownlint per l'intero progetto, calibrato sui contenuti di bx-sites.
 
@@ -412,6 +418,10 @@ bxSites version:new --name=1.0
 
 - `--name` (obbligatorio) - la cartella/etichetta di versione, ad es. `1.0`
 
+Gli include vengono risolti per albero, quindi la nuova versione ottiene
+la propria cartella `includes/`: quella corrente viene copiata e un progetto
+senza ne riceve una vuota con un breve `README.md`.
+
 Vedi [la sezione "Versionamento" di Configurazione](configuration.md#versionamento).
 
 ## `i18n:status`
@@ -437,6 +447,10 @@ bxSites i18n:new --code=es
 ```
 
 - `--code` (obbligatorio) - il codice della locale, ad es. `es`, `fr`, `pt-BR`
+
+La nuova locale riceve anche la propria cartella `includes/` con un breve
+`README.md`, poiché ogni locale risolve `::: include` rispetto ai propri
+partial.
 
 Vedi [Internazionalizzazione](guides/i18n.md) per collegare la nuova
 locale a `i18n.locales` di `bxsites.yaml`.

@@ -1,0 +1,77 @@
+class extends="testbox.system.BaseSpec" {
+
+	function run() {
+		describe( "build.IncludesFolder", function() {
+
+			beforeEach( function() {
+				variables.includesFolder = new "models.build.IncludesFolder@bxsites"();
+				variables.tempDirs = [];
+			} );
+
+			afterEach( function() {
+				for ( var dir in tempDirs ) {
+					if ( directoryExists( dir ) ) {
+						directoryDelete( dir, true );
+					}
+				}
+			} );
+
+			private string function newTree() {
+				var dir = createTempDirectory( prefix = "bxsites-includesfolder-" );
+				tempDirs.append( dir );
+				return dir & "/docs";
+			}
+
+			it( "creates includes/ with a README that explains the convention", function() {
+				var tree = newTree();
+
+				var result = includesFolder.ensure( tree );
+
+				expect( result ).toBe( tree & "/includes" );
+				expect( directoryExists( tree & "/includes" ) ).toBeTrue();
+				var readme = fileRead( tree & "/includes/README.md" );
+				expect( readme ).toInclude( '::: include src="notice.md"' );
+				expect( readme ).toInclude( "never built as pages" );
+			} );
+
+			it( "ignores trailing separators on the tree path", function() {
+				var tree = newTree();
+
+				includesFolder.ensure( tree & "/" );
+
+				expect( fileExists( tree & "/includes/README.md" ) ).toBeTrue();
+			} );
+
+			it( "never overwrites a README the author already has or has edited", function() {
+				var tree = newTree();
+				directoryCreate( tree & "/includes", true, true );
+				fileWrite( tree & "/includes/README.md", "my own notes" );
+
+				includesFolder.ensure( tree );
+
+				expect( fileRead( tree & "/includes/README.md" ) ).toBe( "my own notes" );
+			} );
+
+			it( "keeps the partials that are already in the folder", function() {
+				var tree = newTree();
+				directoryCreate( tree & "/includes", true, true );
+				fileWrite( tree & "/includes/notice.md", "Heads up" );
+
+				includesFolder.ensure( tree );
+
+				expect( fileRead( tree & "/includes/notice.md" ) ).toBe( "Heads up" );
+			} );
+
+			it( "can be repeated safely", function() {
+				var tree = newTree();
+
+				includesFolder.ensure( tree );
+				includesFolder.ensure( tree );
+
+				expect( directoryList( tree & "/includes", false, "name" ) ).toBe( [ "README.md" ] );
+			} );
+
+		} );
+	}
+
+}

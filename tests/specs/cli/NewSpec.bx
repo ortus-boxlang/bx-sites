@@ -153,6 +153,15 @@ class extends="testbox.system.BaseSpec" {
 				expect( fileExists( dir & "/CLAUDE.md" ) ).toBeTrue();
 			} );
 
+			it( "writes an include example in AGENTS.md that really resolves: a bare src, not includes/<file>", function() {
+				var dir = newTargetDir();
+				verb.run( { projectRoot : dir } );
+
+				var agents = fileRead( dir & "/AGENTS.md" );
+				expect( agents ).toInclude( '::: include src="notice.md" :::' );
+				expect( agents ).notToInclude( 'src="includes/notice.md"' );
+			} );
+
 			it( "skips every instruction file when --agents=none, but still writes .markdownlint.json", function() {
 				var dir = newTargetDir();
 				verb.run( { projectRoot : dir, agents : "none" } );
