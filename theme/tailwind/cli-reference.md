@@ -37,6 +37,7 @@ projects.
 |---|---|
 | `-h`, `--help`, `help`, or no verb at all | Show usage and exit |
 | `-v`, `--version` | Show the module version and exit |
+| `--verbose` | On any verb, print the full stack trace when it fails. Without it, an error a verb raises on purpose (an existing project, a missing option, a page that already exists) prints one `Error:` line and exits `1`; an unexpected error always prints the trace |
 
 Path flags (`--source`, `--path`, `--dest`, `--output`) take an absolute path, a `~/` path in your home folder, or a path relative to the project root.
 
@@ -63,7 +64,7 @@ The scripts are generated from the verb table in `ModuleConfig.bx`. After changi
 Scaffold a new project.
 
 ```bash title="Usage"
-bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--description=...] [--format=yaml|toml|json] [--source=docs|src] [--docs|--site] [--agents=agents,claude,cursor]
+bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--description=...] [--format=yaml|toml|json] [--source=docs|src] [--docs|--site] [--agents=agents,claude,cursor] [--force]
 ```
 
 - `--name` - the site name written into the site config (defaults to the target directory's name)
@@ -78,6 +79,18 @@ bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--d
   (`.cursorrules`). Defaults to `agents` alone; `--agents=none` (or
   `--no-agents`) skips them all. See
   [AI Agent Instructions](guides/ai-agent-instructions.md).
+
+- `--force` - when the folder already holds a project, replace it without
+  asking (see below)
+
+If the folder already has a `bxsites.yaml`, `.yml`, `.toml` or `.json`,
+`new` asks `Replace it and regenerate the starter files? [y/N]` (default no)
+instead of failing. Answering yes writes exactly what a brand new project
+gets: the site config (the old config file is removed first, so changing
+`--format` never leaves two), the starter `index.md`, `.markdownlint.json`
+and the agent instruction files. Every other page, `theme/`, assets and
+plugins are left alone. With no terminal to answer on (CI, a pipe), `new`
+exits `1` and tells you to pass `--force`.
 
 Use `--source=src` when the project is a general site rather than a
 documentation site. The choice affects the initial folder only; all later

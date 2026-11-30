@@ -177,6 +177,7 @@ projects.</p>
 <tbody>
 <tr><td><code>-h</code>, <code>--help</code>, <code>help</code>, or no verb at all</td><td>Show usage and exit</td></tr>
 <tr><td><code>-v</code>, <code>--version</code></td><td>Show the module version and exit</td></tr>
+<tr><td><code>--verbose</code></td><td>On any verb, print the full stack trace when it fails. Without it, an error a verb raises on purpose (an existing project, a missing option, a page that already exists) prints one <code>Error:</code> line and exits <code>1</code>; an unexpected error always prints the trace</td></tr>
 </tbody>
 </table></div>
 <p>Path flags (<code>--source</code>, <code>--path</code>, <code>--dest</code>, <code>--output</code>) take an absolute path, a <code>~/</code> path in your home folder, or a path relative to the project root.</p>
@@ -200,22 +201,50 @@ currently activated in your project alongside the verbs below. See
 <p>The scripts are generated from the verb table in <code>ModuleConfig.bx</code>. After changing a verb, regenerate them with <code>boxlang tools/generate-completions.bxs</code>; a spec fails when the committed scripts are stale.</p>
 <h2 id="new"><a href="#new" id="new" name="new" class="anchor"></a><code>new</code></h2>
 <p>Scaffold a new project.</p>
-<pre data-bxsites-title="Usage"><code class="language-bash">bxSites new [path] [--name=...] [--theme=&lt;see guides/themes.md for all 10&gt;] [--description=...] [--format=yaml|toml|json] [--source=docs|src] [--docs|--site] [--agents=agents,claude,cursor]
+<pre data-bxsites-title="Usage"><code class="language-bash">bxSites new [path] [--name=...] [--theme=&lt;see guides/themes.md for all 10&gt;] [--description=...] [--format=yaml|toml|json] [--source=docs|src] [--docs|--site] [--agents=agents,claude,cursor] [--force]
 </code></pre>
 <ul>
-<li><code>--name</code> - the site name written into the site config (defaults to the target directory's name)</li>
-<li><code>--theme</code> - defaults to <code>bootstrap</code></li>
-<li><code>--description</code> - the site description written into the site config</li>
-<li><code>--format</code> - <code>yaml</code> (default, scaffolds <code>bxsites.yaml</code>) or <code>json</code> (scaffolds <code>bxsites.json</code>) - see <a href="/theme/vuepress/configuration/index.html">Configuration</a></li>
-<li><code>--source</code> - <code>docs</code> (default) or <code>src</code>, the folder where pages and assets are scaffolded</li>
-<li><code>--docs</code> - shortcut for <code>--source=docs</code></li>
-<li><code>--site</code> - shortcut for <code>--source=src</code></li>
-<li><code>--agents</code> - which AI coding-agent instruction file(s) to write: a comma
+<li>
+<p><code>--name</code> - the site name written into the site config (defaults to the target directory's name)</p>
+</li>
+<li>
+<p><code>--theme</code> - defaults to <code>bootstrap</code></p>
+</li>
+<li>
+<p><code>--description</code> - the site description written into the site config</p>
+</li>
+<li>
+<p><code>--format</code> - <code>yaml</code> (default, scaffolds <code>bxsites.yaml</code>) or <code>json</code> (scaffolds <code>bxsites.json</code>) - see <a href="/theme/vuepress/configuration/index.html">Configuration</a></p>
+</li>
+<li>
+<p><code>--source</code> - <code>docs</code> (default) or <code>src</code>, the folder where pages and assets are scaffolded</p>
+</li>
+<li>
+<p><code>--docs</code> - shortcut for <code>--source=docs</code></p>
+</li>
+<li>
+<p><code>--site</code> - shortcut for <code>--source=src</code></p>
+</li>
+<li>
+<p><code>--agents</code> - which AI coding-agent instruction file(s) to write: a comma
 list of <code>agents</code> (<code>AGENTS.md</code>), <code>claude</code> (<code>CLAUDE.md</code>), <code>cursor</code>
 (<code>.cursorrules</code>). Defaults to <code>agents</code> alone; <code>--agents=none</code> (or
 <code>--no-agents</code>) skips them all. See
-<a href="/theme/vuepress/guides/ai-agent-instructions/index.html">AI Agent Instructions</a>.</li>
+<a href="/theme/vuepress/guides/ai-agent-instructions/index.html">AI Agent Instructions</a>.</p>
+</li>
+<li>
+<p><code>--force</code> - when the folder already holds a project, replace it without
+asking (see below)</p>
+</li>
 </ul>
+<p>If the folder already has a <code>bxsites.yaml</code>, <code>.yml</code>, <code>.toml</code> or <code>.json</code>,
+<code>new</code> asks <code>Replace it and regenerate the starter files? [y/N]</code> (default no)
+instead of failing. Answering yes writes exactly what a brand new project
+gets: the site config (the old config file is removed first, so changing
+<code>--format</code> never leaves two), the starter <code>index.md</code>, <code>.markdownlint.json</code>
+and the agent instruction files. Every other page, <code>theme/</code>, assets and
+plugins are left alone. With no terminal to answer on (CI, a pipe), <code>new</code>
+exits <code>1</code> and tells you to pass <code>--force</code>.</p>
 <p>Use <code>--source=src</code> when the project is a general site rather than a
 documentation site. The choice affects the initial folder only; all later
 verbs resolve the existing <code>docs/</code> or <code>src/</code> source folder automatically.
@@ -762,7 +791,7 @@ still generated and says what's missing.</p>
 
 			</div>
 
-	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/cli-reference.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/vuepress/cli-reference.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 23, 2026, 10&#x3a;02&#x3a;41 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20CLI%20Reference&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fvuepress%2Fcli-reference%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/cli-reference.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/theme/vuepress/cli-reference.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Nov 30, 2026, 1&#x3a;37&#x3a;07 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20CLI%20Reference&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fvuepress%2Fcli-reference%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 
 			</article>
 

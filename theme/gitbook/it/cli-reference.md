@@ -39,6 +39,7 @@ la convenzione `docs/`-o-`src/`. `new` genera sempre lo scheletro di
 |---|---|
 | `-h`, `--help` | Mostra l'utilizzo ed esce |
 | `-v`, `--version` | Mostra la versione del modulo ed esce |
+| `--verbose` | Su qualsiasi verbo, stampa lo stack trace completo quando fallisce. Senza, un errore che un verbo solleva di proposito (un progetto esistente, un'opzione mancante, una pagina già presente) stampa una sola riga `Error:` e termina con `1`; un errore inatteso stampa sempre lo stack trace |
 
 I flag di percorso (`--source`, `--path`, `--dest`, `--output`) accettano un percorso assoluto, un percorso `~/` nella cartella home o un percorso relativo alla radice del progetto.
 
@@ -59,7 +60,7 @@ Gli script sono generati dalla tabella dei verbi in `ModuleConfig.bx`. Dopo aver
 Genera lo scheletro di un progetto di documentazione.
 
 ```bash title="Utilizzo"
-bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--description=...] [--format=yaml|json] [--source=docs|src] [--agents=agents,claude,cursor]
+bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--description=...] [--format=yaml|json] [--source=docs|src] [--agents=agents,claude,cursor] [--force]
 ```
 
 - `--name` - il nome del sito scritto nella configurazione del sito (per default, il nome della cartella di destinazione)
@@ -72,6 +73,19 @@ bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--d
   (`CLAUDE.md`), `cursor` (`.cursorrules`). Il valore predefinito è solo
   `agents`; `--agents=none` (o `--no-agents`) li omette tutti. Vedi
   [Istruzioni per Agenti IA](guides/ai-agent-instructions.md).
+
+- `--force` - quando la cartella contiene già un progetto, lo sostituisce
+  senza chiedere (vedi sotto)
+
+Se la cartella ha già un `bxsites.yaml`, `.yml`, `.toml` o `.json`, `new`
+chiede `Sostituirlo e rigenerare i file iniziali? [y/N]` (predefinito: no)
+invece di fallire. Rispondere sì scrive esattamente ciò che riceve un
+progetto nuovo: la configurazione del sito (il vecchio file di
+configurazione viene rimosso prima, così cambiare `--format` non ne lascia
+mai due), l'`index.md` iniziale, `.markdownlint.json` e i file di
+istruzioni per gli agenti. Tutte le altre pagine, `theme/`, gli asset e i
+plugin restano intatti. Senza un terminale su cui rispondere (CI, una
+pipe), `new` termina con `1` e indica di usare `--force`.
 
 Scrive inoltre sempre `.markdownlint.json` - un insieme di regole
 markdownlint per l'intero progetto, calibrato sui contenuti di bx-sites.

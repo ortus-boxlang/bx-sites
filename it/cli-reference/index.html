@@ -281,6 +281,7 @@ la convenzione <code>docs/</code>-o-<code>src/</code>. <code>new</code> genera s
 <tbody>
 <tr><td><code>-h</code>, <code>--help</code></td><td>Mostra l'utilizzo ed esce</td></tr>
 <tr><td><code>-v</code>, <code>--version</code></td><td>Mostra la versione del modulo ed esce</td></tr>
+<tr><td><code>--verbose</code></td><td>Su qualsiasi verbo, stampa lo stack trace completo quando fallisce. Senza, un errore che un verbo solleva di proposito (un progetto esistente, un'opzione mancante, una pagina già presente) stampa una sola riga <code>Error:</code> e termina con <code>1</code>; un errore inatteso stampa sempre lo stack trace</td></tr>
 </tbody>
 </table></div>
 <p>I flag di percorso (<code>--source</code>, <code>--path</code>, <code>--dest</code>, <code>--output</code>) accettano un percorso assoluto, un percorso <code>~/</code> nella cartella home o un percorso relativo alla radice del progetto.</p>
@@ -299,20 +300,45 @@ la convenzione <code>docs/</code>-o-<code>src/</code>. <code>new</code> genera s
 <p>Gli script sono generati dalla tabella dei verbi in <code>ModuleConfig.bx</code>. Dopo aver cambiato un verbo, rigenerali con <code>boxlang tools/generate-completions.bxs</code>; uno spec fallisce se gli script versionati sono obsoleti.</p>
 <h2 id="new"><a href="#new" id="new" name="new" class="anchor"></a><code>new</code></h2>
 <p>Genera lo scheletro di un progetto di documentazione.</p>
-<pre data-bxsites-title="Utilizzo"><code class="language-bash">bxSites new [path] [--name=...] [--theme=&lt;see guides/themes.md for all 10&gt;] [--description=...] [--format=yaml|json] [--source=docs|src] [--agents=agents,claude,cursor]
+<pre data-bxsites-title="Utilizzo"><code class="language-bash">bxSites new [path] [--name=...] [--theme=&lt;see guides/themes.md for all 10&gt;] [--description=...] [--format=yaml|json] [--source=docs|src] [--agents=agents,claude,cursor] [--force]
 </code></pre>
 <ul>
-<li><code>--name</code> - il nome del sito scritto nella configurazione del sito (per default, il nome della cartella di destinazione)</li>
-<li><code>--theme</code> - il valore predefinito è <code>bootstrap</code></li>
-<li><code>--description</code> - la descrizione del sito scritta nella configurazione del sito</li>
-<li><code>--format</code> - <code>yaml</code> (predefinito, genera lo scheletro di <code>bxsites.yaml</code>) oppure <code>json</code> (genera lo scheletro di <code>bxsites.json</code>)</li>
-<li><code>--source</code> - <code>docs</code> (predefinito) oppure <code>src</code>, la cartella in cui vengono generati pagine e asset</li>
-<li><code>--agents</code> - quale/i file di istruzioni per agenti di coding IA scrivere:
+<li>
+<p><code>--name</code> - il nome del sito scritto nella configurazione del sito (per default, il nome della cartella di destinazione)</p>
+</li>
+<li>
+<p><code>--theme</code> - il valore predefinito è <code>bootstrap</code></p>
+</li>
+<li>
+<p><code>--description</code> - la descrizione del sito scritta nella configurazione del sito</p>
+</li>
+<li>
+<p><code>--format</code> - <code>yaml</code> (predefinito, genera lo scheletro di <code>bxsites.yaml</code>) oppure <code>json</code> (genera lo scheletro di <code>bxsites.json</code>)</p>
+</li>
+<li>
+<p><code>--source</code> - <code>docs</code> (predefinito) oppure <code>src</code>, la cartella in cui vengono generati pagine e asset</p>
+</li>
+<li>
+<p><code>--agents</code> - quale/i file di istruzioni per agenti di coding IA scrivere:
 un elenco separato da virgole tra <code>agents</code> (<code>AGENTS.md</code>), <code>claude</code>
 (<code>CLAUDE.md</code>), <code>cursor</code> (<code>.cursorrules</code>). Il valore predefinito è solo
 <code>agents</code>; <code>--agents=none</code> (o <code>--no-agents</code>) li omette tutti. Vedi
-<a href="/it/guides/ai-agent-instructions/index.html">Istruzioni per Agenti IA</a>.</li>
+<a href="/it/guides/ai-agent-instructions/index.html">Istruzioni per Agenti IA</a>.</p>
+</li>
+<li>
+<p><code>--force</code> - quando la cartella contiene già un progetto, lo sostituisce
+senza chiedere (vedi sotto)</p>
+</li>
 </ul>
+<p>Se la cartella ha già un <code>bxsites.yaml</code>, <code>.yml</code>, <code>.toml</code> o <code>.json</code>, <code>new</code>
+chiede <code>Sostituirlo e rigenerare i file iniziali? [y/N]</code> (predefinito: no)
+invece di fallire. Rispondere sì scrive esattamente ciò che riceve un
+progetto nuovo: la configurazione del sito (il vecchio file di
+configurazione viene rimosso prima, così cambiare <code>--format</code> non ne lascia
+mai due), l'<code>index.md</code> iniziale, <code>.markdownlint.json</code> e i file di
+istruzioni per gli agenti. Tutte le altre pagine, <code>theme/</code>, gli asset e i
+plugin restano intatti. Senza un terminale su cui rispondere (CI, una
+pipe), <code>new</code> termina con <code>1</code> e indica di usare <code>--force</code>.</p>
 <p>Scrive inoltre sempre <code>.markdownlint.json</code> - un insieme di regole
 markdownlint per l'intero progetto, calibrato sui contenuti di bx-sites.</p>
 <h2 id="build"><a href="#build" id="build" name="build" class="anchor"></a><code>build</code></h2>
@@ -849,7 +875,7 @@ quelle pagine.</p>
 
 	
 	
-		<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/i18n/it/cli-reference.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Modifica questa pagina</a><a href="/it/cli-reference.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Scarica Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Ultimo aggiornamento Nov 23, 2026, 10&#x3a;02&#x3a;41 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Riferimento%20CLI&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Fit%2Fcli-reference%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+		<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/i18n/it/cli-reference.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Modifica questa pagina</a><a href="/it/cli-reference.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Scarica Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Ultimo aggiornamento Nov 30, 2026, 1&#x3a;37&#x3a;07 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Riferimento%20CLI&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Fit%2Fcli-reference%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 	
 </article>
 

@@ -177,6 +177,7 @@ für die <code>docs/</code>-oder-<code>src/</code>-Konvention. <code>new</code> 
 <tbody>
 <tr><td><code>-h</code>, <code>--help</code></td><td>Nutzung anzeigen und beenden</td></tr>
 <tr><td><code>-v</code>, <code>--version</code></td><td>Modulversion anzeigen und beenden</td></tr>
+<tr><td><code>--verbose</code></td><td>Gibt bei jedem Verb den vollständigen Stacktrace aus, wenn es fehlschlägt. Ohne diesen Schalter gibt ein absichtlich ausgelöster Fehler (ein bestehendes Projekt, eine fehlende Option, eine bereits vorhandene Seite) eine einzelne <code>Error:</code>-Zeile aus und endet mit <code>1</code>; ein unerwarteter Fehler gibt immer den Stacktrace aus</td></tr>
 </tbody>
 </table></div>
 <p>Pfad-Flags (<code>--source</code>, <code>--path</code>, <code>--dest</code>, <code>--output</code>) akzeptieren einen absoluten Pfad, einen <code>~/</code>-Pfad im Home-Ordner oder einen Pfad relativ zum Projektstamm.</p>
@@ -195,20 +196,45 @@ für die <code>docs/</code>-oder-<code>src/</code>-Konvention. <code>new</code> 
 <p>Die Skripte werden aus der Verb-Tabelle in <code>ModuleConfig.bx</code> generiert. Nach der Änderung eines Verbs mit <code>boxlang tools/generate-completions.bxs</code> neu erzeugen; ein Spec schlägt fehl, wenn die eingecheckten Skripte veraltet sind.</p>
 <h2 id="new"><a href="#new" id="new" name="new" class="anchor"></a><code>new</code></h2>
 <p>Ein Docs-Projekt aufsetzen.</p>
-<pre data-bxsites-title="Usage"><code class="language-bash">bxSites new [path] [--name=...] [--theme=&lt;siehe guides/themes.md für alle 10&gt;] [--description=...] [--format=yaml|json] [--source=docs|src] [--agents=agents,claude,cursor]
+<pre data-bxsites-title="Usage"><code class="language-bash">bxSites new [path] [--name=...] [--theme=&lt;siehe guides/themes.md für alle 10&gt;] [--description=...] [--format=yaml|json] [--source=docs|src] [--agents=agents,claude,cursor] [--force]
 </code></pre>
 <ul>
-<li><code>--name</code> - der in die Website-Konfiguration geschriebene Website-Name (Standard: der Name des Zielverzeichnisses)</li>
-<li><code>--theme</code> - Standard ist <code>bootstrap</code></li>
-<li><code>--description</code> - die in die Website-Konfiguration geschriebene Website-Beschreibung</li>
-<li><code>--format</code> - <code>yaml</code> (Standard, erzeugt <code>bxsites.yaml</code>) oder <code>json</code> (erzeugt <code>bxsites.json</code>) - siehe <a href="/theme/notion/de/configuration/index.html">Konfiguration</a></li>
-<li><code>--source</code> - <code>docs</code> (Standard) oder <code>src</code>, der Quellordner für Seiten und Assets</li>
-<li><code>--agents</code> - welche KI-Coding-Assistenten-Anweisungsdatei(en) geschrieben
+<li>
+<p><code>--name</code> - der in die Website-Konfiguration geschriebene Website-Name (Standard: der Name des Zielverzeichnisses)</p>
+</li>
+<li>
+<p><code>--theme</code> - Standard ist <code>bootstrap</code></p>
+</li>
+<li>
+<p><code>--description</code> - die in die Website-Konfiguration geschriebene Website-Beschreibung</p>
+</li>
+<li>
+<p><code>--format</code> - <code>yaml</code> (Standard, erzeugt <code>bxsites.yaml</code>) oder <code>json</code> (erzeugt <code>bxsites.json</code>) - siehe <a href="/theme/notion/de/configuration/index.html">Konfiguration</a></p>
+</li>
+<li>
+<p><code>--source</code> - <code>docs</code> (Standard) oder <code>src</code>, der Quellordner für Seiten und Assets</p>
+</li>
+<li>
+<p><code>--agents</code> - welche KI-Coding-Assistenten-Anweisungsdatei(en) geschrieben
 werden: eine kommagetrennte Liste aus <code>agents</code> (<code>AGENTS.md</code>), <code>claude</code>
 (<code>CLAUDE.md</code>), <code>cursor</code> (<code>.cursorrules</code>). Standard ist <code>agents</code> allein;
 <code>--agents=none</code> (oder <code>--no-agents</code>) überspringt sie alle. Siehe
-<a href="/theme/notion/de/guides/ai-agent-instructions/index.html">KI-Agenten-Anweisungen</a>.</li>
+<a href="/theme/notion/de/guides/ai-agent-instructions/index.html">KI-Agenten-Anweisungen</a>.</p>
+</li>
+<li>
+<p><code>--force</code> - wenn der Ordner bereits ein Projekt enthält, es ohne Nachfrage
+ersetzen (siehe unten)</p>
+</li>
 </ul>
+<p>Enthält der Ordner bereits eine <code>bxsites.yaml</code>, <code>.yml</code>, <code>.toml</code> oder <code>.json</code>,
+fragt <code>new</code> stattdessen <code>Ersetzen und die Startdateien neu erzeugen? [y/N]</code>
+(Standard: nein), statt zu scheitern. Bei Ja wird genau das geschrieben, was
+ein brandneues Projekt bekommt: die Website-Konfiguration (die alte
+Konfigurationsdatei wird vorher entfernt, sodass ein anderes <code>--format</code>
+nie zwei Konfigurationen hinterlässt), die Start-<code>index.md</code>,
+<code>.markdownlint.json</code> und die Agenten-Anweisungsdateien. Alle anderen Seiten,
+<code>theme/</code>, Assets und Plugins bleiben unberührt. Gibt es kein Terminal für
+die Antwort (CI, Pipe), endet <code>new</code> mit <code>1</code> und weist auf <code>--force</code> hin.</p>
 <p>Schreibt außerdem immer <code>.markdownlint.json</code> - ein projektweites
 Markdownlint-Regelwerk, abgestimmt auf bx-sites-Inhalte.</p>
 <h2 id="build"><a href="#build" id="build" name="build" class="anchor"></a><code>build</code></h2>
@@ -747,7 +773,7 @@ reichhaltiger.</p>
 
 			</div>
 
-	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/i18n/de/cli-reference.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Diese Seite bearbeiten</a><a href="/theme/notion/de/cli-reference.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Markdown herunterladen</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Zuletzt aktualisiert Nov 23, 2026, 10&#x3a;02&#x3a;41 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20CLI-Referenz&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fnotion%2Fde%2Fcli-reference%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/i18n/de/cli-reference.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Diese Seite bearbeiten</a><a href="/theme/notion/de/cli-reference.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Markdown herunterladen</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Zuletzt aktualisiert Nov 30, 2026, 1&#x3a;37&#x3a;07 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20CLI-Referenz&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fnotion%2Fde%2Fcli-reference%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 
 			</article>
 
