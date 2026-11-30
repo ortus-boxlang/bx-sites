@@ -175,6 +175,145 @@ class extends="testbox.system.BaseSpec" {
 				} ).toThrow( "BxSites.UnknownAgentTarget" );
 			} );
 
+			describe( "when the folder already holds a project", function() {
+
+				// An existing project with an edited config, an edited index page and a page of
+				// the author's own - what `new` must replace (the first two) and keep (the third).
+				private function existingProject() {
+					var dir = newTargetDir();
+					verb.run( { projectRoot : dir, name : "Original" } );
+					fileWrite( dir & "/bxsites.yaml", "name: Hand Edited" );
+					fileWrite( dir & "/docs/index.md", "my own home page" );
+					fileWrite( dir & "/docs/guide.md", "my own guide" );
+					return dir;
+				}
+
+				it( "asks first, naming the folder and the config file, and replaces the starter files on yes", function() {
+					var dir = existingProject();
+					var asked = [];
+					verb.setPrompter( ( message ) => {
+						asked.append( message );
+						return "y";
+					} );
+
+					var result = verb.run( { projectRoot : dir, name : "Brand New" } );
+
+					expect( asked.len() ).toBe( 1 );
+					expect( asked[ 1 ] ).toInclude( dir );
+					expect( asked[ 1 ] ).toInclude( "bxsites.yaml" );
+					expect( result.exitCode ).toBe( 0 );
+					expect( result.message ).toInclude( "Replaced" );
+					expect( fileRead( dir & "/bxsites.yaml" ) ).toInclude( "Brand New" );
+					expect( fileRead( dir & "/docs/index.md" ) ).notToInclude( "my own home page" );
+				} );
+
+				it( "leaves every page and folder a new project does not write alone", function() {
+					var dir = existingProject();
+					directoryCreate( dir & "/theme", true, true );
+					fileWrite( dir & "/theme/page.bxm", "custom theme" );
+					verb.setPrompter( ( message ) => "yes" );
+
+					verb.run( { projectRoot : dir } );
+
+					expect( fileRead( dir & "/docs/guide.md" ) ).toBe( "my own guide" );
+					expect( fileRead( dir & "/theme/page.bxm" ) ).toBe( "custom theme" );
+				} );
+
+				it( "rewrites the files a new project writes: lint config and agent instructions", function() {
+					var dir = existingProject();
+					fileWrite( dir & "/.markdownlint.json", "{}" );
+					fileWrite( dir & "/AGENTS.md", "stale" );
+					verb.setPrompter( ( message ) => "y" );
+
+					verb.run( { projectRoot : dir } );
+
+					expect( fileRead( dir & "/.markdownlint.json" ) ).notToBe( "{}" );
+					expect( fileRead( dir & "/AGENTS.md" ) ).notToBe( "stale" );
+				} );
+
+				it( "changes nothing and exits 0 when the answer is no or left blank", function() {
+					var dir = existingProject();
+
+					for ( var answer in [ "n", "", "maybe" ] ) {
+						var reply = answer;
+						verb.setPrompter( ( message ) => reply );
+
+						var result = verb.run( { projectRoot : dir } );
+
+						expect( result.exitCode ).toBe( 0 );
+						expect( result.message ).toInclude( "Cancelled" );
+						expect( fileRead( dir & "/bxsites.yaml" ) ).toBe( "name: Hand Edited" );
+						expect( fileRead( dir & "/docs/index.md" ) ).toBe( "my own home page" );
+					}
+				} );
+
+				it( "exits 1 with a --force hint and changes nothing when the prompt cannot be answered", function() {
+					var dir = existingProject();
+					verb.setPrompter( ( message ) => {
+						throw( type = "BoxRuntimeException", message = "Error reading from the CLI" );
+					} );
+
+					var result = verb.run( { projectRoot : dir } );
+
+					expect( result.exitCode ).toBe( 1 );
+					expect( result.message ).toInclude( "--force" );
+					expect( fileRead( dir & "/bxsites.yaml" ) ).toBe( "name: Hand Edited" );
+				} );
+
+				it( "replaces without asking when --force is passed", function() {
+					var dir = existingProject();
+					var asked = [];
+					verb.setPrompter( ( message ) => {
+						asked.append( message );
+						return "n";
+					} );
+
+					var result = verb.run( { projectRoot : dir, force : true, name : "Forced" } );
+
+					expect( asked ).toBeEmpty();
+					expect( result.exitCode ).toBe( 0 );
+					expect( fileRead( dir & "/bxsites.yaml" ) ).toInclude( "Forced" );
+				} );
+
+				it( "leaves exactly one config when the replacement uses another format", function() {
+					var dir = existingProject();
+					verb.setPrompter( ( message ) => "y" );
+
+					verb.run( { projectRoot : dir, format : "toml" } );
+
+					expect( fileExists( dir & "/bxsites.toml" ) ).toBeTrue();
+					expect( fileExists( dir & "/bxsites.yaml" ) ).toBeFalse();
+				} );
+
+				it( "reports a bad --theme before it ever asks", function() {
+					var dir = existingProject();
+					var asked = [];
+					verb.setPrompter( ( message ) => {
+						asked.append( message );
+						return "y";
+					} );
+
+					expect( function() {
+						verb.run( { projectRoot : dir, theme : "nope" } );
+					} ).toThrow( "BxSites.UnknownTheme" );
+					expect( asked ).toBeEmpty();
+				} );
+
+				it( "never asks for a folder that has no project yet", function() {
+					var asked = [];
+					verb.setPrompter( ( message ) => {
+						asked.append( message );
+						return "y";
+					} );
+
+					var result = verb.run( { projectRoot : newTargetDir() } );
+
+					expect( asked ).toBeEmpty();
+					expect( result.message ).toInclude( "Created" );
+				} );
+
+			} );
+
 		} );
 	}
 

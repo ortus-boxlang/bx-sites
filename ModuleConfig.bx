@@ -128,7 +128,7 @@ class {
 		}
 
 		verbDescriptions = {
-			"new"          : "Scaffold a new project                ([--theme], [--name], [--source=docs|src], [--docs] or [--site], [--agents=agents,claude,cursor] default: agents, [--agents=none] to skip)",
+			"new"          : "Scaffold a new project                ([--theme], [--name], [--source=docs|src], [--docs] or [--site], [--agents=agents,claude,cursor] default: agents, [--agents=none] to skip, [--force] to replace an existing project without asking)",
 			"build"        : "Render docs/**.md into a static site in site/",
 			"serve"        : "Build and serve the site locally with live reload ([--port], [--host])",
 			"search-index" : "Rebuild the search index standalone",
@@ -341,10 +341,45 @@ class {
 			}
 			return result.exitCode ?: 0
 		} catch ( any e ) {
-			println( "Error: #e.message & e.detail#" )
-			println( e.stacktrace )
+			println( formatError( e, options.verbose ?: false ) )
 			return 1
 		}
+	}
+
+	/**
+	 * Whether an error is one the verbs throw on purpose for a user mistake
+	 * (a `BxSites.*` type: "already contains a bxsites.yaml", "page already
+	 * exists", a missing option, ...) rather than a bug. Those are fully
+	 * explained by their message, so a Java stack trace under them is noise.
+	 *
+	 * @e The caught error
+	 *
+	 * @return true for a `BxSites.*` typed error
+	 */
+	private boolean function isExpectedError( required any e ) {
+		return ( arguments.e.type ?: "" ).startsWith( "BxSites." )
+	}
+
+	/**
+	 * Builds the text `dispatch()` prints for a failed verb: `Error: <message>`,
+	 * and the stack trace only when it helps - an unexpected error (a bug,
+	 * where the trace is what a report needs) or when the user passed
+	 * `--verbose`.
+	 *
+	 * @e The caught error
+	 * @verbose true when `--verbose` was passed
+	 *
+	 * @return The text to print
+	 */
+	private string function formatError( required any e, boolean verbose = false ) {
+		var text = "Error: " & ( arguments.e.message ?: "" )
+		if ( len( arguments.e.detail ?: "" ) ) {
+			text &= " " & arguments.e.detail
+		}
+		if ( arguments.verbose || !isExpectedError( arguments.e ) ) {
+			text &= char( 10 ) & ( arguments.e.stacktrace ?: "" )
+		}
+		return text
 	}
 
 	/**
