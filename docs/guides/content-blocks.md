@@ -21,6 +21,23 @@ content. Migrating from GitBook? Every block here maps directly onto its
 GitBook counterpart of the same name - see
 [Migrating from GitBook](migrating-from-gitbook.md).
 
+## In a table cell
+
+A one-line block, the form that closes itself with a trailing `:::`, also
+works inside a Markdown table cell - handy for a row of buttons or file
+links:
+
+```markdown title="Example" linenums="1"
+| | small | large |
+|:---:|:---:|:---:|
+| primary | ::: button "Go" style="primary" size="small" href="https://example.com" ::: | ::: button "Go" style="primary" href="https://example.com" ::: |
+```
+
+Only blocks that need no body of their own fit in a cell (a `button`, `file`,
+`page-link`, ...), and the attributes can't contain a `|`, since that ends the
+cell. A `:::` written inside backticks stays plain text, so a table can still
+show the syntax.
+
 ## Expandable
 
 A plain collapsible section - no callout icon/color, unlike a
@@ -101,7 +118,7 @@ A numbered, connected sequence of steps:
 ```markdown title="Example" linenums="1"
 ::: stepper
 ::: step "Install"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scaffold"
 `bxSites new`
@@ -111,7 +128,7 @@ A numbered, connected sequence of steps:
 
 ::: stepper
 ::: step "Install"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scaffold"
 `bxSites new`
@@ -393,7 +410,8 @@ page's changelog.
 ## Reusable content (includes)
 
 `::: include src="..."` splices another file's raw Markdown in at that
-point. Unlike every block above, this becomes real page content
+point (the one-line form with a closing `:::`, `::: include src="..." :::`,
+works too). Unlike every block above, this becomes real page content
 (headings, paragraphs, its own nested blocks), not something wrapped in
 a widget - useful for a warning/notice repeated across several pages.
 Put the partial itself under `docs/includes/` - the same reserved-folder
@@ -518,6 +536,11 @@ custom UI instead.
 
 ## Contact forms
 
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
+
 > **Premium feature.** A `::: contact-form` block always renders as a
 > real, complete form - inputs, labels, a submit button, all of it - but
 > *submitting* it only works once the project's own bxSites Cloud plan
@@ -557,6 +580,11 @@ sees or fills in - bxSites Cloud's own spam filtering uses it, no
 configuration needed here.
 
 ## Cloud content
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 > **Premium feature.** `::: cloud` bakes a [bxSites Cloud](deployment.md)
 > content block into the page at build time - it requires a bxSites Cloud
@@ -605,6 +633,11 @@ gets the current version; an edit is visible to everyone within about a
 minute, not on every single page view.
 
 ## Comments
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 > **Premium feature.** `::: comments` mounts a live, moderated visitor
 > comment thread on the page - it requires a bxSites Cloud account with

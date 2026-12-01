@@ -53,7 +53,7 @@ The module ships completion scripts for bash, fish and PowerShell in its `comple
 
 | Shell | Install |
 |---|---|
-| bash | Automatic with `install-bx-module bx-sites`, which reads `boxlang.completions` from the module's `box.json`. Otherwise add `source <module folder>/completions/bxSites.bash` to `~/.bashrc`. |
+| bash | Automatic with `bx-module install bx-sites`, which reads `boxlang.completions` from the module's `box.json`. Otherwise add `source <module folder>/completions/bxSites.bash` to `~/.bashrc`. |
 | fish | `cp <module folder>/completions/bxSites.fish ~/.config/fish/completions/` |
 | PowerShell | Add `. <module folder>/completions/bxSites.ps1` to your `$PROFILE`. |
 
@@ -236,6 +236,11 @@ See [Deployment](guides/deployment.md) for every target's own config
 shape and a real `deployments/*` example for each.
 
 ## `publish`
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 Builds the site, then ships it to [bxSites Cloud](guides/deployment.md#the-publish-command)
 - the hosting SaaS this module targets - over its publish API. Distinct
@@ -776,7 +781,7 @@ bxSites docbox --jsonDir=build/docbox-json
 With no mappings configured or passed, it documents whichever conventional
 folders the project has: `models`, `handlers`, `bifs`, `components`,
 `interceptors`. Needs the `bx-docbox` module installed
-(`install-bx-module bx-docbox`), and says so plainly when it isn't.
+(`bx-module install bx-docbox`), and says so plainly when it isn't.
 
 ## `coldbox`
 

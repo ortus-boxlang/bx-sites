@@ -105,6 +105,33 @@ class extends="testbox.system.BaseSpec" {
 				expect( result ).toInclude( "After." );
 			} );
 
+			it( "splices in the one-line form with a trailing ::: too, with or without the space (BXSITES-38)", function() {
+				directoryCreate( docsDir & "/includes", true, true );
+				fileWrite( docsDir & "/includes/note.md", "Shared note." );
+
+				expect( processor.process( '::: include src="note.md" :::', docsDir, "index.md" ) ).toBe( "Shared note." );
+				expect( processor.process( '::: include src="note.md":::', docsDir, "index.md" ) ).toBe( "Shared note." );
+				expect( processor.process( ':::include src="note.md" :::', docsDir, "index.md" ) ).toBe( "Shared note." );
+			} );
+
+			it( "keeps the content around a one-line include, and expands several in a row", function() {
+				directoryCreate( docsDir & "/includes", true, true );
+				fileWrite( docsDir & "/includes/a.md", "| A |" );
+				fileWrite( docsDir & "/includes/b.md", "| B |" );
+				var md = "| Col |" & char( 10 ) & "| --- |" & char( 10 ) & '::: include src="a.md" :::' & char( 10 ) & '::: include src="b.md" :::' & char( 10 ) & "After.";
+				var result = processor.process( md, docsDir, "index.md" );
+
+				expect( result ).toBe( "| Col |" & char( 10 ) & "| --- |" & char( 10 ) & "| A |" & char( 10 ) & "| B |" & char( 10 ) & "After." );
+			} );
+
+			it( "does not treat four colons as the one-line close", function() {
+				directoryCreate( docsDir & "/includes", true, true );
+				fileWrite( docsDir & "/includes/note.md", "Shared note." );
+				var line = '::: include src="note.md"::::';
+
+				expect( processor.process( line, docsDir, "index.md" ) ).toBe( line );
+			} );
+
 			it( "throws BxSites.IncludeNotFound for a missing bare src (no includes/ folder at all)", function() {
 				expect( function() {
 					processor.process( '::: include src="missing.md"', docsDir, "index.md" );

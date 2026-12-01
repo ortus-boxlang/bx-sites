@@ -187,7 +187,14 @@ class {
 				paths      : watchPaths,
 				listener   : ( event ) => onWatchEvent( event ),
 				recursive  : true,
-				debounce   : 250,
+				// No watcher debounce: BoxLang's watcher debounces by delivering the
+				// first event at once and then DROPPING every further event for the
+				// debounce window, so an edit made within 250ms of the previous one
+				// never triggered a rebuild and the preview stayed stale until the
+				// next save. A burst of saves still collapses into one rebuild:
+				// onWatchEvent() only sets a flag, and the scheduler tick below
+				// is what rebuilds.
+				debounce   : 0,
 				atomicWrites : true
 			).start()
 		}

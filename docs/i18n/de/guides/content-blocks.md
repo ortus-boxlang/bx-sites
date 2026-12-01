@@ -23,6 +23,23 @@ GitBook? Jeder Block hier bildet direkt auf sein gleichnamiges
 GitBook-Gegenstück ab - siehe
 [Migration von GitBook](migrating-from-gitbook.md).
 
+## In einer Tabellenzelle
+
+Ein einzeiliger Block, also die Form, die sich mit einem abschließenden `:::`
+selbst schließt, funktioniert auch in einer Markdown-Tabellenzelle - praktisch
+für eine Reihe von Buttons oder Datei-Links:
+
+```markdown title="Beispiel" linenums="1"
+| | small | large |
+|:---:|:---:|:---:|
+| primary | ::: button "Go" style="primary" size="small" href="https://example.com" ::: | ::: button "Go" style="primary" href="https://example.com" ::: |
+```
+
+Nur Blöcke ohne eigenen Inhalt passen in eine Zelle (ein `button`, `file`,
+`page-link`, ...), und die Attribute dürfen kein `|` enthalten, da das die
+Zelle beendet. Ein `:::` in Backticks bleibt einfacher Text, sodass eine Tabelle
+die Syntax weiterhin zeigen kann.
+
 ## Expandable
 
 Ein einfacher einklappbarer Bereich - kein Callout-Icon/keine Farbe, im
@@ -105,7 +122,7 @@ Eine nummerierte, verbundene Abfolge von Schritten:
 ```markdown title="Beispiel" linenums="1"
 ::: stepper
 ::: step "Install"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scaffold"
 `bxSites new`
@@ -115,7 +132,7 @@ Eine nummerierte, verbundene Abfolge von Schritten:
 
 ::: stepper
 ::: step "Installieren"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Aufsetzen"
 `bxSites new`
@@ -400,7 +417,8 @@ abonnieren können.
 ## Wiederverwendbare Inhalte (Includes)
 
 `::: include src="..."` fügt an dieser Stelle das rohe Markdown einer
-anderen Datei ein. Anders als jeder Block oben wird daraus echter
+anderen Datei ein (die einzeilige Form mit schließendem `:::`,
+`::: include src="..." :::`, funktioniert ebenfalls). Anders als jeder Block oben wird daraus echter
 Seiteninhalt (Überschriften, Absätze, seine eigenen verschachtelten
 Blöcke), nicht etwas, das in ein Widget verpackt wird - nützlich für
 einen Warn-/Hinweistext, der sich über mehrere Seiten wiederholt. Lege
@@ -516,6 +534,11 @@ um es von einer eigenen UI aus zu steuern.
 
 ## Kontaktformulare
 
+!!! note "bxSites Cloud kommt bald"
+    bxSites Cloud ist noch nicht verfügbar. Was dieser Abschnitt beschreibt,
+    funktioniert erst nach dem Start. Alles andere in bxSites funktioniert
+    heute schon auf jedem Host.
+
 > **Premium-Funktion.** Ein `::: contact-form`-Block wird immer als
 > echtes, vollständiges Formular gerendert - Felder, Beschriftungen,
 > Absende-Button, alles - aber das *Absenden* funktioniert erst, wenn der
@@ -562,6 +585,11 @@ die eigene Spam-Filterung von bxSites Cloud nutzt es, ohne dass hier
 etwas konfiguriert werden muss.
 
 ## Kommentare
+
+!!! note "bxSites Cloud kommt bald"
+    bxSites Cloud ist noch nicht verfügbar. Was dieser Abschnitt beschreibt,
+    funktioniert erst nach dem Start. Alles andere in bxSites funktioniert
+    heute schon auf jedem Host.
 
 > **Premium-Funktion.** `::: comments` bindet einen live moderierten
 > Besucher-Kommentarthread auf der Seite ein - dafür ist ein bxSites-

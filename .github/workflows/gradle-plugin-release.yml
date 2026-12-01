@@ -9,6 +9,15 @@
 name: Gradle Plugin Release
 
 on:
+  # Normal path: release.yml calls this after a `main` release, with the
+  # module's own version, so the plugin ships in lockstep with the module.
+  workflow_call:
+    inputs:
+      version:
+        description: "The release version, e.g. 1.0.0"
+        required: true
+        type: string
+  # Manual path: push a `gradle-plugin-v<version>` tag to publish one on its own.
   push:
     tags:
       - "gradle-plugin-v*"
@@ -33,9 +42,14 @@ jobs:
       # Strips the "gradle-plugin-v" tag prefix down to a real version
       # (e.g. "gradle-plugin-v0.1.0" -> "0.1.0") - the Portal rejects
       # "-SNAPSHOT", which is what build.gradle.kts defaults to otherwise.
-      - name: Derive release version from the tag
+      - name: Resolve the release version
         id: version
-        run: echo "value=${GITHUB_REF_NAME#gradle-plugin-v}" >> "$GITHUB_OUTPUT"
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#gradle-plugin-v}}"
+          echo "Publishing the Gradle plugin as ${VERSION}"
+          echo "value=${VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Test before publishing
         working-directory: gradle-plugin

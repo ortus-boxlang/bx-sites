@@ -4,6 +4,8 @@ order: 1
 icon: phosphor-duotone:house
 summary: Punta BxSites su una cartella docs/ (o src/, se il tuo progetto non è davvero "docs" nello spirito). Ottieni un sito statico veloce e personalizzabile - documentazione, un sito marketing, un blog, o qualsiasi altra cosa il Markdown possa esprimere - completo di ricerca, i18n, e un toolkit Markdown pensato per contenuti reali. Pensato prima di tutto per l'IA, con llms.txt, AGENTS.md e output MCP inclusi. Ospitalo ovunque o su bxSites Cloud.
 toc: false
+seoTitle: "bxSites: Il generatore di siti statici AI-first per Markdown"
+description: "Trasforma il Markdown in siti veloci, con temi e ricerca, leggibili dagli agenti IA. Documentazione, blog e knowledge base. Ospitalo ovunque. Open source."
 ---
 
 <div class="bxsites-hero">
@@ -104,7 +106,7 @@ homepage - non uno screenshot, la cosa vera:
 
 ::: stepper
 ::: step "Installa"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Genera lo scheletro"
 `bxSites new`

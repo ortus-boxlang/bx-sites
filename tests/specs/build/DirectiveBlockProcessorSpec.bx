@@ -378,6 +378,83 @@ class extends="testbox.system.BaseSpec" {
 
 			} );
 
+			describe( "a one-line directive inside a table cell (BXSITES-52)", function() {
+
+				it( "becomes an inline placeholder on the same row, with no blank lines that would split the table", function() {
+					var md = "| | small |" & char( 10 ) & "| --- | --- |" & char( 10 ) & '| primary | ::: button "Go" style="primary" href="http://x.com" ::: |' & char( 10 ) & "After."
+					var extracted = processor.extract( md );
+					var lines = extracted.markdown.listToArray( char( 10 ), true );
+
+					expect( extracted.blocks.len() ).toBe( 1 );
+					expect( extracted.blocks[ 1 ].type ).toBe( "button" );
+					expect( extracted.blocks[ 1 ].attrsRaw ).toBe( '"Go" style="primary" href="http://x.com"' );
+					expect( lines.len() ).toBe( 4 );
+					expect( lines[ 3 ] ).toInclude( "| primary | <div class=""bxsites-raw-block"" data-bxsites-token=""" );
+					expect( lines[ 3 ] ).toInclude( """></div> |" );
+				} );
+
+				it( "handles a directive in more than one cell of the same row", function() {
+					var md = '| ::: button "A" href="a.md" ::: | ::: button "B" href="b.md" ::: |'
+					var extracted = processor.extract( md );
+
+					expect( extracted.blocks.len() ).toBe( 2 );
+					expect( extracted.blocks[ 1 ].attrsRaw ).toInclude( "A" );
+					expect( extracted.blocks[ 2 ].attrsRaw ).toInclude( "B" );
+				} );
+
+				it( "renders the block's own HTML where the placeholder sits", function() {
+					var md = '| x | ::: button "Go" href="http://x.com" ::: |'
+					var html = render( md );
+
+					expect( html ).toInclude( 'class="bxsites-button' );
+					expect( html ).toInclude( 'href="http://x.com"' );
+					expect( html ).notToInclude( "::: button" );
+				} );
+
+				it( "renders a real button inside the <td> with the real Markdown renderer, keeping the code span next to it", function() {
+					var realRenderer = new "models.build.MarkdownRenderer@bxsites"();
+					var md = "| | small | large |" & char( 10 ) & "|:---:|:---:|:---:|" & char( 10 ) &
+						'| primary | ::: button "Go" style="primary" href="http://x.com" ::: | plain `::: button "Doc" :::` |' & char( 10 ) & char( 10 ) & "After."
+					var extracted = processor.extract( md );
+
+					var html = processor.restore( realRenderer.toHtml( extracted.markdown, {} ), extracted.blocks, realRenderer, {} );
+
+					expect( html ).toInclude( '<td align="center"><a class="bxsites-button bxsites-button--primary bxsites-button--medium" href="http://x.com">' );
+					expect( html ).toInclude( "<code>::: button &quot;Doc&quot; :::</code>" );
+					expect( html ).toInclude( "<p>After.</p>" );
+					expect( html ).notToInclude( "bxsites-raw-block" );
+				} );
+
+				it( "leaves ::: inside an inline code span alone, since that is documentation of the syntax", function() {
+					var md = '| Rich `::: name :::` blocks | `::: button "Go" :::` |'
+					var extracted = processor.extract( md );
+
+					expect( extracted.blocks ).toBeEmpty();
+					expect( extracted.markdown ).toBe( md );
+				} );
+
+				it( "leaves a row alone when the directive would need a | inside its attributes", function() {
+					var md = '| a | ::: button "x|y" href="z" ::: |'
+
+					expect( processor.extract( md ).blocks ).toBeEmpty();
+				} );
+
+				it( "does not touch ::: in running text that is not a table row", function() {
+					var md = 'Use ::: button "Go" ::: here, or ::: file src="a.pdf" ::: there.'
+					var extracted = processor.extract( md );
+
+					expect( extracted.blocks ).toBeEmpty();
+					expect( extracted.markdown ).toBe( md );
+				} );
+
+				it( "does not touch a table row shown inside a fenced code example", function() {
+					var md = "```" & char( 10 ) & '| a | ::: button "Go" ::: |' & char( 10 ) & "```"
+
+					expect( processor.extract( md ).blocks ).toBeEmpty();
+				} );
+
+			} );
+
 			describe( "a directive that is never closed (BXSITES-54)", function() {
 
 				it( "is flagged with its type and line, and the content below it is still swallowed as before", function() {

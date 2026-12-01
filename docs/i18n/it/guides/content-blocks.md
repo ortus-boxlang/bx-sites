@@ -23,6 +23,23 @@ migrando da GitBook? Ogni blocco qui corrisponde direttamente al proprio
 omologo GitBook dello stesso nome - vedi
 [Migrare da GitBook](migrating-from-gitbook.md).
 
+## In una cella di tabella
+
+Un blocco su una riga, cioè la forma che si chiude da sola con un `:::` finale,
+funziona anche dentro una cella di tabella Markdown - utile per una riga di
+pulsanti o link a file:
+
+```markdown title="Esempio" linenums="1"
+| | small | large |
+|:---:|:---:|:---:|
+| primary | ::: button "Go" style="primary" size="small" href="https://example.com" ::: | ::: button "Go" style="primary" href="https://example.com" ::: |
+```
+
+In una cella entrano solo i blocchi che non richiedono un corpo proprio (un `button`,
+`file`, `page-link`, ...), e gli attributi non possono contenere un `|`, perché
+termina la cella. Un `:::` scritto tra backtick resta testo semplice, quindi una
+tabella può ancora mostrare la sintassi.
+
 ## Espandibile
 
 Una sezione comprimibile semplice - nessuna icona/colore di richiamo, a
@@ -105,7 +122,7 @@ Una sequenza numerata e collegata di passaggi:
 ```markdown title="Esempio" linenums="1"
 ::: stepper
 ::: step "Install"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scaffold"
 `bxSites new`
@@ -115,7 +132,7 @@ Una sequenza numerata e collegata di passaggi:
 
 ::: stepper
 ::: step "Installazione"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scheletro del progetto"
 `bxSites new`
@@ -396,7 +413,8 @@ così i lettori possono iscriversi solo al changelog di quella pagina.
 ## Contenuto riutilizzabile (include)
 
 `::: include src="..."` inserisce il Markdown grezzo di un altro file in
-quel punto. A differenza di ogni blocco sopra, questo diventa vero
+quel punto (funziona anche la forma su una riga con `:::` di chiusura,
+`::: include src="..." :::`). A differenza di ogni blocco sopra, questo diventa vero
 contenuto di pagina (intestazioni, paragrafi, i propri blocchi
 annidati), non qualcosa avvolto in un widget - utile per un avviso/nota
 ripetuto su più pagine. Metti il partial stesso sotto `docs/includes/` -
@@ -511,6 +529,11 @@ un'interfaccia personalizzata invece.
 
 ## Moduli di contatto
 
+!!! note "bxSites Cloud arriverà presto"
+    bxSites Cloud non è ancora disponibile, quindi ciò che descrive questa
+    sezione funzionerà solo dopo il lancio. Tutto il resto di bxSites
+    funziona oggi su qualsiasi host.
+
 > **Funzionalità premium.** Un blocco `::: contact-form` viene sempre
 > renderizzato come un modulo reale e completo - campi, etichette,
 > pulsante di invio, tutto - ma *l'invio* funziona solo quando il piano
@@ -554,6 +577,11 @@ non vede né compila mai - lo usa il filtro antispam di bxSites Cloud,
 senza bisogno di configurazione qui.
 
 ## Commenti
+
+!!! note "bxSites Cloud arriverà presto"
+    bxSites Cloud non è ancora disponibile, quindi ciò che descrive questa
+    sezione funzionerà solo dopo il lancio. Tutto il resto di bxSites
+    funziona oggi su qualsiasi host.
 
 > **Funzionalità premium.** `::: comments` monta sulla pagina un thread
 > di commenti dei visitatori dal vivo e moderato - richiede un account

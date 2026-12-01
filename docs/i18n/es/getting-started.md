@@ -11,7 +11,7 @@ tags: [guías, configuración]
 ## Requisito previo: instalar BoxLang
 
 Todo lo que sigue asume que el runtime de BoxLang (1.18 o posterior) ya
-está instalado en tu máquina - `install-bx-module` es el propio CLI de BoxLang instalando un
+está instalado en tu máquina - `bx-module` es el propio CLI de BoxLang instalando un
 módulo dentro de una instalación existente, y `box install` de CommandBox
 también necesita un motor de BoxLang ya presente contra el cual ejecutarse.
 Si aún no tienes BoxLang, instálalo primero con cualquiera de estas dos
@@ -49,7 +49,7 @@ automáticamente como dependencias de `box.json`, así que instalar
 propio instalador de binario del sistema operativo de BoxLang:
 
 ```bash frame="terminal" title="Terminal"
-install-bx-module bx-sites
+bx-module install bx-sites
 ```
 
 o mediante [CommandBox](https://commandbox.ortusbooks.com/):
