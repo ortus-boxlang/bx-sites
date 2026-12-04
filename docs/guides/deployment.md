@@ -11,19 +11,15 @@ tags: [guides, deployment]
 files. [`bxSites deploy`](../cli-reference.md#deploy) ships it there
 directly, in one command: S3 (and any S3-compatible service - DigitalOcean
 Spaces, Cloudflare R2, Backblaze B2, MinIO), Azure Blob Storage, Google
-Cloud Storage, Firebase Hosting, FTP, SFTP, rsync-over-SSH, Netlify,
-Vercel, Cloudflare Pages, a local directory, or GitHub Pages. Hosting on
+Cloud Storage, Firebase Hosting, FTP, SFTP, rsync-over-SSH, Cloudflare Pages, a local directory, or GitHub Pages. Hosting on
 [bxSites Cloud](https://bxsites.io) itself instead?
 [`bxSites publish`](../cli-reference.md#publish) is the dedicated command
 for that - see [below](#the-publish-command).
 
 ## The `deploy` command
 
-Every target but the two simplest (`local`/`github-pages`, which work from
-flags alone - see [CLI Reference](../cli-reference.md#deploy)) is
-configured via a `deployments/<name>.yaml` file at your project root - one
-file per deploy target you actually use, each naming which `target` it is
-plus that target's own fields:
+Targets are primarily configured via yaml/toml/json files located in the deployments folder in the project root with the except of `local` and `github-pages` which can work from command line flags alone. The names of the config files themselves can be descriptive as to their purpose but each file must have a `target` key which must correspond with one of the types listed below. For a full reference of the `deploy` command see [CLI Reference](../cli-reference.md#deploy). Each deployment type has its own fields as listed below. 
+
 
 ```bash frame="terminal" title="Terminal"
 bxSites deploy --entry=production
@@ -77,6 +73,21 @@ anywhere. The only target that needs no `deployments/` entry at all.
 
 ```bash frame="terminal" title="Terminal"
 bxSites deploy --target=local --destination=/path/to/somewhere
+```
+
+However, to persist the path to the destination folder if desired, the deployments file would include `target` and `destination` keys.
+
+```json title="deployments/toLocal.json"
+{
+  "target": "local",
+  "destination":"/path/to/somewhere"
+}
+```
+
+NOTE: When deploying from the local deployment file, the syntax is slightly different as highlighted below.
+
+```bash frame="terminal" title="Deploying Locally From deployment/filename.json"
+bxSites deploy --entry=filename
 ```
 
 ### `github-pages`
@@ -195,26 +206,6 @@ Remote files that no longer exist in your build are left in place. Add
 `remotePath` of `/`, `~` or `.` is refused - point it at the site's own
 folder.
 
-### `netlify`
-
-```json title="deployments/production.json"
-{
-  "target": "netlify",
-  "siteId": "my-site-id-or-name.netlify.app",
-  "authTokenEnvVar": "NETLIFY_AUTH_TOKEN"
-}
-```
-
-### `vercel`
-
-```json title="deployments/production.json"
-{
-  "target": "vercel",
-  "projectId": "my-project",
-  "authTokenEnvVar": "VERCEL_TOKEN"
-}
-```
-
 ### `cloudflare-pages`
 
 Cloudflare has no officially documented REST API for direct-upload
@@ -234,6 +225,11 @@ for the full, honest detail on this one's rough edges.
 ```
 
 ## The `publish` command
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 [bxSites Cloud](https://bxsites.io) is a hosting SaaS built specifically
 for bxSites sites. `bxSites publish` builds the site and ships it there
@@ -391,12 +387,9 @@ options:
   [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/)
   policy (email allowlist, SSO, or a one-time PIN), no application code
   needed.
-- **Netlify** - built-in
-  [password protection](https://docs.netlify.com/manage/security/secure-access-to-sites/site-protection/)
-  per site or per deploy, from the site settings alone.
 - **A tiny reverse-proxy** (any host) - HTTP Basic Auth in front of the
   static files (an `.htpasswd`-style rule, or a one-file
-  Cloudflare Worker/Netlify Edge Function) is enough for "keep search
+  Cloudflare Worker) is enough for "keep search
   engines and randoms out," though it's not real per-user identity the way
   a signed-in app would have.
 

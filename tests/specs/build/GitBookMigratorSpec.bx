@@ -202,6 +202,94 @@ Just text, no heading.
 				expect( fileExists( docsDir & "/assets/gitbook/spec.pdf" ) ).toBeTrue();
 			} );
 
+			describe( "raw HTML src/href into .gitbook/assets/ (BXSITES-56)", function() {
+
+				beforeEach( function() {
+					directoryCreate( sourceDir & "/.gitbook/assets", true, true );
+					fileWrite( sourceDir & "/.gitbook/assets/Step2.png", "fake-png" );
+					fileWrite( sourceDir & "/.gitbook/assets/spec.pdf", "fake-pdf" );
+				} );
+
+				it( "rewrites the ticket's <img> inside <figure>/<div> and leaves the external Notion URL alone", function() {
+					fileWrite( sourceDir & "/SUMMARY.md", "* [Page](page.md)" );
+					fileWrite(
+						sourceDir & "/page.md",
+						'<div><img src="https://s3-us-west-2.amazonaws.com/secure.notion-static.com/c45f9c69/Untitled.png" alt=""> <figure><img src="../.gitbook/assets/Step2.png" alt=""><figcaption></figcaption></figure></div>'
+					);
+
+					migrator.migrate( sourceDir, docsDir );
+					var converted = fileRead( docsDir & "/page.md" );
+
+					expect( converted ).toInclude( '<figure><img src="assets/gitbook/Step2.png" alt="">' );
+					expect( converted ).toInclude( 'src="https://s3-us-west-2.amazonaws.com/secure.notion-static.com/c45f9c69/Untitled.png"' );
+					expect( converted ).notToInclude( ".gitbook" );
+					expect( fileExists( docsDir & "/assets/gitbook/Step2.png" ) ).toBeTrue();
+				} );
+
+				it( "handles single quotes, extra attributes, and several images on one line", function() {
+					fileWrite( sourceDir & "/SUMMARY.md", "* [Page](page.md)" );
+					fileWrite(
+						sourceDir & "/page.md",
+						"<img src='.gitbook/assets/Step2.png' width=""200""><img alt=""x"" src="".gitbook/assets/Step2.png"">"
+					);
+
+					migrator.migrate( sourceDir, docsDir );
+					var converted = fileRead( docsDir & "/page.md" );
+
+					expect( converted ).toInclude( "<img src='assets/gitbook/Step2.png' width=""200"">" );
+					expect( converted ).toInclude( "<img alt=""x"" src=""assets/gitbook/Step2.png"">" );
+				} );
+
+				it( "rewrites an <a href> file link into .gitbook/assets/ too", function() {
+					fileWrite( sourceDir & "/SUMMARY.md", "* [Page](page.md)" );
+					fileWrite( sourceDir & "/page.md", '<a href="../.gitbook/assets/spec.pdf">Spec</a> and <a href="https://example.com/x">out</a> and <a href="other.md">page</a>' );
+
+					migrator.migrate( sourceDir, docsDir );
+					var converted = fileRead( docsDir & "/page.md" );
+
+					expect( converted ).toInclude( '<a href="assets/gitbook/spec.pdf">Spec</a>' );
+					expect( converted ).toInclude( '<a href="https://example.com/x">' );
+					expect( converted ).toInclude( '<a href="other.md">' );
+				} );
+
+				it( "rewrites a page nested in a folder, whatever the ../ depth", function() {
+					fileWrite( sourceDir & "/SUMMARY.md", "* [Deep](guides/deep.md)" );
+					directoryCreate( sourceDir & "/guides", true, true );
+					fileWrite( sourceDir & "/guides/deep.md", '<img src="../.gitbook/assets/Step2.png"><img src="../../.gitbook/assets/Step2.png">' );
+
+					migrator.migrate( sourceDir, docsDir );
+
+					expect( fileRead( docsDir & "/guides/deep.md" ) ).toBe( '<img src="assets/gitbook/Step2.png"><img src="assets/gitbook/Step2.png">' );
+				} );
+
+				it( "does not touch data-src, and leaves an unrelated value that merely mentions the folder name", function() {
+					fileWrite( sourceDir & "/SUMMARY.md", "* [Page](page.md)" );
+					fileWrite( sourceDir & "/page.md", '<img data-src=".gitbook/assets/Step2.png"><img src="images/gitbook-assets/x.png">' );
+
+					migrator.migrate( sourceDir, docsDir );
+					var converted = fileRead( docsDir & "/page.md" );
+
+					expect( converted ).toInclude( 'data-src=".gitbook/assets/Step2.png"' );
+					expect( converted ).toInclude( 'src="images/gitbook-assets/x.png"' );
+				} );
+
+				it( "still rewrites the markdown ![]() form, and a {% file %} tag is unchanged by the HTML pass", function() {
+					fileWrite( sourceDir & "/SUMMARY.md", "* [Page](page.md)" );
+					fileWrite(
+						sourceDir & "/page.md",
+						"![alt](.gitbook/assets/Step2.png)" & char( 10 ) & char( 10 ) &
+						'{% file src="../.gitbook/assets/spec.pdf" title="API Spec" %}' & char( 10 ) & "{% endfile %}"
+					);
+
+					migrator.migrate( sourceDir, docsDir );
+					var converted = fileRead( docsDir & "/page.md" );
+
+					expect( converted ).toInclude( "![alt](assets/gitbook/Step2.png)" );
+					expect( converted ).toInclude( '::: file src="assets/gitbook/spec.pdf" title="API Spec"' );
+				} );
+
+			} );
+
 			it( "converts {% embed %}, using its body as a fallback title when no title attribute is given", function() {
 				fileWrite( sourceDir & "/SUMMARY.md", "* [Page](page.md)" );
 				fileWrite( sourceDir & "/page.md", '{% embed url="https://www.youtube.com/watch?v=dQw4w9WgXcQ" %}

@@ -63,10 +63,22 @@ class {
 	// own docblock explains why that's deliberately avoided).
 	variables.contactFieldPattern = createObject( "java", "java.util.regex.Pattern" ).compile( "^([\w-]+):(\w+)$" )
 	// Matches a trailing bare `:::` at the end of a `::: name attrs...`
-	// line's own attrs text (with at least one preceding whitespace char,
-	// or nothing before it at all) - extract()'s own self-closing
-	// single-line form, e.g. `::: file src="a.pdf" :::`.
-	variables.selfClosePattern = createObject( "java", "java.util.regex.Pattern" ).compile( "(?:^|\s):::$" )
+	// line's own attrs text - extract()'s own self-closing single-line form,
+	// e.g. `::: file src="a.pdf" :::`. The space before it is optional
+	// (`::: button "Go" href="x":::` closes too, BXSITES-54); only a `:::`
+	// that is really the tail of a longer run of colons (`::::`) is not a
+	// close.
+	variables.selfClosePattern = createObject( "java", "java.util.regex.Pattern" ).compile( "(?<!:):::$" )
+	// Every directive left unclosed at the end of a page, as { type, line,
+	// page } - recorded by extract() alongside its build warning, so a spec
+	// (or a later report) can read exactly what was flagged.
+	variables.unclosedBlocks = []
+	// A one-line directive inside a table cell, e.g.
+	// `| primary | ::: button "Go" href="x" ::: |` (BXSITES-52): the opening
+	// `:::` mid-line, a name, attrs up to the first closing `:::` (neither
+	// the opening nor the closing one is part of a longer run of colons). The
+	// attrs cannot contain a `|`, since that ends the cell.
+	variables.inlineDirectivePattern = createObject( "java", "java.util.regex.Pattern" ).compile( '(?<!:):::\s*([a-zA-Z][\w-]*)\s*([^|]*?)\s*(?<!:):::' )
 	variables.iconResolver = new "models.build.IconResolver@bxsites"()
 
 	/**
@@ -274,8 +286,10 @@ class {
 		var blocks = []
 		var stack = []
 		var tracker = new "models.build.FenceTracker@bxsites"()
+		var lineNo = 0
 
 		for ( var line in lines ) {
+			lineNo++
 			var trimmedLine = trim( line )
 
 			// A `:::` line shown inside a fenced code example (e.g. this very
@@ -288,6 +302,15 @@ class {
 					outputLines.append( line )
 				}
 				continue
+			}
+
+			// A table row (`| a | ::: button ... ::: |`) can't hold a line-start
+			// `:::`, so a one-line directive inside one of its cells becomes
+			// an inline placeholder here - on the same line, no blank lines
+			// around it, so the row stays part of the table.
+			if ( !stack.len() && trimmedLine.left( 1 ) == "|" && find( ":::", trimmedLine ) ) {
+				line = expandInlineDirectives( line, blocks )
+				trimmedLine = trim( line )
 			}
 
 			if ( trimmedLine == ":::" ) {
@@ -328,7 +351,7 @@ class {
 						: trim( newAttrsRaw.left( selfCloseMatcher.start() ) )
 				}
 
-				stack.append( { type : newType, attrsRaw : newAttrsRaw, lines : [] } )
+				stack.append( { type : newType, attrsRaw : newAttrsRaw, lines : [], line : lineNo } )
 				if ( selfClosing ) {
 					closeFrame( stack, blocks, outputLines )
 				}
@@ -344,11 +367,15 @@ class {
 
 		// Any directive left unclosed at EOF is flushed as if closed here,
 		// rather than silently dropping its content - a typo'd or missing
-		// closing `:::` shouldn't eat the rest of the page.
+		// closing `:::` shouldn't eat the rest of the page. It still
+		// swallows everything below the opening line though (a `::: button`
+		// ignores its body, so the text after it vanishes), which is why
+		// each one is reported in the build log (BXSITES-54).
 		while ( stack.len() ) {
 			var frame = stack[ stack.len() ]
 			stack.deleteAt( stack.len() )
 			var content = frame.lines.toList( char( 10 ) )
+			warnUnclosed( frame.type, frame.line )
 			if ( !stack.len() ) {
 				var token = "bxsitesdirective" & replace( createUUID(), "-", "", "all" )
 				blocks.append( { token : token, type : frame.type, attrsRaw : frame.attrsRaw, content : content } )
@@ -359,10 +386,79 @@ class {
 				var parent = stack[ stack.len() ]
 				parent.lines.append( "::: " & frame.type & " " & frame.attrsRaw )
 				parent.lines.append( content )
+				// Closed here, so the re-extract() of the parent's content
+				// doesn't find it open again and warn a second time (it ran
+				// to the end of the page either way).
+				parent.lines.append( ":::" )
 			}
 		}
 
 		return { markdown : outputLines.toList( char( 10 ) ), blocks : blocks }
+	}
+
+	/**
+	 * @text Literal replacement text (may contain `$` or `\`, which Matcher#appendReplacement would otherwise read as group references)
+	 *
+	 * @return text, safe to pass as Matcher#appendReplacement's own replacement argument
+	 */
+	private string function quoteReplacement( required string text ) {
+		return createObject( "java", "java.util.regex.Matcher" ).quoteReplacement( arguments.text )
+	}
+
+	/**
+	 * Replaces each one-line directive (`::: name attrs :::`) inside a Markdown
+	 * table row with the same placeholder a line-start directive gets, but
+	 * inline, so the cell it sits in renders the block (BXSITES-52). A match
+	 * inside an inline code span (an odd number of backticks before it) is
+	 * documentation showing the syntax, not a directive, and is left as is.
+	 *
+	 * @line One table row (starts with `|`)
+	 * @blocks extract()'s own top-level blocks array (appended to)
+	 *
+	 * @return the row with every real inline directive swapped for its placeholder div
+	 */
+	private string function expandInlineDirectives( required string line, required array blocks ) {
+		var matcher = variables.inlineDirectivePattern.matcher( arguments.line )
+		var buffer = createObject( "java", "java.lang.StringBuilder" ).init()
+		while ( matcher.find() ) {
+			var before = arguments.line.left( matcher.start() )
+			var ticks = len( before ) - len( replace( before, "`", "", "all" ) )
+			if ( ticks mod 2 == 1 ) {
+				matcher.appendReplacement( buffer, quoteReplacement( matcher.group() ) )
+				continue
+			}
+			var token = "bxsitesdirective" & replace( createUUID(), "-", "", "all" )
+			// `inline` tells protectLoopDirectives() below to rebuild this one
+			// on a single line, not as a two-line block that would split the table row.
+			arguments.blocks.append( { token : token, type : matcher.group( 1 ), attrsRaw : trim( matcher.group( 2 ) ), content : "", inline : true } )
+			matcher.appendReplacement( buffer, quoteReplacement( '<div class="bxsites-raw-block" data-bxsites-token="' & token & '"></div>' ) )
+		}
+		matcher.appendTail( buffer )
+		return buffer.toString()
+	}
+
+	/**
+	 * Every directive that extract() found still open at the end of a page,
+	 * as { type, line, page } - the same ones it printed a build warning for.
+	 *
+	 * @return A copy of the accumulated list (this processor instance's lifetime)
+	 */
+	array function getUnclosedBlocks() {
+		return variables.unclosedBlocks.map( b => b )
+	}
+
+	/**
+	 * Prints one build-log warning for a directive left unclosed at the end
+	 * of a page, and records it for getUnclosedBlocks(). Same
+	 * `[bx-sites] Warning: ...` format as this class's other build warnings.
+	 *
+	 * @type The directive's name (`button`, `card`, ...)
+	 * @line The 1-based line, in the page's markdown, the directive opened on
+	 */
+	private void function warnUnclosed( required string type, required numeric line ) {
+		var page = len( variables.currentPageUrlPath ) ? variables.currentPageUrlPath : "this page"
+		variables.unclosedBlocks.append( { type : arguments.type, line : arguments.line, page : page } )
+		systemOutput( '[bx-sites] Warning: ::: #arguments.type# opened on line #arguments.line# of [#page#] is never closed, so everything after it was treated as its content and may be missing from the page. Close it with a bare ::: line, or put the closing ::: on the same line (`::: #arguments.type# ... :::`)', true )
 	}
 
 	/**
@@ -558,7 +654,9 @@ class {
 			var placeholder = '<div class="bxsites-raw-block" data-bxsites-token="' & block.token & '"></div>'
 			var innerProtected = protectLoopDirectives( block.content )
 			structAppend( placeholders, innerProtected.placeholders, true )
-			var source = directiveSource( block.type, block.attrsRaw, innerProtected.markdown )
+			var source = ( block.inline ?: false )
+				? "::: " & block.type & " " & block.attrsRaw & " :::"
+				: directiveSource( block.type, block.attrsRaw, innerProtected.markdown )
 
 			if ( isLoopDirectiveType( block.type ) ) {
 				// Placeholder itself stays untouched in `rebuilt` here -

@@ -198,6 +198,22 @@ class extends="testbox.system.BaseSpec" {
 				expect( homeHtml ).toInclude( '<span class="bxsites-page-link__title">Setup</span>' );
 			} );
 
+			it( "builds a freshly scaffolded project with an includes README: no page, nav or search entry for it, and the documented include resolves", function() {
+				var root = createTempDirectory( prefix = "bxsites-buildpipeline-includes-" );
+				tempDirs.append( root );
+				new "models.build.ProjectScaffolder@bxsites"().scaffold( root, "Fresh Site", "bootstrap" );
+				fileWrite( root & "/docs/includes/notice.md", "Partial from the includes folder." );
+				fileWrite( root & "/docs/index.md", '::: include src="notice.md"' );
+				new "models.build.LocaleScaffolder@bxsites"().scaffold( root & "/docs", "es" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "Partial from the includes folder." );
+				expect( directoryExists( root & "/site/includes" ) ).toBeFalse();
+				expect( directoryExists( root & "/site/es/includes" ) ).toBeFalse();
+				expect( fileRead( root & "/site/search-index.json" ) ).notToInclude( "Reusable Markdown partials" );
+			} );
+
 			it( "prefixes a ::: file block's own href with basePath, so it doesn't 404 under a non-root baseURL", function() {
 				var root = newProject();
 				fileWrite(
@@ -318,6 +334,79 @@ class extends="testbox.system.BaseSpec" {
 
 				var html = fileRead( root & "/site/index.html" );
 				expect( html ).toInclude( "<p>Our product is Widget.</p>" );
+			} );
+
+			it( "builds a fresh project's docs examples untouched: $jsonAttr feeds an Alpine attribute from a data file, and the other starter functions render", function() {
+				var root = createTempDirectory( prefix = "bxsites-buildpipeline-functions-" );
+				tempDirs.append( root );
+				new "models.build.ProjectScaffolder@bxsites"().scaffold( root, "Fresh Site", "bootstrap" );
+				directoryCreate( root & "/docs/data", true, true );
+				fileWrite( root & "/docs/data/team.json", '[{"name":"Ann"}]' );
+				fileWrite(
+					root & "/docs/index.md",
+					'<div x-data="{ team: {{ $jsonAttr(data.team) }} }"></div>' & char( 10 ) & char( 10 ) &
+					"Rating: {{ $stars(4) }}" & char( 10 ) & char( 10 ) &
+					"Done: {{ $progress(40) }}"
+				);
+
+				pipeline.build( root );
+
+				var html = fileRead( root & "/site/index.html" );
+				// bx-esapi encodes the JSON for an HTML attribute (quotes, brackets, braces and colons
+				// become entities, which the browser decodes back before Alpine reads it).
+				expect( html ).toInclude( 'x-data="{ team: &##x5b;&##x7b;&quot;name&quot;&##x3a;&quot;Ann&quot;&##x7d;&##x5d; }"' );
+				expect( html ).toInclude( "★★★★☆" );
+				expect( html ).toInclude( "40%" );
+			} );
+
+			it( "a magic function called from Markdown can read page.course on a page outside every course (BXSITES-55)", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/docs/functions.bxs",
+					'function $courseName() { return "[" & page.course.courseTitle & "|" & page.course.lessonTotal & "]" }'
+				);
+				fileWrite( root & "/docs/index.md", "Course: {{ $courseName() }}" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "Course: [|0]" );
+			} );
+
+			it( "page.toc is readable from Markdown (empty), and is still the real heading list for the theme (BXSITES-57)", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/docs/functions.bxs",
+					'function $tocCount() { return "[toc=" & page.toc.len() & "]" }'
+				);
+				fileWrite( root & "/docs/index.md", "TocFromMarkdown {{ $tocCount() }}" & char( 10 ) & char( 10 ) & "####  First heading" & char( 10 ) & char( 10 ) & "#### Second heading" );
+
+				pipeline.build( root );
+				var html = fileRead( root & "/site/index.html" );
+
+				expect( html ).toInclude( "TocFromMarkdown [toc=0]" );
+				expect( html ).toInclude( "First heading" );
+				expect( html ).toInclude( "Second heading" );
+			} );
+
+			it( "a ::: button written in a Markdown table cell renders as a button inside that cell (BXSITES-52)", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/docs/index.md",
+					"| | small | large |" & char( 10 ) & "|:---:|:---:|:---:|" & char( 10 ) &
+					'| primary | ::: button "Primary small" style="primary" size="small" href="http://www.redsox.com" ::: | plain `::: button "Doc" :::` |' & char( 10 ) & char( 10 ) &
+					"AfterTheTable"
+				);
+
+				pipeline.build( root );
+				var html = fileRead( root & "/site/index.html" );
+
+				// This spec's pipeline uses a fake Markdown renderer (no table support), so the
+				// cell itself is checked against the real renderer in DirectiveBlockProcessorSpec;
+				// here the point is that the button survives every earlier pipeline step in place.
+				expect( html ).toInclude( '| primary | <a class="bxsites-button bxsites-button--primary bxsites-button--small" href="http://www.redsox.com">' );
+				expect( html ).toInclude( '</a> | plain `::: button "Doc" :::` |' );
+				expect( html ).toInclude( "AfterTheTable" );
+				expect( html ).notToInclude( "bxsites-raw-block" );
 			} );
 
 			it( "shadows a site-wide variables.data (if declared) with docs/data/*'s own struct - data is a reserved {{ }} name", function() {
@@ -2108,14 +2197,14 @@ class extends="testbox.system.BaseSpec" {
 
 				pipeline.build( root );
 
-				var image = createObject( "java", "javax.imageio.ImageIO" ).read( createObject( "java", "java.io.File" ).init( root & "/site/assets/og/guides-setup.png" ) );
+				var image = imageRead( root & "/site/assets/og/guides-setup.png" );
 				expect( image.getWidth() ).toBe( 1200 );
 				// the bottom bar runs from the theme accent (green) to accentDark (cyan)
-				var left = createObject( "java", "java.awt.Color" ).init( image.getRGB( 2, 625 ) castAs int );
-				var right = createObject( "java", "java.awt.Color" ).init( image.getRGB( 1197, 625 ) castAs int );
-				expect( left.getGreen() ).toBeGT( 200 );
-				expect( left.getBlue() ).toBeLT( 160 );
-				expect( right.getBlue() ).toBeGT( 200 );
+				var left = image.getBufferedImage().getRGB( 2, 625 );
+				var right = image.getBufferedImage().getRGB( 1197, 625 );
+				expect( bitAnd( bitSHRN( left, 8 ), 255 ) ).toBeGT( 200 );
+				expect( bitAnd( left, 255 ) ).toBeLT( 160 );
+				expect( bitAnd( right, 255 ) ).toBeGT( 200 );
 			} );
 
 			it( "prefers a page's own frontmatter [ogImage] over auto-generating one", function() {

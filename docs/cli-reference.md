@@ -37,6 +37,7 @@ projects.
 |---|---|
 | `-h`, `--help`, `help`, or no verb at all | Show usage and exit |
 | `-v`, `--version` | Show the module version and exit |
+| `--verbose` | On any verb, print the full stack trace when it fails. Without it, an error a verb raises on purpose (an existing project, a missing option, a page that already exists) prints one `Error:` line and exits `1`; an unexpected error always prints the trace |
 
 Path flags (`--source`, `--path`, `--dest`, `--output`) take an absolute path, a `~/` path in your home folder, or a path relative to the project root.
 
@@ -52,7 +53,7 @@ The module ships completion scripts for bash, fish and PowerShell in its `comple
 
 | Shell | Install |
 |---|---|
-| bash | Automatic with `install-bx-module bx-sites`, which reads `boxlang.completions` from the module's `box.json`. Otherwise add `source <module folder>/completions/bxSites.bash` to `~/.bashrc`. |
+| bash | Automatic with `bx-module install bx-sites`, which reads `boxlang.completions` from the module's `box.json`. Otherwise add `source <module folder>/completions/bxSites.bash` to `~/.bashrc`. |
 | fish | `cp <module folder>/completions/bxSites.fish ~/.config/fish/completions/` |
 | PowerShell | Add `. <module folder>/completions/bxSites.ps1` to your `$PROFILE`. |
 
@@ -63,7 +64,7 @@ The scripts are generated from the verb table in `ModuleConfig.bx`. After changi
 Scaffold a new project.
 
 ```bash title="Usage"
-bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--description=...] [--format=yaml|toml|json] [--source=docs|src] [--docs|--site] [--agents=agents,claude,cursor]
+bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--description=...] [--format=yaml|toml|json] [--source=docs|src] [--docs|--site] [--agents=agents,claude,cursor] [--force]
 ```
 
 - `--name` - the site name written into the site config (defaults to the target directory's name)
@@ -79,10 +80,34 @@ bxSites new [path] [--name=...] [--theme=<see guides/themes.md for all 10>] [--d
   `--no-agents`) skips them all. See
   [AI Agent Instructions](guides/ai-agent-instructions.md).
 
+- `--force` - when the folder already holds a project, replace it without
+  asking (see below)
+
+If the folder already has a `bxsites.yaml`, `.yml`, `.toml` or `.json`,
+`new` asks `Replace it and regenerate the starter files? [y/N]` (default no)
+instead of failing. Answering yes writes exactly what a brand new project
+gets: the site config (the old config file is removed first, so changing
+`--format` never leaves two), the starter `index.md`, `.markdownlint.json`
+and the agent instruction files. Every other page, `theme/`, assets and
+plugins are left alone. With no terminal to answer on (CI, a pipe), `new`
+exits `1` and tells you to pass `--force`.
+
 Use `--source=src` when the project is a general site rather than a
 documentation site. The choice affects the initial folder only; all later
 verbs resolve the existing `docs/` or `src/` source folder automatically.
 Use only one of `--docs` or `--site`; build output is always written to `site/`.
+
+`new` also creates `docs/includes/` (`src/includes/` with `--source=src`)
+with a short `README.md`: the folder that `::: include src="notice.md"`
+resolves against (see
+[Reusable content](guides/content-blocks.md#reusable-content-includes)).
+Nothing in it is ever built as a page.
+
+`new` also writes a starter `functions.bxs` into the source folder
+with a few basic [magic functions](guides/variables-and-functions.md#magic-functions)
+(`$jsonAttr`, `$stars`, `$progress`, `$trend`). An existing `functions.bxs` is
+kept - when a project is replaced after the prompt too - and only `--force`
+replaces it as well, since it is code you wrote.
 
 Also always writes `.markdownlint.json` - a project-wide markdownlint
 ruleset tuned for bx-sites content (relaxes line-length, hard-tab, and
@@ -118,6 +143,14 @@ Runs in the foreground until interrupted (Ctrl+C). A native BoxLang file
 watcher - not a poll loop - reacts to a saved change immediately, and only
 reconverts the page(s) that actually changed rather than the whole site,
 so the save-and-reload loop stays fast.
+
+A build that fails never stops `serve`, not even the first one. The terminal
+shows `✖ Build failed: <message>` and `serve` keeps running and watching;
+the browser shows a red "Build failed" banner on the page that is open (or an
+error page at `/` when the failed build left no pages), and a later save that
+builds cleanly clears it and reloads on its own. An error `serve` expects
+(for example an unknown `{{ variable }}`) prints just that line; pass
+`--verbose` to also print the stack trace.
 
 ## `search-index`
 
@@ -167,7 +200,7 @@ See [Deployment](guides/deployment.md) for the full GitHub Pages setup
 Builds the site, then ships it to a real deployment target - S3 (and any
 S3-compatible service - DigitalOcean Spaces, Cloudflare R2, Backblaze B2,
 MinIO), Azure Blob Storage, Google Cloud Storage, Firebase Hosting, FTP,
-SFTP, rsync-over-SSH, Netlify, Vercel, Cloudflare Pages, a local directory,
+SFTP, rsync-over-SSH, Cloudflare Pages, a local directory,
 or GitHub Pages (the same push `gh-deploy` does, just reachable from this
 one unified command too).
 
@@ -203,6 +236,11 @@ See [Deployment](guides/deployment.md) for every target's own config
 shape and a real `deployments/*` example for each.
 
 ## `publish`
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 Builds the site, then ships it to [bxSites Cloud](guides/deployment.md#the-publish-command)
 - the hosting SaaS this module targets - over its publish API. Distinct
@@ -417,6 +455,10 @@ bxSites version:new --name=1.0
 
 - `--name` (required) - the version folder/label, e.g. `1.0`
 
+Includes resolve per tree, so the new version gets its own `includes/`: the
+current one is copied over, and a project without one gets an empty folder
+with a short `README.md`.
+
 See [Configuration's "Versioning" section](configuration.md#versioning).
 
 ## `i18n:status`
@@ -442,6 +484,10 @@ bxSites i18n:new --code=es
 
 - `--code` (required) - the locale code, e.g. `es`, `fr`, `pt-BR`
 
+The new locale also gets its own `includes/` folder with a short
+`README.md`, since each locale resolves `::: include` against its own
+partials.
+
 See [Internationalization](guides/i18n.md) for wiring the new locale into
 `bxsites.yaml`'s `i18n.locales`.
 
@@ -454,7 +500,16 @@ requested frontmatter already filled in.
 bxSites page:new --path=guides/setup.md [--title=...] [--description=...] [--icon=...] [--tags=...] [--order=...]
 ```
 
-- `--path` (required) - `docs/`-relative, must end in `.md`
+- `--path` (required) - must end in `.md`. Usually `docs/`-relative
+  (`guides/setup.md`), but these forms work too: an absolute path inside
+  the docs folder (`C:\sites\mysite\docs\guides\setup.md` or
+  `/home/me/site/docs/guides/setup.md`), a path relative to the project
+  root (`docs/guides/setup.md`), and `\guides\setup.md` (a leading
+  backslash means "from the docs folder", so Windows paths work as typed).
+  Missing folders are created. A path outside the docs folder, a leading
+  `/` that doesn't point inside it, or any `..` is refused with a clear
+  message - on Linux and macOS a leading `/` is a real absolute path, so
+  it is never read as docs-relative
 - `--title`, `--description`, `--icon`, `--order` - written into frontmatter
 - `--tags` - comma-separated
 
@@ -726,7 +781,7 @@ bxSites docbox --jsonDir=build/docbox-json
 With no mappings configured or passed, it documents whichever conventional
 folders the project has: `models`, `handlers`, `bifs`, `components`,
 `interceptors`. Needs the `bx-docbox` module installed
-(`install-bx-module bx-docbox`), and says so plainly when it isn't.
+(`bx-module install bx-docbox`), and says so plainly when it isn't.
 
 ## `coldbox`
 

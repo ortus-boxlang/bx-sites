@@ -48,7 +48,7 @@ Il modulo include script di completamento per bash, fish e PowerShell nella cart
 
 | Shell | Installazione |
 |---|---|
-| bash | Automatica con `install-bx-module bx-sites`, che legge `boxlang.completions` dal `box.json` del modulo. Altrimenti aggiungi `source <cartella del modulo>/completions/bxSites.bash` a `~/.bashrc`. |
+| bash | Automatica con `bx-module install bx-sites`, che legge `boxlang.completions` dal `box.json` del modulo. Altrimenti aggiungi `source <cartella del modulo>/completions/bxSites.bash` a `~/.bashrc`. |
 | fish | `cp <cartella del modulo>/completions/bxSites.fish ~/.config/fish/completions/` |
 | PowerShell | Aggiungi `. <cartella del modulo>/completions/bxSites.ps1` al tuo `$PROFILE`. |
 
@@ -156,7 +156,7 @@ di GitHub Pages (attivare Pages per il branch, `baseURL`, ecc.).
 Compila il sito, poi lo invia a un vero target di deploy - S3 (e
 qualsiasi servizio compatibile con S3 - DigitalOcean Spaces, Cloudflare
 R2, Backblaze B2, MinIO), Azure Blob Storage, Google Cloud Storage,
-Firebase Hosting, FTP, SFTP, rsync via SSH, Netlify, Vercel, Cloudflare
+Firebase Hosting, FTP, SFTP, rsync via SSH, Cloudflare
 Pages, una directory locale, oppure GitHub Pages (lo stesso push che fa
 `gh-deploy`, semplicemente raggiungibile anche da questo unico comando
 unificato).
@@ -698,7 +698,7 @@ bxSites docbox --jsonDir=build/docbox-json
 
 Senza mapping documenta le cartelle convenzionali: `models`, `handlers`,
 `bifs`, `components`, `interceptors`. Richiede il modulo `bx-docbox`
-(`install-bx-module bx-docbox`).
+(`bx-module install bx-docbox`).
 
 ## `coldbox`
 

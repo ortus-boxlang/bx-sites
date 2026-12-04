@@ -600,6 +600,11 @@ Which search UI `search: true` wires up:
 
 ## `mcp`
 
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
+
 `false` (the default) skips it entirely. `true` writes three files on
 every `build` - a full-text, untruncated `mcp-index.json`, a per-tree
 `mcp-nav.json`, and a site-wide `mcp-manifest.json` listing every tree -
@@ -988,8 +993,8 @@ always wins over this site-wide default for that one page.
 PNG social card for every page that doesn't already have its own
 frontmatter `ogImage` - the page's title on the brand gradient, written to
 `site/assets/og/<page>.png` - instead of every page sharing one generic
-site-wide image. Pure `java.awt`/`javax.imageio` under the hood (part of
-any JVM BoxLang runs on), so this needs no headless browser, external
+site-wide image. Drawn with the `bx-image` module (1.13.0 or later) under the
+hood, so this needs no headless browser, external
 service, or network access at build time.
 
 Each card is a dark, brand-tinted background with a soft glow, the site
@@ -1533,6 +1538,11 @@ for anything `variables`' own flat shape doesn't fit well (a team roster,
 a pricing table). See [Data Files](guides/data-files.md).
 
 ## `cloud`
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 Where [`bxSites publish`](cli-reference.md#publish) ships the built site -
 `cloud.siteId` (the target site's UUID in

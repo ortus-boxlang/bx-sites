@@ -4,6 +4,8 @@ order: 1
 icon: phosphor-duotone:house
 summary: Apunta BxSites a una carpeta docs/ (o src/, si tu proyecto no es realmente "docs" en espíritu). Obtén un sitio estático rápido y personalizable - documentación, un sitio de marketing, un blog o cualquier otra cosa que Markdown pueda expresar - completo con búsqueda, i18n y un conjunto de herramientas Markdown pensado para contenido real. Pensado primero para la IA, con llms.txt, AGENTS.md y salida MCP incluidos. Alójalo donde quieras o en bxSites Cloud.
 toc: false
+seoTitle: "bxSites: El generador de sitios estáticos AI-first para Markdown"
+description: "Convierte Markdown en sitios rápidos, con temas y búsqueda, que los agentes de IA leen. Documentación, blogs y bases de conocimiento. Código abierto."
 ---
 
 <div class="bxsites-hero">
@@ -80,7 +82,7 @@ solo comando.
 :::
 ::: card title="Despliégalo donde quieras" icon="phosphor-duotone:cloud-arrow-up" href="guides/deployment.md"
 `bxSites deploy` envía el sitio construido directamente a S3, Azure, GCS,
-Firebase, FTP/SFTP, rsync, Netlify, Vercel, Cloudflare Pages o GitHub
+Firebase, FTP/SFTP, rsync, Cloudflare Pages o GitHub
 Pages - o `bxSites package` lo empaqueta en un único archivo.
 :::
 ::: card title="Variables reutilizables y funciones mágicas" icon="phosphor-duotone:function" href="guides/variables-and-functions.md"
@@ -102,7 +104,7 @@ mismo en la página de inicio - no es una captura de pantalla, es lo real:
 
 ::: stepper
 ::: step "Instalar"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Crear estructura"
 `bxSites new`

@@ -33,6 +33,7 @@
 class {
 
 	variables.iconResolver = new "models.build.IconResolver@bxsites"()
+	variables.courseContext = new "models.build.CourseContext@bxsites"()
 	variables.stubPattern = createObject( "java", "java.util.regex.Pattern" ).compile(
 		'<div class="bxsites-course-index" data-bxsites-course-index data-bxsites-course-id="([^"]*)"></div>'
 	)
@@ -251,15 +252,7 @@ class {
 	 * @return An empty course context with no lesson navigation or index URL
 	 */
 	private struct function emptyCourseContext() {
-		return {
-			id          : "",
-			courseTitle : "",
-			lessonIndex : 0,
-			lessonTotal : 0,
-			prevLesson  : { title : "", url : "" },
-			nextLesson  : { title : "", url : "" },
-			indexUrl    : ""
-		}
+		return variables.courseContext.empty()
 	}
 
 	/**

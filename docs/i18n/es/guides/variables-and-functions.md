@@ -95,6 +95,14 @@ Markdown, e invocable directamente, sin nada más, desde las propias
 sobrescrituras `.bxm` de [`.theme/`](themes.md#sobrescribir-un-tema) de un
 proyecto.
 
+`bxSites new` inicia cada proyecto con un `docs/functions.bxs` (o
+`src/functions.bxs`) que ya incluye algunas funciones básicas: `$jsonAttr()`
+(JSON seguro para un atributo HTML, consulta [Archivos de datos](data-files.md))
+y los pequeños ayudantes visuales `$stars()`, `$progress()` y `$trend()` de
+las [recetas de visualización](#recetas-de-visualizacion). Edítalas, bórralas o
+añade las tuyas con libertad. bxSites nunca vuelve a tocar el archivo salvo
+que ejecutes `bxSites new --force`.
+
 ```bx title="docs/functions.bxs" linenums="1"
 function $shout( text ) {
 	return uCase( arguments.text ) & "!"
@@ -194,17 +202,27 @@ Markdown, `page` es el propio struct de esta página en concreto *tal como
 se cargó desde disco* - `title`/`description`/`tags`/`icon`/`summary`/
 `ogImage`/`urlPath`/`relativePath`/`body`/etc. ya están ahí, pero los
 campos que solo se conocen una vez que todas las páginas del árbol han
-terminado de convertirse - `toc`, `prevPage`/`nextPage`, `breadcrumbs`,
-`editUrl`/`lastUpdated`, `iconHtml`, `markdownUrl`, `canonicalUrl`,
-`course` - todavía no existen en ella. Llamada sin prefijo desde
+terminado de convertirse - `prevPage`/`nextPage`, `breadcrumbs`,
+`editUrl`/`lastUpdated`, `iconHtml`, `markdownUrl`, `canonicalUrl` -
+todavía no existen en ella. Llamada sin prefijo desde
 `page.bxm`, `page` es el struct totalmente enriquecido, con todos esos
 incluidos.
+
+`page.toc` es la lista de encabezados "En esta página" de la página. Siempre está
+presente, pero solo se construye después de convertir el Markdown, así que desde Markdown
+es una lista vacía y la real está en `page.bxm`. Tres nombres se confunden fácilmente:
+`page.toc` (la lista de encabezados), `page.showToc` (el interruptor de frontmatter
+`toc: true|false`, leído como booleano con valor predeterminado `true`) y
+`page.frontmatter.toc` (ese valor de frontmatter tal como se escribió).
 
 `page.course` está siempre presente (un struct totalmente vacío
 `{id:"", courseTitle:"", lessonIndex:0, lessonTotal:0,
 prevLesson:{title:"",url:""}, nextLesson:{title:"",url:""}, indexUrl:""}`
-para una página que no forma parte de ningún [curso](courses.md)) -
-`prevLesson`/`nextLesson` tienen ámbito solo a ese curso en concreto,
+para una página que no forma parte de ningún [curso](courses.md)); llamada desde Markdown es siempre ese struct vacío,
+incluso en una página de lección, porque el curso real de una página solo se
+calcula después de convertir el Markdown, así que usa `page.bxm` para los
+datos reales de la lección. `prevLesson`/`nextLesson` tienen ámbito solo a
+ese curso en concreto,
 independientes del `prevPage`/`nextPage` de todo el sitio de más arriba,
 que siempre recorre todo el árbol de navegación en su lugar. Cualquier
 otra variable de soporte (`siteConfig`, `nav`, `basePath`, `versions`,

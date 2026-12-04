@@ -335,6 +335,178 @@ class extends="testbox.system.BaseSpec" {
 				expect( html ).toInclude( '<div class="bxsites-card__title">Solo</div>' );
 			} );
 
+			describe( "a closing ::: with no space before it (BXSITES-54)", function() {
+
+				it( "self-closes when the ::: touches the last quote, and the text after it is kept", function() {
+					var md = '::: button "Go" style="primary" href="http://www.redsox.com":::' & char( 10 ) & char( 10 ) & "Text after the button."
+					var extracted = processor.extract( md );
+
+					expect( extracted.blocks.len() ).toBe( 1 );
+					expect( extracted.blocks[ 1 ].content ).toBe( "" );
+					expect( extracted.markdown ).toInclude( "Text after the button." );
+					expect( processor.getUnclosedBlocks() ).toBeEmpty();
+				} );
+
+				it( "renders the same with and without the space", function() {
+					var spaced = render( '::: button "Go" href="http://example.com" :::' );
+					var abutting = render( '::: button "Go" href="http://example.com":::' );
+
+					expect( abutting ).toBe( spaced );
+					expect( abutting ).toInclude( "http://example.com" );
+				} );
+
+				it( "self-closes after a single-quoted value and after an unquoted one", function() {
+					expect( processor.extract( "::: button 'Go' href='http://example.com':::" & char( 10 ) & "After" ).markdown ).toInclude( "After" );
+					expect( processor.extract( "::: button Go size=small:::" & char( 10 ) & "After" ).markdown ).toInclude( "After" );
+					expect( processor.getUnclosedBlocks() ).toBeEmpty();
+				} );
+
+				it( "self-closes a directive with no attributes written as ::: name:::", function() {
+					var extracted = processor.extract( "::: pagebreak:::" & char( 10 ) & "After" );
+
+					expect( extracted.blocks.len() ).toBe( 1 );
+					expect( extracted.markdown ).toInclude( "After" );
+				} );
+
+				it( "does not treat four colons as a close, nor a ::: in the middle of a value", function() {
+					expect( processor.extract( '::: button "Go" href="x"::::' & char( 10 ) & "After" ).blocks[ 1 ].content ).toInclude( "After" );
+
+					var mid = processor.extract( '::: button "a ::: b" href="x" :::' & char( 10 ) & "After" );
+					expect( mid.blocks[ 1 ].attrsRaw ).toInclude( "a ::: b" );
+					expect( mid.markdown ).toInclude( "After" );
+				} );
+
+			} );
+
+			describe( "a one-line directive inside a table cell (BXSITES-52)", function() {
+
+				it( "becomes an inline placeholder on the same row, with no blank lines that would split the table", function() {
+					var md = "| | small |" & char( 10 ) & "| --- | --- |" & char( 10 ) & '| primary | ::: button "Go" style="primary" href="http://x.com" ::: |' & char( 10 ) & "After."
+					var extracted = processor.extract( md );
+					var lines = extracted.markdown.listToArray( char( 10 ), true );
+
+					expect( extracted.blocks.len() ).toBe( 1 );
+					expect( extracted.blocks[ 1 ].type ).toBe( "button" );
+					expect( extracted.blocks[ 1 ].attrsRaw ).toBe( '"Go" style="primary" href="http://x.com"' );
+					expect( lines.len() ).toBe( 4 );
+					expect( lines[ 3 ] ).toInclude( "| primary | <div class=""bxsites-raw-block"" data-bxsites-token=""" );
+					expect( lines[ 3 ] ).toInclude( """></div> |" );
+				} );
+
+				it( "handles a directive in more than one cell of the same row", function() {
+					var md = '| ::: button "A" href="a.md" ::: | ::: button "B" href="b.md" ::: |'
+					var extracted = processor.extract( md );
+
+					expect( extracted.blocks.len() ).toBe( 2 );
+					expect( extracted.blocks[ 1 ].attrsRaw ).toInclude( "A" );
+					expect( extracted.blocks[ 2 ].attrsRaw ).toInclude( "B" );
+				} );
+
+				it( "renders the block's own HTML where the placeholder sits", function() {
+					var md = '| x | ::: button "Go" href="http://x.com" ::: |'
+					var html = render( md );
+
+					expect( html ).toInclude( 'class="bxsites-button' );
+					expect( html ).toInclude( 'href="http://x.com"' );
+					expect( html ).notToInclude( "::: button" );
+				} );
+
+				it( "renders a real button inside the <td> with the real Markdown renderer, keeping the code span next to it", function() {
+					var realRenderer = new "models.build.MarkdownRenderer@bxsites"();
+					var md = "| | small | large |" & char( 10 ) & "|:---:|:---:|:---:|" & char( 10 ) &
+						'| primary | ::: button "Go" style="primary" href="http://x.com" ::: | plain `::: button "Doc" :::` |' & char( 10 ) & char( 10 ) & "After."
+					var extracted = processor.extract( md );
+
+					var html = processor.restore( realRenderer.toHtml( extracted.markdown, {} ), extracted.blocks, realRenderer, {} );
+
+					expect( html ).toInclude( '<td align="center"><a class="bxsites-button bxsites-button--primary bxsites-button--medium" href="http://x.com">' );
+					expect( html ).toInclude( "<code>::: button &quot;Doc&quot; :::</code>" );
+					expect( html ).toInclude( "<p>After.</p>" );
+					expect( html ).notToInclude( "bxsites-raw-block" );
+				} );
+
+				it( "leaves ::: inside an inline code span alone, since that is documentation of the syntax", function() {
+					var md = '| Rich `::: name :::` blocks | `::: button "Go" :::` |'
+					var extracted = processor.extract( md );
+
+					expect( extracted.blocks ).toBeEmpty();
+					expect( extracted.markdown ).toBe( md );
+				} );
+
+				it( "leaves a row alone when the directive would need a | inside its attributes", function() {
+					var md = '| a | ::: button "x|y" href="z" ::: |'
+
+					expect( processor.extract( md ).blocks ).toBeEmpty();
+				} );
+
+				it( "does not touch ::: in running text that is not a table row", function() {
+					var md = 'Use ::: button "Go" ::: here, or ::: file src="a.pdf" ::: there.'
+					var extracted = processor.extract( md );
+
+					expect( extracted.blocks ).toBeEmpty();
+					expect( extracted.markdown ).toBe( md );
+				} );
+
+				it( "does not touch a table row shown inside a fenced code example", function() {
+					var md = "```" & char( 10 ) & '| a | ::: button "Go" ::: |' & char( 10 ) & "```"
+
+					expect( processor.extract( md ).blocks ).toBeEmpty();
+				} );
+
+			} );
+
+			describe( "a directive that is never closed (BXSITES-54)", function() {
+
+				it( "is flagged with its type and line, and the content below it is still swallowed as before", function() {
+					var md = "Intro." & char( 10 ) & char( 10 ) &
+						'::: button "Go" href="x"' & char( 10 ) & char( 10 ) &
+						"Text after the button."
+					processor.setPageContext( "guides/buttons/" );
+
+					var extracted = processor.extract( md );
+					var unclosed = processor.getUnclosedBlocks();
+
+					expect( unclosed.len() ).toBe( 1 );
+					expect( unclosed[ 1 ].type ).toBe( "button" );
+					expect( unclosed[ 1 ].line ).toBe( 3 );
+					expect( unclosed[ 1 ].page ).toBe( "guides/buttons/" );
+					expect( extracted.blocks[ 1 ].content ).toInclude( "Text after the button." );
+				} );
+
+				it( "is flagged once per unclosed directive, innermost included, never twice for a nested one", function() {
+					var md = "::: cards" & char( 10 ) &
+						'::: card title="A"' & char( 10 ) &
+						"body"
+					var extracted = processor.extract( md );
+					// Rendering re-extracts each block's own content - that must not warn again.
+					processor.restore( "", extracted.blocks, renderer, {} );
+
+					var types = processor.getUnclosedBlocks().map( b => b.type ).toList();
+					expect( processor.getUnclosedBlocks().len() ).toBe( 2 );
+					expect( listSort( types, "text" ) ).toBe( "card,cards" );
+				} );
+
+				it( "stays quiet for a properly closed block, a self-closed one, and a ::: if chain with one trailing :::", function() {
+					var md = "::: cards" & char( 10 ) &
+						'::: card title="A" :::' & char( 10 ) &
+						":::" & char( 10 ) & char( 10 ) &
+						"::: if a" & char( 10 ) & "x" & char( 10 ) &
+						"::: else" & char( 10 ) & "y" & char( 10 ) &
+						":::"
+					processor.extract( md );
+
+					expect( processor.getUnclosedBlocks() ).toBeEmpty();
+				} );
+
+				it( "does not flag a ::: line shown inside a fenced code example", function() {
+					var md = "```" & char( 10 ) & '::: button "Go"' & char( 10 ) & "```"
+					processor.extract( md );
+
+					expect( processor.getUnclosedBlocks() ).toBeEmpty();
+				} );
+
+			} );
+
 			it( "resolveFileHrefs() prefixes a bare file href with basePath, so a nested page's download link doesn't 404", function() {
 				var html = render( '::: file src="assets/spec.pdf"' & char( 10 ) & ":::" );
 

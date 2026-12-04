@@ -19,6 +19,9 @@ jobs:
     # The Linux job keeps its original name (required-check settings key on it)
     name: Tests ${{ github.event.repository.name }}${{ matrix.os != 'ubuntu-latest' && format(' ({0})', matrix.os) || '' }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      checks: write
     env:
       DB_USER: root
       DB_PASSWORD: root
@@ -86,7 +89,7 @@ jobs:
           # TestBox's own JSON serialization once masked from the
           # end-of-run-only report, once with --reporter=ANTJunit for the
           # JUnit XML this step's own failure check and the
-          # publish-test-results job both need) - not worth doubling every
+          # test reporter step below both need) - not worth doubling every
           # CI run's wall-clock time for that.
           if [ "${RUNNER_OS}" != "Windows" ]; then
             ./testbox/run --reporter=ANTJunit --verbose
@@ -188,6 +191,22 @@ jobs:
           path: |
             tests/results/**
 
+      # Publishes a "Test Report" check run per OS with every spec, its error and
+      # stack trace, annotations on the PR diff, and a summary on the run page
+      # (same reporter saas-forgebox uses). The "Run Tests" step above already
+      # fails the job on any failing/erroring spec, so this one never does.
+      - name: Publish Test Report
+        if: always()
+        uses: dorny/test-reporter@v2
+        with:
+          name: Test Report (${{ matrix.os }})
+          path: tests/results/**/*.xml
+          reporter: java-junit
+          list-suites: all
+          list-tests: failed
+          fail-on-error: false
+          fail-on-empty: false
+
       # UNCOMMENT THE FOLLOWING LINES TO ENABLE SLACK NOTIFICATIONS
       # - name: Inform Slack
       #   if: ${{ failure() && github.ref == 'refs/heads/development' }}
@@ -200,25 +219,3 @@ jobs:
       #     SLACK_TITLE: "${{ env.MODULE_ID }} Build Failure"
       #     SLACK_USERNAME: CI
       #     SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-
-  publish-test-results:
-    name: Publish Test Results
-    runs-on: ubuntu-latest
-    needs: tests
-    if: always()
-    permissions:
-      checks: write
-      pull-requests: write
-      contents: read
-      issues: read
-    steps:
-      - name: Download Artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: artifacts
-
-      - name: Publish Test Results
-        uses: EnricoMi/publish-unit-test-result-action@v2
-        with:
-          files: |
-            artifacts/**/*.xml

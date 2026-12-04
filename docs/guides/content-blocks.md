@@ -14,12 +14,29 @@ one uses the same `::: name ... :::` container syntax (a bare `:::` on
 its own line closes whichever block is currently open, or write the
 closing `:::` right on the same line for a block with no body of its
 own - `::: file src="assets/spec.pdf" :::` works exactly the same as the
-two-line form) - no `bxsites.yaml` config needed, always available. A
+two-line form, and the space before that closing `:::` is optional; a block that is never closed swallows the rest of the page, and the build warns about it) - no `bxsites.yaml` config needed, always available. A
 block can nest inside another (an expandable containing a cards group,
 for instance) - each is scanned again for further blocks inside its own
 content. Migrating from GitBook? Every block here maps directly onto its
 GitBook counterpart of the same name - see
 [Migrating from GitBook](migrating-from-gitbook.md).
+
+## In a table cell
+
+A one-line block, the form that closes itself with a trailing `:::`, also
+works inside a Markdown table cell - handy for a row of buttons or file
+links:
+
+```markdown title="Example" linenums="1"
+| | small | large |
+|:---:|:---:|:---:|
+| primary | ::: button "Go" style="primary" size="small" href="https://example.com" ::: | ::: button "Go" style="primary" href="https://example.com" ::: |
+```
+
+Only blocks that need no body of their own fit in a cell (a `button`, `file`,
+`page-link`, ...), and the attributes can't contain a `|`, since that ends the
+cell. A `:::` written inside backticks stays plain text, so a table can still
+show the syntax.
 
 ## Expandable
 
@@ -101,7 +118,7 @@ A numbered, connected sequence of steps:
 ```markdown title="Example" linenums="1"
 ::: stepper
 ::: step "Install"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scaffold"
 `bxSites new`
@@ -111,7 +128,7 @@ A numbered, connected sequence of steps:
 
 ::: stepper
 ::: step "Install"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scaffold"
 `bxSites new`
@@ -393,7 +410,8 @@ page's changelog.
 ## Reusable content (includes)
 
 `::: include src="..."` splices another file's raw Markdown in at that
-point. Unlike every block above, this becomes real page content
+point (the one-line form with a closing `:::`, `::: include src="..." :::`,
+works too). Unlike every block above, this becomes real page content
 (headings, paragraphs, its own nested blocks), not something wrapped in
 a widget - useful for a warning/notice repeated across several pages.
 Put the partial itself under `docs/includes/` - the same reserved-folder
@@ -412,6 +430,9 @@ docs/
     └── deep/
         └── setup.md
 ```
+
+`bxSites new`, `version:new` and `i18n:new` create this folder for you, with
+a short `README.md` explaining the convention.
 
 A **bare** `src` (no leading `./` or `../`) always resolves against the
 current tree's own `docs/includes/`, no matter how deeply nested the
@@ -485,16 +506,40 @@ renders in the HTML - hidden client-side, never omitted - so a reader with
 JavaScript disabled (or a search crawler) still sees every variant rather
 than none.
 
-`::: audience-switcher key="..." options="value:Label,value:Label,..."` is
-an optional, ready-made control - one button per option, switching every
+There are several ways that key can change value:
+
+1. Audience-Switcher - this is an optional, ready-made control - one button per option, switching every
 `::: conditional` block sharing that same `key` immediately, anywhere on
-the page. You don't need it at all: a link ending in `?plan=pro` sets the
-same preference automatically on load (handy for sharing a direct link to
-"the Pro version of this page"), and a project's own theme override can
-call `window.bxSitesSetPreference( key, value )` directly to drive it from
+the page. It is implemented like this.
+
+```html
+::: audience-switcher key="..." options="value:Label,value:Label,..."
+```
+
+The `key` is the preference name you are changing. The options are a list of values and labels which serve as the user's choices.
+
+2. Via the URL by adding a tiny bit of JavaScript to the bottom of your .md page. Using the example above, adding the following will allow a link ending in `?plan=pro` to take the user to the `pro` plan. Handy for sharing a direct link to "the Pro version of this page". The JavaScript below will also default the page to the free plan if no plan as been set.
+
+```Javascript
+<script type="text/javascript">
+    window.addEventListener("load", function() {
+        const params = new URLSearchParams(window.location.search);
+        window.bxSitesSetPreference( "plan", params.has('plan') ? params.get('plan') : "free");
+    });
+</script>
+```
+
+3. You can also use JavaScript with the [ExtraJS feature](/configuration/index.html#extracss--extrajs).
+
+4. A project's own theme override can call `window.bxSitesSetPreference( key, value )` directly to drive it from
 custom UI instead.
 
 ## Contact forms
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 > **Premium feature.** A `::: contact-form` block always renders as a
 > real, complete form - inputs, labels, a submit button, all of it - but
@@ -535,6 +580,11 @@ sees or fills in - bxSites Cloud's own spam filtering uses it, no
 configuration needed here.
 
 ## Cloud content
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 > **Premium feature.** `::: cloud` bakes a [bxSites Cloud](deployment.md)
 > content block into the page at build time - it requires a bxSites Cloud
@@ -583,6 +633,11 @@ gets the current version; an edit is visible to everyone within about a
 minute, not on every single page view.
 
 ## Comments
+
+!!! note "bxSites Cloud is coming soon"
+    bxSites Cloud is not available yet, so what this section describes will
+    only work once it launches. Everything else in bxSites works on any host
+    today.
 
 > **Premium feature.** `::: comments` mounts a live, moderated visitor
 > comment thread on the page - it requires a bxSites Cloud account with

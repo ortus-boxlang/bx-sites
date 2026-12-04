@@ -15,13 +15,30 @@ contenitore `::: name ... :::` (un `:::` nudo su una riga a sé chiude
 qualsiasi blocco attualmente aperto, oppure scrivi il `:::` di chiusura
 direttamente sulla stessa riga per un blocco senza un proprio corpo -
 `::: file src="assets/spec.pdf" :::` funziona esattamente come la forma
-su due righe) - nessuna configurazione di `bxsites.yaml` necessaria,
+su due righe, e lo spazio prima di quel `:::` di chiusura è facoltativo; un blocco che non viene mai chiuso inghiotte il resto della pagina, e la build lo segnala) - nessuna configurazione di `bxsites.yaml` necessaria,
 sempre disponibile. Un blocco può essere annidato dentro un altro (un
 espandibile che contiene un gruppo di card, per esempio) - ognuno viene
 analizzato di nuovo per ulteriori blocchi al proprio interno. Stai
 migrando da GitBook? Ogni blocco qui corrisponde direttamente al proprio
 omologo GitBook dello stesso nome - vedi
 [Migrare da GitBook](migrating-from-gitbook.md).
+
+## In una cella di tabella
+
+Un blocco su una riga, cioè la forma che si chiude da sola con un `:::` finale,
+funziona anche dentro una cella di tabella Markdown - utile per una riga di
+pulsanti o link a file:
+
+```markdown title="Esempio" linenums="1"
+| | small | large |
+|:---:|:---:|:---:|
+| primary | ::: button "Go" style="primary" size="small" href="https://example.com" ::: | ::: button "Go" style="primary" href="https://example.com" ::: |
+```
+
+In una cella entrano solo i blocchi che non richiedono un corpo proprio (un `button`,
+`file`, `page-link`, ...), e gli attributi non possono contenere un `|`, perché
+termina la cella. Un `:::` scritto tra backtick resta testo semplice, quindi una
+tabella può ancora mostrare la sintassi.
 
 ## Espandibile
 
@@ -105,7 +122,7 @@ Una sequenza numerata e collegata di passaggi:
 ```markdown title="Esempio" linenums="1"
 ::: stepper
 ::: step "Install"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scaffold"
 `bxSites new`
@@ -115,7 +132,7 @@ Una sequenza numerata e collegata di passaggi:
 
 ::: stepper
 ::: step "Installazione"
-`install-bx-module bx-sites`
+`bx-module install bx-sites`
 :::
 ::: step "Scheletro del progetto"
 `bxSites new`
@@ -396,7 +413,8 @@ così i lettori possono iscriversi solo al changelog di quella pagina.
 ## Contenuto riutilizzabile (include)
 
 `::: include src="..."` inserisce il Markdown grezzo di un altro file in
-quel punto. A differenza di ogni blocco sopra, questo diventa vero
+quel punto (funziona anche la forma su una riga con `:::` di chiusura,
+`::: include src="..." :::`). A differenza di ogni blocco sopra, questo diventa vero
 contenuto di pagina (intestazioni, paragrafi, i propri blocchi
 annidati), non qualcosa avvolto in un widget - utile per un avviso/nota
 ripetuto su più pagine. Metti il partial stesso sotto `docs/includes/` -
@@ -416,6 +434,9 @@ docs/
     └── deep/
         └── setup.md
 ```
+
+`bxSites new`, `version:new` e `i18n:new` creano questa cartella per te, con
+un breve `README.md` che spiega la convenzione.
 
 Uno `src` **nudo** (senza `./` o `../` iniziale) si risolve sempre
 rispetto al proprio `docs/includes/` dell'albero corrente, non importa
@@ -508,6 +529,11 @@ un'interfaccia personalizzata invece.
 
 ## Moduli di contatto
 
+!!! note "bxSites Cloud arriverà presto"
+    bxSites Cloud non è ancora disponibile, quindi ciò che descrive questa
+    sezione funzionerà solo dopo il lancio. Tutto il resto di bxSites
+    funziona oggi su qualsiasi host.
+
 > **Funzionalità premium.** Un blocco `::: contact-form` viene sempre
 > renderizzato come un modulo reale e completo - campi, etichette,
 > pulsante di invio, tutto - ma *l'invio* funziona solo quando il piano
@@ -551,6 +577,11 @@ non vede né compila mai - lo usa il filtro antispam di bxSites Cloud,
 senza bisogno di configurazione qui.
 
 ## Commenti
+
+!!! note "bxSites Cloud arriverà presto"
+    bxSites Cloud non è ancora disponibile, quindi ciò che descrive questa
+    sezione funzionerà solo dopo il lancio. Tutto il resto di bxSites
+    funziona oggi su qualsiasi host.
 
 > **Funzionalità premium.** `::: comments` monta sulla pagina un thread
 > di commenti dei visitatori dal vivo e moderato - richiede un account
