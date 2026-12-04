@@ -12,7 +12,7 @@
 			container.textContent = code.textContent;
 			var pre = code.closest( "pre" );
 			( pre || code ).replaceWith( container );
-		});
+		} );
 
 		if ( window.mermaid ) {
 			mermaid.initialize( {
