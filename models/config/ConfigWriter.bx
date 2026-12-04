@@ -1,0 +1,17 @@
+class extends="ConfigLoader" {
+
+    function writeConfig(required string projectRoot, required struct data ){
+
+        var configPath = obtainConfigFormat( arguments.projectRoot );
+
+        fileCopy(configPath, configPath & ".bak");
+
+        var written = variables.configFormat == "yaml"
+            ? yamlSerialize( data, configPath )
+            : variables.configFormat == "toml"
+                ? tomlSerializeFile(data, configPath)
+                : fileWrite( configPath, data.toJson(pretty=true) );
+        
+    }
+
+}
