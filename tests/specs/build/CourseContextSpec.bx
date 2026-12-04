@@ -1,0 +1,36 @@
+class extends="testbox.system.BaseSpec" {
+
+	function run() {
+		describe( "build.CourseContext", function() {
+
+			beforeEach( function() {
+				variables.courseContext = new "models.build.CourseContext@bxsites"();
+			} );
+
+			it( "returns the all-empty course struct the docs promise for a page outside every course", function() {
+				expect( courseContext.empty() ).toBe( {
+					id          : "",
+					courseTitle : "",
+					lessonIndex : 0,
+					lessonTotal : 0,
+					prevLesson  : { title : "", url : "" },
+					nextLesson  : { title : "", url : "" },
+					indexUrl    : ""
+				} );
+			} );
+
+			it( "returns a new struct each call, so one page's change never shows on another", function() {
+				var first = courseContext.empty();
+				first.id = "changed";
+				first.prevLesson.title = "changed";
+
+				var second = courseContext.empty();
+
+				expect( second.id ).toBe( "" );
+				expect( second.prevLesson.title ).toBe( "" );
+			} );
+
+		} );
+	}
+
+}

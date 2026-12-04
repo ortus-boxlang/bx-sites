@@ -27,6 +27,15 @@
  * a find-and-replace across several files - collapses into exactly one
  * rebuild rather than one per file, and a rebuild already in flight is
  * never overlapped by another.
+ *
+ * A failed build never stops `serve`: rebuild() catches it, prints it to the
+ * terminal, keeps the message in `lastError` (served as JSON at
+ * `/__bxsites/error`, which the injected live-reload script turns into a red
+ * banner in the browser) and keeps watching, so fixing the file and saving
+ * recovers without restarting. BuildPipeline.build() wipes `site/` before it
+ * rebuilds, so after a page-level failure the old pages may be gone; a small
+ * error page is written to `site/index.html` in that case so `/` always says
+ * what went wrong instead of returning a bare 404.
  */
 class {
 
@@ -50,6 +59,15 @@ class {
 	variables.watchedThemeDir = ""
 	variables.configPath    = ""
 	variables.lastConfigMtime = 0
+	variables.lastError     = ""
+	variables.verbose       = false
+
+	/**
+	 * @verbose true to print the stack trace for every build failure, not only unexpected ones (`serve --verbose`)
+	 */
+	void function setVerbose( required boolean verbose ) {
+		variables.verbose = arguments.verbose
+	}
 
 	/**
 	 * Swaps in a fake/test markdown renderer, forwarded straight to the
@@ -77,8 +95,11 @@ class {
 
 		println( "Building site for serve..." )
 		variables.buildPipeline.setProfiling( true )
-		rebuild()
-		println( "Initial site build complete." )
+		// A first build that fails does not stop serve: the error is shown (terminal and
+		// browser) and the watcher picks up the fix.
+		if ( rebuild() ) {
+			println( "Initial site build complete." )
+		}
 
 		var addr = createObject( "java", "java.net.InetSocketAddress" ).init( arguments.host, arguments.port )
 		var rootPath = createObject( "java", "java.nio.file.Paths" ).get( variables.projectRoot & "/site", [] )
@@ -86,6 +107,7 @@ class {
 
 		variables.httpServer = createObject( "java", "com.sun.net.httpserver.SimpleFileServer" ).createFileServer( addr, rootPath, outputLevel )
 		variables.httpServer.createContext( "/__bxsites/version", versionHandler() )
+		variables.httpServer.createContext( "/__bxsites/error", errorHandler() )
 		variables.httpServer.start()
 		variables.started = true
 
@@ -165,7 +187,14 @@ class {
 				paths      : watchPaths,
 				listener   : ( event ) => onWatchEvent( event ),
 				recursive  : true,
-				debounce   : 250,
+				// No watcher debounce: BoxLang's watcher debounces by delivering the
+				// first event at once and then DROPPING every further event for the
+				// debounce window, so an edit made within 250ms of the previous one
+				// never triggered a rebuild and the preview stayed stale until the
+				// next save. A burst of saves still collapses into one rebuild:
+				// onWatchEvent() only sets a flag, and the scheduler tick below
+				// is what rebuilds.
+				debounce   : 0,
 				atomicWrites : true
 			).start()
 		}
@@ -274,8 +303,9 @@ class {
 			variables.buildPipeline.clearDevCache()
 		}
 		println( "Change detected; rebuilding site..." )
-		rebuild()
-		println( "Site rebuilt; live-reload clients will refresh." )
+		if ( rebuild() ) {
+			println( "✔ Site rebuilt; live-reload clients will refresh." )
+		}
 	}
 
 	/**
@@ -303,11 +333,66 @@ class {
 	 * never on for a real `bxSites build`) - re-injects the live-reload
 	 * script, and bumps `buildVersion` so polling clients pick up the change.
 	 */
-	private void function rebuild() {
-		variables.buildPipeline.build( variables.projectRoot, true )
+	private boolean function rebuild() {
+		try {
+			variables.buildPipeline.build( variables.projectRoot, true )
+			variables.lastError = ""
+		} catch ( any e ) {
+			variables.lastError = describeError( e )
+			println( "✖ Build failed: " & variables.lastError )
+			if ( variables.verbose || !( e.type ?: "" ).startsWith( "BxSites." ) ) {
+				println( e.stacktrace ?: "" )
+			}
+			println( "  Still serving. Fix the problem and save - the site rebuilds on its own." )
+			writeErrorPage()
+		}
+
+		// Success or failure: the live-reload script goes into whatever pages exist, and the
+		// version moves on so an open browser tab notices (a failure shows the banner instead
+		// of reloading, see liveReloadScript()).
 		injectLiveReload()
 		variables.fileFingerprint = currentFingerprint()
 		variables.buildVersion++
+
+		return !len( variables.lastError )
+	}
+
+	/**
+	 * One readable line for a failed build: the message, plus the detail when there is one,
+	 * and never an empty string (an error with no message still has to read as an error).
+	 *
+	 * @e The caught error
+	 */
+	private string function describeError( required any e ) {
+		var text = trim( arguments.e.message ?: "" )
+		if ( len( arguments.e.detail ?: "" ) ) {
+			text &= " " & trim( arguments.e.detail )
+		}
+		return len( text ) ? text : "The build failed with an error that has no message (#arguments.e.type ?: 'unknown'#)."
+	}
+
+	/**
+	 * Makes sure `site/` exists and, when the failed build left no `index.html`, writes a small
+	 * error page there so the browser shows the problem at `/` instead of a 404.
+	 */
+	private void function writeErrorPage() {
+		var siteDir = variables.projectRoot & "/site"
+		directoryCreate( siteDir, true, true )
+		if ( !fileExists( siteDir & "/index.html" ) ) {
+			fileWrite( siteDir & "/index.html", errorPageHtml( variables.lastError ) )
+		}
+	}
+
+	/**
+	 * @message The build error text - HTML-encoded here, since it can quote page content
+	 */
+	private string function errorPageHtml( required string message ) {
+		return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Build failed</title></head>'
+			& '<body style="font:16px/1.5 system-ui,sans-serif;max-width:48rem;margin:3rem auto;padding:0 1rem">'
+			& '<h1 style="color:##b91c1c">Build failed</h1>'
+			& '<pre style="white-space:pre-wrap;background:##f4f4f5;padding:1rem;border-radius:6px">' & encodeForHTML( arguments.message ) & '</pre>'
+			& '<p>Fix the problem and save. This page reloads on its own once the site builds.</p>'
+			& '</body></html>'
 	}
 
 	/**
@@ -376,31 +461,64 @@ class {
 	}
 
 	/**
-	 * Builds the client-side poller script - polls `/__bxsites/version` and
-	 * reloads the page the first time the version number changes.
+	 * Serves the last build's error (or "") as JSON at `/__bxsites/error`, for the live-reload
+	 * script's banner.
+	 */
+	private any function errorHandler() {
+		return function( exchange ) {
+			var body = createObject( "java", "java.lang.String" ).init( jsonSerialize( { error : variables.lastError } ) ).getBytes()
+			exchange.getResponseHeaders().add( "Content-Type", "application/json" )
+			exchange.getResponseHeaders().add( "Cache-Control", "no-store" )
+			exchange.sendResponseHeaders( 200, arrayLen( body ) )
+			var responseBody = exchange.getResponseBody()
+			responseBody.write( body )
+			responseBody.close()
+		}
+	}
+
+	/**
+	 * Builds the client-side poller script - polls `/__bxsites/version` and `/__bxsites/error`
+	 * once a second. While the last build failed it shows a red banner with the message (via
+	 * `textContent`, so the text can never inject markup) and does NOT reload: the page on
+	 * screen may no longer exist on disk. Once a good build lands and the version has moved
+	 * on, it reloads.
 	 */
 	private string function liveReloadScript() {
 		var lines = [
 			"(function () {",
 			"	var lastVersion = null;",
+			"	var banner = null;",
+			"	function showError( message ) {",
+			"		if ( !message ) {",
+			"			if ( banner ) { banner.remove(); banner = null; }",
+			"			return;",
+			"		}",
+			"		if ( !banner ) {",
+			'			banner = document.createElement( "div" );',
+			'			banner.setAttribute( "style", "position:fixed;top:0;left:0;right:0;z-index:2147483647;padding:12px 16px;background:##b91c1c;color:##fff;font:14px/1.4 monospace;white-space:pre-wrap;box-shadow:0 2px 8px rgba(0,0,0,.3)" );',
+			"			document.body.appendChild( banner );",
+			"		}",
+			'		banner.textContent = "Build failed: " + message;',
+			"	}",
 			"	setInterval( function () {",
-			'		fetch( "/__bxsites/version", { cache : "no-store" } )',
-			"			.then( function ( res ) { return res.text(); } )",
-			"			.then( function ( version ) {",
-			"				if ( lastVersion === null ) {",
-			"					lastVersion = version;",
-			"					return;",
-			"				}",
-			"				if ( version !== lastVersion ) {",
-			"					location.reload();",
-			"				}",
-			"			} )",
-			'			.catch( function () {} );',
+			"		Promise.all( [",
+			'			fetch( "/__bxsites/version", { cache : "no-store" } ).then( function ( res ) { return res.text(); } ),',
+			'			fetch( "/__bxsites/error", { cache : "no-store" } ).then( function ( res ) { return res.json(); } )',
+			"		] ).then( function ( results ) {",
+			"			var version = results[ 0 ];",
+			"			var error = results[ 1 ].error;",
+			"			if ( lastVersion === null ) {",
+			"				lastVersion = version;",
+			"			}",
+			"			showError( error );",
+			"			if ( !error && version !== lastVersion ) {",
+			"				location.reload();",
+			"			}",
+			'		} ).catch( function () {} );',
 			"	}, 1000 );",
 			"})();",
 			""
 		]
 		return lines.toList( char( 10 ) )
 	}
-
 }

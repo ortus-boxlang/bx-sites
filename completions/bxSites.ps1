@@ -78,7 +78,7 @@ Register-ArgumentCompleter -Native -CommandName 'bxSites', 'bxsites' -ScriptBloc
 		)
 		'deploy' = @(
 			@{ Name = 'entry'; Value = $true; Choices = @(); File = $false }
-			@{ Name = 'target'; Value = $true; Choices = @('s3', 'azure', 'gcs', 'firebase', 'ftp', 'sftp', 'rsync', 'netlify', 'vercel', 'cloudflare-pages', 'local', 'github-pages'); File = $false }
+			@{ Name = 'target'; Value = $true; Choices = @('s3', 'azure', 'gcs', 'firebase', 'ftp', 'sftp', 'rsync', 'cloudflare-pages', 'local', 'github-pages'); File = $false }
 			@{ Name = 'verbose'; Value = $false; Choices = @(); File = $false }
 			@{ Name = 'projectRoot'; Value = $true; Choices = @(); File = $true }
 		)
@@ -139,6 +139,7 @@ Register-ArgumentCompleter -Native -CommandName 'bxSites', 'bxsites' -ScriptBloc
 			@{ Name = 'docs'; Value = $false; Choices = @(); File = $false }
 			@{ Name = 'site'; Value = $false; Choices = @(); File = $false }
 			@{ Name = 'agents'; Value = $true; Choices = @('agents', 'none'); File = $false }
+			@{ Name = 'force'; Value = $false; Choices = @(); File = $false }
 			@{ Name = 'description'; Value = $true; Choices = @(); File = $false }
 			@{ Name = 'format'; Value = $true; Choices = @('yaml', 'toml', 'json'); File = $false }
 			@{ Name = 'no-agents'; Value = $false; Choices = @(); File = $false }

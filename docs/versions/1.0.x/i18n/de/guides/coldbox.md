@@ -142,7 +142,7 @@ eines Models, deren Argumente und Doc-Kommentare - kommen aus
 deutlich reichhaltiger:
 
 ```bash frame="terminal" title="Terminal"
-install-bx-module bx-docbox
+bx-module install bx-docbox
 ```
 
 Ohne das Modul läuft der Verb trotzdem und listet weiterhin jeden Handler,

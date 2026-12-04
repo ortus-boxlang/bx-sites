@@ -71,7 +71,7 @@ auszuführen. Wenn `docs/` bereits Dateien enthält, fragt es zuerst nach;
 | `SUMMARY.md` | `docs/nav.json` ([Nav-Override](../configuration.md#nav)-Format), Verschachtelung bleibt erhalten |
 | `README.md` (beliebiger Ordner) | `index.md` - bx-sites' eigene Ordner-Index-Konvention |
 | Die `title`/`description`/`tags`-Frontmatter einer Seite | Unverändert in die eigene bx-sites-Frontmatter der migrierten Datei übernommen |
-| `.gitbook/assets/**` | `docs/assets/gitbook/**`, mit jeder Referenz entsprechend umgeschrieben |
+| `.gitbook/assets/**` | `docs/assets/gitbook/**`, mit jeder Referenz entsprechend umgeschrieben: Markdown-Links und -Bilder sowie `src`/`href` von rohem HTML wie `<figure><img src="...">` |
 | `{% hint style="..." %}` | `!!! type` - eine native [Admonition](markdown.md#admonitions) |
 | `{% tabs %}` / `{% tab title="..." %}` | `=== "Title"` - native [Content-Tabs](markdown.md#content-tabs) |
 | `{% cards %}` / `{% card %}` | [`::: cards` / `::: card`](content-blocks.md#cards) |

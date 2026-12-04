@@ -52,7 +52,7 @@ like this (idempotent - safe to re-run):
 #    /usr/local/boxlang, and bx-cli's own launcher scripts to /root/.boxlang/bin.
 /bin/bash -c "$(curl -fsSL https://install.boxlang.io)"
 
-# 2. install-boxlang/install-bx-module need these two vars in the SAME shell
+# 2. install-boxlang and bx-module need these two vars in the SAME shell
 #    invocation that calls them - the installer appends them to ~/.bashrc, but
 #    most non-interactive shells (including how Bash tool calls run here) hit
 #    Ubuntu's default `[ -z "$PS1" ] && return` guard near the top of
@@ -67,8 +67,8 @@ export PATH="/root/.boxlang/bin:/usr/local/bin:$PATH"
 #    launcher at /root/.boxlang/bin/box must come FIRST (see the export
 #    above) or the wrong `box` wins silently. `box version` should report
 #    "CommandBox 7.x" (bx-cli), not "CommandBox 6.x" (Lucee) - verify this
-#    before trusting any following `box`/`install-bx-module` output.
-install-bx-module bx-cli
+#    before trusting any following `box`/`bx-module` output.
+bx-module install bx-cli
 
 # 4. Project-local dependencies (testbox, coldbox modules, etc. - box.json's
 #    own devDependencies), plus the global BoxLang modules CI installs via
@@ -76,7 +76,7 @@ install-bx-module bx-cli
 #    are runtime deps of the module itself, not the test tooling).
 cd /path/to/bx-sites
 box install --verbose --nosave
-install-bx-module bx-esapi,bx-yaml,bx-toml,bx-markdown,bx-image,bx-docbox
+bx-module install bx-esapi,bx-yaml,bx-toml,bx-markdown,bx-image,bx-docbox
 
 # 5. BoxLang looks for modules under $BOXLANG_HOME/modules (default
 #    ~/.boxlang/modules) by name, matching @bxsites references throughout

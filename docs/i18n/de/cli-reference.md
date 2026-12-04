@@ -39,6 +39,7 @@ für die `docs/`-oder-`src/`-Konvention. `new` erzeugt immer ein Gerüst mit
 |---|---|
 | `-h`, `--help` | Nutzung anzeigen und beenden |
 | `-v`, `--version` | Modulversion anzeigen und beenden |
+| `--verbose` | Gibt bei jedem Verb den vollständigen Stacktrace aus, wenn es fehlschlägt. Ohne diesen Schalter gibt ein absichtlich ausgelöster Fehler (ein bestehendes Projekt, eine fehlende Option, eine bereits vorhandene Seite) eine einzelne `Error:`-Zeile aus und endet mit `1`; ein unerwarteter Fehler gibt immer den Stacktrace aus |
 
 Pfad-Flags (`--source`, `--path`, `--dest`, `--output`) akzeptieren einen absoluten Pfad, einen `~/`-Pfad im Home-Ordner oder einen Pfad relativ zum Projektstamm.
 
@@ -48,7 +49,7 @@ Das Modul liefert Vervollständigungs-Skripte für bash, fish und PowerShell im 
 
 | Shell | Installation |
 |---|---|
-| bash | Automatisch mit `install-bx-module bx-sites`, das `boxlang.completions` aus der `box.json` des Moduls liest. Andernfalls `source <Modulordner>/completions/bxSites.bash` in `~/.bashrc` eintragen. |
+| bash | Automatisch mit `bx-module install bx-sites`, das `boxlang.completions` aus der `box.json` des Moduls liest. Andernfalls `source <Modulordner>/completions/bxSites.bash` in `~/.bashrc` eintragen. |
 | fish | `cp <Modulordner>/completions/bxSites.fish ~/.config/fish/completions/` |
 | PowerShell | `. <Modulordner>/completions/bxSites.ps1` in `$PROFILE` eintragen. |
 
@@ -59,7 +60,7 @@ Die Skripte werden aus der Verb-Tabelle in `ModuleConfig.bx` generiert. Nach der
 Ein Docs-Projekt aufsetzen.
 
 ```bash title="Usage"
-bxSites new [path] [--name=...] [--theme=<siehe guides/themes.md für alle 10>] [--description=...] [--format=yaml|json] [--source=docs|src] [--agents=agents,claude,cursor]
+bxSites new [path] [--name=...] [--theme=<siehe guides/themes.md für alle 10>] [--description=...] [--format=yaml|json] [--source=docs|src] [--agents=agents,claude,cursor] [--force]
 ```
 
 - `--name` - der in die Website-Konfiguration geschriebene Website-Name (Standard: der Name des Zielverzeichnisses)
@@ -72,6 +73,32 @@ bxSites new [path] [--name=...] [--theme=<siehe guides/themes.md für alle 10>] 
   (`CLAUDE.md`), `cursor` (`.cursorrules`). Standard ist `agents` allein;
   `--agents=none` (oder `--no-agents`) überspringt sie alle. Siehe
   [KI-Agenten-Anweisungen](guides/ai-agent-instructions.md).
+
+- `--force` - wenn der Ordner bereits ein Projekt enthält, es ohne Nachfrage
+  ersetzen (siehe unten)
+
+Enthält der Ordner bereits eine `bxsites.yaml`, `.yml`, `.toml` oder `.json`,
+fragt `new` stattdessen `Ersetzen und die Startdateien neu erzeugen? [y/N]`
+(Standard: nein), statt zu scheitern. Bei Ja wird genau das geschrieben, was
+ein brandneues Projekt bekommt: die Website-Konfiguration (die alte
+Konfigurationsdatei wird vorher entfernt, sodass ein anderes `--format`
+nie zwei Konfigurationen hinterlässt), die Start-`index.md`,
+`.markdownlint.json` und die Agenten-Anweisungsdateien. Alle anderen Seiten,
+`theme/`, Assets und Plugins bleiben unberührt. Gibt es kein Terminal für
+die Antwort (CI, Pipe), endet `new` mit `1` und weist auf `--force` hin.
+
+`new` legt außerdem `docs/includes/` an (`src/includes/` mit
+`--source=src`) mit einer kurzen `README.md`: der Ordner, gegen den
+`::: include src="notice.md"` aufgelöst wird (siehe
+[Wiederverwendbare Inhalte](guides/content-blocks.md#reusable-content-includes)).
+Nichts darin wird je als Seite gebaut.
+
+`new` schreibt außerdem eine Start-`functions.bxs` in den Quellordner mit
+einigen grundlegenden [Magic Functions](guides/variables-and-functions.md#magische-funktionen)
+(`$jsonAttr`, `$stars`, `$progress`, `$trend`). Eine vorhandene
+`functions.bxs` bleibt erhalten - auch wenn ein Projekt nach der Rückfrage
+ersetzt wird - und nur `--force` ersetzt sie ebenfalls, da es Code ist, den
+Sie geschrieben haben.
 
 Schreibt außerdem immer `.markdownlint.json` - ein projektweites
 Markdownlint-Regelwerk, abgestimmt auf bx-sites-Inhalte.
@@ -104,6 +131,16 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 zum Beispiel `bxSites serve --port 9191 --host 127.0.0.1`.
 
 Läuft im Vordergrund, bis es unterbrochen wird (Strg+C).
+
+Ein fehlgeschlagener Build beendet `serve` nie, auch nicht der erste. Das
+Terminal zeigt `✖ Build failed: <Meldung>`, und `serve` läuft und überwacht
+weiter; der Browser zeigt auf der geöffneten Seite ein rotes
+"Build failed"-Banner (oder unter `/` eine Fehlerseite, wenn der
+fehlgeschlagene Build keine Seiten hinterlassen hat), und ein späteres
+Speichern, das sauber baut, entfernt es und lädt von selbst neu. Ein Fehler,
+den `serve` erwartet (zum Beispiel eine unbekannte `{{ Variable }}`), gibt
+nur diese Zeile aus; mit `--verbose` wird zusätzlich der Stacktrace
+ausgegeben.
 
 ## `search-index`
 
@@ -157,7 +194,7 @@ GitHub-Pages-Einrichtung (Pages für den Branch aktivieren, `baseURL` usw.).
 Baut die Website und liefert sie dann an ein echtes Deployment-Ziel aus -
 S3 (und jeden S3-kompatiblen Dienst - DigitalOcean Spaces, Cloudflare R2,
 Backblaze B2, MinIO), Azure Blob Storage, Google Cloud Storage, Firebase
-Hosting, FTP, SFTP, rsync über SSH, Netlify, Vercel, Cloudflare Pages, ein
+Hosting, FTP, SFTP, rsync über SSH, Cloudflare Pages, ein
 lokales Verzeichnis oder GitHub Pages (derselbe Push, den auch `gh-deploy`
 macht, nur eben auch über diesen einen einheitlichen Befehl erreichbar).
 
@@ -400,6 +437,10 @@ bxSites version:new --name=1.0
 
 - `--name` (erforderlich) - der Versionsordner/-name, z. B. `1.0`
 
+Includes werden pro Baum aufgelöst, daher bekommt die neue Version ihren
+eigenen `includes/`-Ordner: der aktuelle wird kopiert, und ein Projekt ohne
+einen erhält einen leeren Ordner mit einer kurzen `README.md`.
+
 Siehe [Konfiguration, Abschnitt "Versionierung"](configuration.md#versioning).
 
 ## `i18n:status`
@@ -426,6 +467,10 @@ bxSites i18n:new --code=es
 
 - `--code` (erforderlich) - der Locale-Code, z. B. `es`, `fr`, `pt-BR`
 
+Die neue Locale erhält außerdem einen eigenen `includes/`-Ordner mit einer
+kurzen `README.md`, da jede Locale `::: include` gegen ihre eigenen
+Partials auflöst.
+
 Siehe [Internationalisierung](guides/i18n.md), um das neue Locale in
 `bxsites.yaml`s `i18n.locales` einzubinden.
 
@@ -438,7 +483,18 @@ unter `docs/`, mit bereits ausgefülltem angefordertem Frontmatter.
 bxSites page:new --path=guides/setup.md [--title=...] [--description=...] [--icon=...] [--tags=...] [--order=...]
 ```
 
-- `--path` (erforderlich) - relativ zu `docs/`, muss auf `.md` enden
+- `--path` (erforderlich) - muss auf `.md` enden. Meist relativ zu `docs/`
+  (`guides/setup.md`), aber diese Formen funktionieren ebenfalls: ein
+  absoluter Pfad innerhalb des Docs-Ordners
+  (`C:\sites\mysite\docs\guides\setup.md` oder
+  `/home/me/site/docs/guides/setup.md`), ein relativ zum Projektstamm
+  angegebener Pfad (`docs/guides/setup.md`) und `\guides\setup.md` (ein
+  führender Backslash bedeutet "ab dem Docs-Ordner", sodass Windows-Pfade
+  wie eingegeben funktionieren). Fehlende Ordner werden angelegt. Ein Pfad
+  außerhalb des Docs-Ordners, ein führendes `/`, das nicht dorthin zeigt,
+  oder jedes `..` wird mit einer klaren Meldung abgelehnt - unter Linux und
+  macOS ist ein führendes `/` ein echter absoluter Pfad und wird nie als
+  relativ zu docs gelesen
 - `--title`, `--description`, `--icon`, `--order` - werden ins Frontmatter geschrieben
 - `--tags` - kommagetrennt
 
@@ -704,7 +760,7 @@ bxSites docbox --jsonDir=build/docbox-json
 
 Ohne Mappings werden die üblichen Ordner dokumentiert: `models`,
 `handlers`, `bifs`, `components`, `interceptors`. Benötigt das Modul
-`bx-docbox` (`install-bx-module bx-docbox`).
+`bx-docbox` (`bx-module install bx-docbox`).
 
 ## `coldbox`
 

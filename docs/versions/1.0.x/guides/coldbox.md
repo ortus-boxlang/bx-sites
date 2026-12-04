@@ -150,7 +150,7 @@ methods, their arguments and doc comments - comes from
 substantially richer:
 
 ```bash frame="terminal" title="Terminal"
-install-bx-module bx-docbox
+bx-module install bx-docbox
 ```
 
 Without it the verb still runs and still lists every handler, model,

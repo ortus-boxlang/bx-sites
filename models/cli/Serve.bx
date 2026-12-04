@@ -33,6 +33,7 @@ class {
 			: "127.0.0.1"
 
 		var devServer = new "models.build.DevServer@bxsites"()
+		devServer.setVerbose( arguments.options.verbose ?: false )
 		var started = devServer.start( projectRoot, port, host )
 		devServer.startWatching()
 

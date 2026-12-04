@@ -22,6 +22,20 @@ class extends="testbox.system.BaseSpec" {
 				return dir;
 			}
 
+			it( "loads the starter functions.bxs a new project gets, and every function in it works", function() {
+				var project = newDocsDir() & "/site";
+				new "models.build.ProjectScaffolder@bxsites"().scaffold( project, "Fresh", "bootstrap" );
+
+				var fns = loader.load( project & "/docs" );
+
+				expect( fns.keyList().listSort( "text" ).listToArray() ).toBe( [ "$jsonAttr", "$progress", "$stars", "$trend" ] );
+				expect( fns[ "$jsonAttr" ]( { name : "Ann" } ) ).toInclude( "&quot;" );
+				expect( fns[ "$jsonAttr" ]( { name : "Ann" } ) ).notToInclude( '"' );
+				expect( fns[ "$stars" ]( 4 ) ).toInclude( "★★★★☆" );
+				expect( fns[ "$progress" ]( 150 ) ).toInclude( "100%" );
+				expect( fns[ "$trend" ]( -2.5 ) ).toInclude( "▼ -2.5%" );
+			} );
+
 			it( "returns an empty struct when functions.bxs doesn't exist", function() {
 				var dir = newDocsDir();
 				var result = loader.load( dir );

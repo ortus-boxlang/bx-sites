@@ -128,13 +128,13 @@ class {
 		}
 
 		verbDescriptions = {
-			"new"          : "Scaffold a new project                ([--theme], [--name], [--source=docs|src], [--docs] or [--site], [--agents=agents,claude,cursor] default: agents, [--agents=none] to skip)",
+			"new"          : "Scaffold a new project                ([--theme], [--name], [--source=docs|src], [--docs] or [--site], [--agents=agents,claude,cursor] default: agents, [--agents=none] to skip, [--force] to replace an existing project without asking)",
 			"build"        : "Render docs/**.md into a static site in site/",
 			"serve"        : "Build and serve the site locally with live reload ([--port], [--host])",
 			"search-index" : "Rebuild the search index standalone",
 			"clean"        : "Remove site/ and any build cache (asks first; --force skips the prompt)",
 			"gh-deploy"    : "Build and force-push site/ to a gh-pages branch ([--branch], [--remote], [--message])",
-			"deploy"       : "Build and ship site/ to a real target: s3, azure, gcs, firebase, ftp, sftp, rsync, netlify, vercel, cloudflare-pages, local, github-pages ([--entry=<deployments/* entry name>] or [--target] with its own flags; no args deploys every deployments/*.json entry; [--verbose])",
+			"deploy"       : "Build and ship site/ to a real target: s3, azure, gcs, firebase, ftp, sftp, rsync, cloudflare-pages, local, github-pages ([--entry=<deployments/* entry name>] or [--target] with its own flags; no args deploys every deployments/*.json entry; [--verbose])",
 			"publish"      : "Build and publish site/ to bxSites Cloud, using [cloud.siteId]/[cloud.apiUrl] in bxsites.yaml ([--token], overrides the BXSITES_CLOUD_TOKEN env var)",
 			"package"      : "Build and zip site/ into a single archive ([--output=<path>], defaults to site.zip)",
 			"migrate"      : "Convert a GitBook export, mkdocs project, plain zip of Markdown, or Notion export into a bx-sites project (--source, required; [--from=gitbook|mkdocs|markdown-zip|notion]; asks before overwriting, --force skips)",
@@ -226,7 +226,7 @@ class {
 	 * --------------------------------------------------------------------------
 	 * Every BoxLang module may declare `main( args )`; `boxlang bxSites
 	 * <verb> ...` invokes it directly - as does the standalone `bxSites`
-	 * script `box install`/`install-bx-module` drops on PATH (`box.json`'s
+	 * script `box install`/`bx-module` drops on PATH (`box.json`'s
 	 * `boxlang.executable`), which is just a one-line wrapper around the
 	 * same `boxlang bxSites "$@"` call. Either way `args` contains
 	 * ONLY the arguments after the verb dispatch token - the module name
@@ -341,10 +341,45 @@ class {
 			}
 			return result.exitCode ?: 0
 		} catch ( any e ) {
-			println( "Error: #e.message & e.detail#" )
-			println( e.stacktrace )
+			println( formatError( e, options.verbose ?: false ) )
 			return 1
 		}
+	}
+
+	/**
+	 * Whether an error is one the verbs throw on purpose for a user mistake
+	 * (a `BxSites.*` type: "already contains a bxsites.yaml", "page already
+	 * exists", a missing option, ...) rather than a bug. Those are fully
+	 * explained by their message, so a Java stack trace under them is noise.
+	 *
+	 * @e The caught error
+	 *
+	 * @return true for a `BxSites.*` typed error
+	 */
+	private boolean function isExpectedError( required any e ) {
+		return ( arguments.e.type ?: "" ).startsWith( "BxSites." )
+	}
+
+	/**
+	 * Builds the text `dispatch()` prints for a failed verb: `Error: <message>`,
+	 * and the stack trace only when it helps - an unexpected error (a bug,
+	 * where the trace is what a report needs) or when the user passed
+	 * `--verbose`.
+	 *
+	 * @e The caught error
+	 * @verbose true when `--verbose` was passed
+	 *
+	 * @return The text to print
+	 */
+	private string function formatError( required any e, boolean verbose = false ) {
+		var text = "Error: " & ( arguments.e.message ?: "" )
+		if ( len( arguments.e.detail ?: "" ) ) {
+			text &= " " & arguments.e.detail
+		}
+		if ( arguments.verbose || !isExpectedError( arguments.e ) ) {
+			text &= char( 10 ) & ( arguments.e.stacktrace ?: "" )
+		}
+		return text
 	}
 
 	/**
