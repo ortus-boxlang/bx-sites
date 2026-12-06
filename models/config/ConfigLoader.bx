@@ -141,7 +141,7 @@ class {
 	 * @return The normalized site configuration struct
 	 */
 	struct function load( required string projectRoot, boolean raw=false ) {
-		var configPath = obtainConfigFormat( arguments.projectRoot );
+		var configPath = configPathFor( expandPath(arguments.projectRoot) );
 		variables.configFileName = getFileFromPath( configPath )
 
 		if ( !fileExists( configPath ) ) {
@@ -176,17 +176,6 @@ class {
 		return arguments.raw ? parsed : validate( mergeNestedAssetsImagesDefaults( mergeDefaults( parsed ), parsed ) )
 	}
 	
-	function obtainConfigFormat( projectRoot ){
-		var configPath = configPathFor( arguments.projectRoot )
-		variables.configFileName = getFileFromPath( configPath );
-		variables.configFormat = variables.configFileName.endsWith( ".yaml" ) || variables.configFileName.endsWith( ".yml" )
-			? "yaml"
-			: variables.configFileName.endsWith( ".toml" )
-				? "toml"
-				: "json";
-		return configPath;
-	}
-
 	/**
 	 * `mergeDefaults()` only merges one level deep (see its own docblock) -
 	 * fine everywhere else, since every other nested struct's own default

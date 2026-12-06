@@ -64,14 +64,14 @@ class {
 					host : host,
 					serverid : serverid
 				}
-				var written = new "models.config.ConfigWriter@bxsites"().writeConfig(projectRoot, existingConfig);
+				var written = new "models.config.ConfigWriter@bxsites"().writeConfig(expandPath(projectRoot), existingConfig);
 			}
 			
 		}
 		println( "Serving #projectRoot# at http://#host#:#port# (Ctrl+C to stop)" )
 		var devServer = new "models.build.DevServer@bxsites"()
 		devServer.setVerbose( arguments.options.verbose ?: false )
-		var started = devServer.start( projectRoot, port, host )
+		var started = devServer.start( expandPath(projectRoot), port, host )
 		devServer.startWatching()
 
 		println( "Serving #projectRoot# at #started.url# (Ctrl+C to stop)" )
