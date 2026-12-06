@@ -137,11 +137,11 @@ class {
 	 * merging it over the module's own defaults.
 	 *
 	 * @projectRoot Absolute path to the project root
-	 *
+	 * @raw If true, returns the raw parsed config struct without merging defaults or validating
 	 * @return The normalized site configuration struct
 	 */
-	struct function load( required string projectRoot ) {
-		var configPath = configPathFor( arguments.projectRoot )
+	struct function load( required string projectRoot, boolean raw=false ) {
+		var configPath = configPathFor( expandPath(arguments.projectRoot) );
 		variables.configFileName = getFileFromPath( configPath )
 
 		if ( !fileExists( configPath ) ) {
@@ -173,9 +173,9 @@ class {
 			)
 		}
 
-		return validate( mergeNestedAssetsImagesDefaults( mergeDefaults( parsed ), parsed ) )
+		return arguments.raw ? parsed : validate( mergeNestedAssetsImagesDefaults( mergeDefaults( parsed ), parsed ) )
 	}
-
+	
 	/**
 	 * `mergeDefaults()` only merges one level deep (see its own docblock) -
 	 * fine everywhere else, since every other nested struct's own default

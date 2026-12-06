@@ -1,0 +1,17 @@
+class {
+
+    function writeConfig(required string projectRoot, required struct data ){
+
+        var configPath = new "models.config.ConfigLoader@bxsites"().configPathFor( expandPath(arguments.projectRoot) );
+        var configFormat = configPath.listlast(".");    
+
+        fileCopy(configPath, configPath & ".bak");
+
+        var written = configFormat == "yaml"
+            ? yamlSerialize( data, configPath )
+            : configFormat == "toml"
+                ? tomlSerializeFile(data, configPath)
+                : fileWrite( configPath, data.toJson(pretty=true) );
+    }
+
+}

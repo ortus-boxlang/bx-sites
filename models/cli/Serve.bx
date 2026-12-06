@@ -20,12 +20,58 @@ class {
 			throw( type = "BxSites.MissingProjectRoot", message = "`serve` requires a project root" )
 		}
 
-		var port = isNumeric( arguments.options.port ?: "" ) ? val( arguments.options.port ) : 8080
-		var host = len( trim( arguments.options.host ?: "" ) ) ? arguments.options.host : "127.0.0.1"
+		// Load the config to get the default port and host if not specified
+		var config = new "models.config.ConfigLoader@bxsites"().load( projectRoot )
 
+		//Calcuate the port passed on passed in value, value in the bxSites.json config, or default to 8080
+		var port = isNumeric( arguments.options.port ?: "" ) 
+			? val( arguments.options.port ) 
+			: config.keyExists("server") && config.server.keyExists("port") 
+				? val( config.server.port)
+				: 8080
+
+		//Verify if this is the default port to allow for the user setting it specifically to 8080
+		var isdefaultPort = !(config.keyExists("server") && config.server.keyExists("port"))
+		var host = len( trim( arguments.options.host ?: "" ) ) 
+		? arguments.options.host 
+		: config.keyExists("server") && config.server.keyExists("host") 
+			? trim( config.server.host ) 
+			: "127.0.0.1"
+
+		//If the host is not an IP, we need to write it to the hosts file so that it resolves to 127.127.x.x
+		if(val(host) == 0){
+			//This is the existing config, we will update it with the new host and port if we are able to write to the hosts file
+			//We don't need to write the entire config so we write back just what was in the bxSites.* file plus the server key.
+			var existingConfig = new "models.config.ConfigLoader@bxsites"().load( arguments.options.projectRoot, true );
+
+			//Change to port 80 since it is a custom local domain
+			port = isdefaultPort && port==8080 ? 80 : port;
+
+			//Get the HostUpdater Service to write the host to the hosts file and get the new IP address for it
+			//This is based on the functionality in CommmandBox
+			variables.hostUpdater = new "models.config.HostUpdaterService@bxsites"();
+
+			//The serverid is used to determine if the host has already been written to the hosts file, if it has then we don't need to write it again.
+			var serverid = config.keyExists("server") && config.server.keyExists("serverid") && config.server.serverid.len()
+				? config.server.serverid
+				: createuuid();
+
+			var hostWritten = variables.hostUpdater.checkIP( server_id=serverid, hostnames=[host] );
+
+			if(hostWritten.len()){
+				existingConfig.server = {
+					port : 80,
+					host : host,
+					serverid : serverid
+				}
+				var written = new "models.config.ConfigWriter@bxsites"().writeConfig(expandPath(projectRoot), existingConfig);
+			}
+			
+		}
+		println( "Serving #projectRoot# at http://#host#:#port# (Ctrl+C to stop)" )
 		var devServer = new "models.build.DevServer@bxsites"()
 		devServer.setVerbose( arguments.options.verbose ?: false )
-		var started = devServer.start( projectRoot, port, host )
+		var started = devServer.start( expandPath(projectRoot), port, host )
 		devServer.startWatching()
 
 		println( "Serving #projectRoot# at #started.url# (Ctrl+C to stop)" )
