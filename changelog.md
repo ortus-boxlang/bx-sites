@@ -11,10 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+* First release
+* `bxSites serve` now names the file that triggered each rebuild. A page edit prints `Change detected: <file>; rebuilding site...`; a theme, config or non-page file change prints `Major change detected (<reason>): <file> - full rebuild issued...`. Up to five files are listed, then `(+N more)`.
+* Docs versioning: `versions.next` (default `true`). Set it to `false` and a project with `versions.default` stops building the plain `docs/` tree at `/next/`, drops the "Next" entry from the version switcher, and leaves `/next/` out of `robots.txt` and the sitemap. For a project whose `docs/versions/<name>/` folder is the only authored tree until its next major version.
+* Nav: an entry in `nav.json` can take `children` as an object, `{ "glob": "releases/v*.md", "sort": "semver-desc", "badgeLatest": "Latest" }`, to list every matching page. `sort` is `title` (default), `semver-desc` or `semver-asc`, read from the file name; `badgeLatest` puts a label on the highest stable version (never a pre-release). Any nav entry also takes a static `badge`. All ten themes render it as a small pill.
+* The docs site has a Releases section with the Release Policy and a Release History page holding the complete changelog, with a page per release and the newest stable release badged "Latest".
 * Home page SEO: a real title ("bxSites: The AI-first static site generator for Markdown") and a 160 character description set through the new `seoTitle` and `description` frontmatter (translated for de, es, it), a canonical URL without `index.html`, `og:url`, `og:locale`, absolute `og:image` plus alt text, a full Twitter card, and WebSite and SoftwareApplication JSON-LD. Before, the title was "Home - BxSites" and the OG image URL was relative.
 * The Agent Skills guide documents installing the whole pack with `coldbox ai skills install ortus-boxlang/bx-sites-skills`.
 * Every `mcp-index.json` entry now carries a `markdown` field: the page's rendered content converted to Markdown (ATX headings, fenced code with language, lists, tables, tab labels, admonitions as blockquotes, images with alt text), alongside the unchanged plain-text `body`. The guide also documents that each tree's entry `url` is relative to that tree's own root (manifest `path` + `url` is the page file).
-* First release
 * `imageGallery: true` now makes every content image click-to-enlarge (not only `::: image-gallery` items); arrows cycle through all images on the page, `class="no-zoom"` opts out
 * `docbox` verb - generates a BoxLang/CFML API reference into the content
   directory from DocBox's own JSON output, with the class metadata DocBox's
@@ -34,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* The docs site publishes a single `docs/versions/1.x/` tree at the root (`versions.default: "1.x"`, `versions.next: false`) with no `/next/` tree, so a minor release edits one tree instead of cutting a copy. Blog sits just under Home, the Tutorial Course lists its lessons as a sub-menu, and "Consulting & Professional Services" is now "Professional Services".
+
 * A stable release (a push to `main`) now also publishes the Maven plugin to Maven Central and the Gradle plugin to the Gradle Plugin Portal, under the same version as the module. Pushing a `maven-plugin-v*` or `gradle-plugin-v*` tag still publishes one on its own.
 * Home page ecosystem grid: BoxLang+ is replaced by BxAudio.
 * Home page stat strip: each stat has an icon.
@@ -47,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+* A `Blog` entry placed in `nav.json` (`url: "blog/index.html"`) no longer shows in locale and version trees, where it linked to a blog that is only built for the main tree.
 * `bxSites serve` no longer misses an edit made right after another one. The file watcher delivered the first change and silently dropped every other change for the next 250 ms, so a second save inside that window (a quick fix after an error, an editor saving twice) never triggered a rebuild and the preview stayed stale until the next save. The watcher debounce is now off; a burst of saves still collapses into one rebuild, because rebuilds run on a short fixed tick. This was also the cause of an intermittent failure in the `DevServerSpec` watcher test on CI.
 * `page.toc` is now present on every page, as an empty list until the page's headings are built. A `{{ page.toc }}` or a magic function reading `page.toc` from Markdown used to fail with a missing key, because the heading list is only built after Markdown is converted. The guide now explains the three related names: `page.toc` (the headings list), `page.showToc` (the frontmatter `toc: true|false` switch, a boolean defaulting to `true`) and `page.frontmatter.toc` (the raw frontmatter value).
 * `::: include src="x.md" :::` (the one-line form every other block accepts, with a closing `:::` on the same line) now splices the file in. Before, only the bare `::: include src="x.md"` line worked and the one-line form silently rendered nothing, so an include written that way disappeared from the page.

@@ -67,6 +67,26 @@ class {
 	}
 
 	/**
+	 * Returns `nav` without any entry (at any depth) whose `url` is `url`.
+	 * BuildPipeline.bx uses it to drop a `nav.json` "Blog" entry
+	 * (`url: "blog/index.html"`) from a tree that has no blog of its own - the
+	 * blog is built once, for the main tree, so a locale or version tree
+	 * linking to it would point at a page that doesn't exist there.
+	 *
+	 * @nav A nav tree (build()'s own output)
+	 * @url The `url` value to remove
+	 */
+	array function withoutUrl( required array nav, required string url ) {
+		var target = arguments.url
+		return arguments.nav
+			.filter( node => node.url != target )
+			.map( node => {
+				node.children = withoutUrl( node.children, target )
+				return node
+			} )
+	}
+
+	/**
 	 * Indexes pages by their docs/-relative source path (case-insensitively,
 	 * so a nav.json entry doesn't have to match a source file's exact case)
 	 * for buildFromConfig()'s path lookups.
@@ -123,6 +143,8 @@ class {
 			for ( var child in arguments.entry.children ) {
 				children.append( buildConfigNode( child, arguments.pagesByPath ) )
 			}
+		} else if ( isStruct( arguments.entry.children ?: "" ) ) {
+			children = expandChildrenSpec( arguments.entry.children, arguments.pagesByPath )
 		}
 
 		var title = trim( arguments.entry.title ?: "" )
@@ -140,8 +162,137 @@ class {
 			url   : len( explicitUrl ) ? explicitUrl : ( isNull( page ) ? "" : page.urlPath ),
 			order : 0,
 			icon  : icon,
+			badge : trim( arguments.entry.badge ?: "" ),
 			children : children
 		}
+	}
+
+	/**
+	 * Expands a dynamic `children` object - `{ "glob", "sort", "badgeLatest" }` -
+	 * into one child node per matching page, so a folder of generated pages
+	 * (a release's own "what's new" page, written by the release workflow)
+	 * shows up in the nav with no nav.json edit per release.
+	 *
+	 * - `glob` (required) - docs/-relative pattern: `*` matches within one
+	 *   folder level, `**` across levels, case-insensitive (`releases/v*.md`).
+	 *   Hidden pages never match.
+	 * - `sort` - `semver-desc` (newest first), `semver-asc`, or `title`
+	 *   (the default). The version is read from the file name (`v1.2.0.md`,
+	 *   a leading `v` is optional); a page whose name isn't a version sorts
+	 *   after every version page, by title.
+	 * - `badgeLatest` - a label (e.g. `"Latest"`) put on the highest stable
+	 *   version among the matches. A pre-release (`1.2.0-beta.1`) never
+	 *   gets it; no stable match means no badge.
+	 *
+	 * @spec The `children` object from the nav entry
+	 * @pagesByPath Every loaded page, indexed by lowercased relativePath
+	 */
+	private array function expandChildrenSpec( required struct spec, required struct pagesByPath ) {
+		var glob = trim( arguments.spec.glob ?: "" )
+		if ( !len( glob ) ) {
+			throw(
+				type    = "BxSites.InvalidConfig",
+				message = "nav entry [children] object needs a [glob], e.g. { ""glob"": ""releases/v*.md"" }"
+			)
+		}
+		var sortMode = lCase( trim( arguments.spec.sort ?: "title" ) )
+		if ( !listFindNoCase( "title,semver-desc,semver-asc", sortMode ) ) {
+			throw(
+				type    = "BxSites.InvalidConfig",
+				message = "nav entry [children.sort] must be one of title, semver-desc, semver-asc (got [#sortMode#])"
+			)
+		}
+		var badgeLabel = trim( arguments.spec.badgeLatest ?: "" )
+
+		// ** first (across folders), then * (within one folder level)
+		var pattern = "^" & lCase( glob ).replace( ".", "\.", "all" ).replace( "**", "@@DOUBLE@@", "all" ).replace( "*", "[^/]*", "all" ).replace( "@@DOUBLE@@", ".*", "all" ) & "$"
+
+		var matches = []
+		for ( var key in arguments.pagesByPath ) {
+			var page = arguments.pagesByPath[ key ]
+			if ( ( page.hidden ?: false ) || !reFind( pattern, lCase( page.relativePath ) ) ) {
+				continue
+			}
+			var stem = listLast( page.relativePath, "/" ).reReplaceNoCase( "\.md$", "" )
+			matches.append( { page : page, version : parseSemver( stem ) } )
+		}
+
+		var byVersion = sortMode != "title"
+		var descending = sortMode == "semver-desc"
+		matches.sort( ( a, b ) => {
+			if ( byVersion ) {
+				if ( !a.version.isEmpty() && b.version.isEmpty() ) { return -1 }
+				if ( a.version.isEmpty() && !b.version.isEmpty() ) { return 1 }
+				if ( !a.version.isEmpty() ) {
+					var cmp = compareSemver( a.version, b.version )
+					if ( cmp != 0 ) { return descending ? -cmp : cmp }
+				}
+			}
+			return compareNoCase( a.page.title, b.page.title )
+		} )
+
+		var latestKey = ""
+		if ( len( badgeLabel ) ) {
+			var best = {}
+			for ( var m in matches ) {
+				if ( m.version.isEmpty() || len( m.version.pre ) ) {
+					continue
+				}
+				if ( best.isEmpty() || compareSemver( m.version, best.version ) > 0 ) {
+					best = m
+				}
+			}
+			latestKey = best.isEmpty() ? "" : best.page.relativePath
+		}
+
+		return matches.map( m => {
+			return {
+				title    : m.page.title,
+				url      : m.page.urlPath,
+				order    : 0,
+				icon     : m.page.icon ?: "",
+				badge    : m.page.relativePath == latestKey ? badgeLabel : "",
+				children : []
+			}
+		} )
+	}
+
+	/**
+	 * @text A file stem such as `v1.2.0` or `1.2.0-beta.1`
+	 *
+	 * @return { major, minor, patch, pre } or an empty struct when `text` isn't a semantic version
+	 */
+	private struct function parseSemver( required string text ) {
+		var match = reFindNoCase( "^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$", arguments.text, 1, true )
+		if ( !match.pos.len() || match.pos[ 1 ] == 0 ) {
+			return {}
+		}
+		return {
+			major : match.match[ 2 ] castAs numeric,
+			minor : match.match[ 3 ] castAs numeric,
+			patch : match.match[ 4 ] castAs numeric,
+			pre   : match.match.len() >= 5 ? match.match[ 5 ] : ""
+		}
+	}
+
+	/**
+	 * Semantic-version precedence: major, minor, patch, then a pre-release
+	 * sorts below the same release; two pre-releases compare as text.
+	 *
+	 * @return -1, 0 or 1
+	 */
+	private numeric function compareSemver( required struct a, required struct b ) {
+		for ( var part in [ "major", "minor", "patch" ] ) {
+			if ( arguments.a[ part ] != arguments.b[ part ] ) {
+				return arguments.a[ part ] < arguments.b[ part ] ? -1 : 1
+			}
+		}
+		if ( arguments.a.pre == arguments.b.pre ) {
+			return 0
+		}
+		if ( !len( arguments.a.pre ) ) { return 1 }
+		if ( !len( arguments.b.pre ) ) { return -1 }
+		return compare( arguments.a.pre, arguments.b.pre ) < 0 ? -1 : 1
 	}
 
 	/**

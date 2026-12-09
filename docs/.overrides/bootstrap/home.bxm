@@ -1057,7 +1057,7 @@ your first site.</pre>
 					<a href="#bxsitesUrlAttr( variables.repoUrl )#/issues" target="_blank" rel="noopener noreferrer">Bug Tracker</a>
 				</bx:if>
 				<a href="#variables.basePath#contribute/">Contribute</a>
-				<a href="#variables.basePath#services/">Consulting</a>
+				<a href="#variables.basePath#services/">Professional Services</a>
 			</div>
 		</div>
 		<!--- Footer bottom bar --->

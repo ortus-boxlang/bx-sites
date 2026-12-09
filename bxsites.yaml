@@ -70,4 +70,5 @@ i18n:
         - { code: it, label: Italiano }
         - { code: de, label: Deutsch }
 versions:
-    default: ""
+    default: "1.x"
+    next: false

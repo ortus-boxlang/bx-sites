@@ -897,6 +897,14 @@ class extends="testbox.system.BaseSpec" {
 				} ).toThrow( "BxSites.InvalidConfig" );
 			} );
 
+			it( "defaults [versions.next] to true and throws BxSites.InvalidConfig when it is not a boolean", function() {
+				expect( loader.load( newProjectDir( '{"name":"My Docs"}' ) ).versions.next ).toBeTrue();
+				var dir = newProjectDir( '{"name":"My Docs","versions":{"next":"maybe"}}' );
+				expect( function() {
+					loader.load( dir );
+				} ).toThrow( "BxSites.InvalidConfig" );
+			} );
+
 			it( "defaults [plugins] to an empty array", function() {
 				var dir = newProjectDir( '{"name":"My Docs"}' );
 				expect( loader.load( dir ).plugins ).toBeArray();

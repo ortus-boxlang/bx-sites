@@ -48,7 +48,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( fileExists( tempRoot & "/site/getting-started/index.html" ) ).toBeTrue()
 				expect( fileExists( tempRoot & "/site/guides/themes/index.html" ) ).toBeTrue()
 
-				var nav = new "models.build.NavBuilder@bxsites"().build( new "models.build.DocsLoader@bxsites"().load( tempRoot & "/docs" ) )
+				var nav = new "models.build.NavBuilder@bxsites"().build( new "models.build.DocsLoader@bxsites"().load( tempRoot & "/docs/versions/1.x" ) )
 				expect( nav.len() ).toBeGT( 0 )
 			} );
 

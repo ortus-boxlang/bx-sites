@@ -2641,6 +2641,24 @@ class extends="testbox.system.BaseSpec" {
 				expect( robots ).toInclude( "Disallow: /next/" );
 			} );
 
+			it( "builds no /next/ tree, switcher entry or robots Disallow when versions.next is false", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/bxsites.json",
+					'{"name":"Test Site","theme":{"name":"bootstrap"},"baseURL":"https://docs.example.com/","versions":{"default":"1.x","next":false}}'
+				);
+				fileWrite( root & "/docs/index.md", "Unbuilt docs home" );
+				directoryCreate( root & "/docs/versions/1.x", true, true );
+				fileWrite( root & "/docs/versions/1.x/index.md", "1.x home" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "<p>1.x home</p>" );
+				expect( directoryExists( root & "/site/next" ) ).toBeFalse();
+				expect( fileRead( root & "/site/robots.txt" ) ).notToInclude( "/next/" );
+				expect( fileRead( root & "/site/sitemap.xml" ) ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
+			} );
+
 			it( "throws BxSites.UnknownDefaultVersion when versions.default doesn't match any docs/versions/* folder", function() {
 				var root = newProject();
 				fileWrite(
@@ -3064,6 +3082,24 @@ class extends="testbox.system.BaseSpec" {
 				expect( html ).toInclude( 'href="/blog/index.html"' );
 				expect( html.findNoCase( 'href="/blog/index.html"' ) ).toBeLT( html.findNoCase( "Blog</a>" ) );
 				expect( html.findNoCase( ">About<" ) ).toBeLT( html.findNoCase( "Blog</a>" ) );
+			} );
+
+			it( "leaves a nav.json Blog entry out of locale trees, since the blog is only built for the main tree", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/bxsites.json",
+					'{"name":"Test Site","nav":[{"path":"index.md"},{"title":"Blog","url":"blog/index.html"}],"i18n":{"defaultLocale":{"code":"en","label":"English"},"locales":[{"code":"de","label":"Deutsch"}]}}'
+				);
+				fileWrite( root & "/docs/index.md", "Home" );
+				directoryCreate( root & "/docs/i18n/de", true, true );
+				fileWrite( root & "/docs/i18n/de/index.md", "Startseite" );
+				directoryCreate( root & "/docs/blog/posts", true, true );
+				fileWrite( root & "/docs/blog/posts/hello-world.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "Hello world body." );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "blog/index.html" );
+				expect( fileRead( root & "/site/de/index.html" ) ).notToInclude( "blog/index.html" );
 			} );
 
 			it( "skips the auto-appended ""Blog"" nav entry when a custom nav already places one via an explicit url", function() {
