@@ -286,7 +286,11 @@ bxSites serve
 Construye el proyecto, sirve `site/` en `http://127.0.0.1:8080/`, y
 reconstruye automáticamente cada vez que guardas un cambio bajo `docs/`,
 tu configuración de sitio `bxsites.yaml`/`.json`, o una sobrescritura
-`.theme/` en la raíz de contenido - tu navegador se recarga por sí solo. Pasa
+`.theme/` en la raíz de contenido - tu navegador se recarga por sí solo. Editar
+el texto de una página reconstruye solo esa página; un cambio que puede
+afectar a otras (un tema, la configuración, el front matter, una página
+nueva) reconstruye todo el sitio e indica el motivo. Consulta la sección
+`serve` de la referencia de la CLI. Pasa
 `--port=3000` o `--host=0.0.0.0` para cambiar cómo se enlaza.
 
 ## Limpieza

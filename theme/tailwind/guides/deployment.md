@@ -302,9 +302,10 @@ Publishing more than one live doc set at once - a stable release plus
 what's currently being written toward the next one - isn't a branch
 concern in this workflow at all: it's `versions.default`
 ([Versioning](versioning.md#publishing-a-default-version-at-the-site-root)),
-which builds the released version at the site root and the plain `docs/`
-tree at `/next/` from the exact same `main` build, in one pass. This
-repo's own `bxsites.yaml` does exactly that.
+which builds the released version at the site root and, unless
+`versions.next` is `false`, the plain `docs/` tree at `/next/` from the exact
+same build, in one pass. This repo's own `bxsites.yaml` sets `versions.default`
+to `1.x` and `versions.next` to `false`, so one tree publishes at the root.
 
 ## What it does
 

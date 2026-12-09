@@ -140,9 +140,77 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 `bxSites serve --port 9191 --host 127.0.0.1`.
 
 Runs in the foreground until interrupted (Ctrl+C). A native BoxLang file
-watcher - not a poll loop - reacts to a saved change immediately, and only
-reconverts the page(s) that actually changed rather than the whole site,
-so the save-and-reload loop stays fast.
+watcher - not a poll loop - reacts to a saved change immediately. A burst of
+saves collapses into one rebuild. Editor scratch files (`.swp`, `name~`,
+`4913`, hidden files) are ignored.
+
+`serve` rebuilds only what a change can affect:
+
+| You change | `serve` does |
+| --- | --- |
+| The body of a Markdown page | Rebuilds that page only, usually in well under a second |
+| The body of a blog post | Rebuilds that post and its search entry; the blog listing pages, archives and feeds refresh on the next full rebuild (`serve` prints a note) |
+| A page's front matter (title, order, tags, hidden, layout, icon, ...) | Full rebuild, because it can change the nav, neighbouring pages, tags and listings |
+| A page is added, renamed or removed | Full rebuild |
+| A page with `::: course` or page-link blocks, or a site that uses plugins or Pagefind search | Full rebuild |
+| A theme, `.theme/` or `.overrides/` file, the site config, or any file that is not a Markdown page (images, CSS, JS, data, `functions.bxs`, includes) | Full rebuild |
+| More than five pages at once (a branch switch, a bulk replace) | Full rebuild |
+
+A page change prints how long it took:
+
+```text
+Page changed: /docs/versions/1.x/guides/setup.md; rebuilt in 85ms
+```
+
+Anything that needs a full rebuild prints that it was a major change and why,
+naming the file that triggered it:
+
+```text
+Major change detected (non-page file changed): /docs/assets/site.css - full rebuild issued...
+```
+
+The reason is one of `theme file changed`, `theme asset changed`, `site config
+changed`, `non-page file changed`, `front matter changed`, `not a page of the
+main tree`, `page was removed`, `plugins are configured`, `the Pagefind index
+needs a full build`, `the page uses course or page-link blocks`, `previous
+build failed`, `<N> pages changed`, or `single-page rebuild failed: <message>`.
+Up to five files are listed, then `(+N more)`. A full rebuild still reuses the
+converted Markdown and the social cards of pages that did not change, unless
+the change was to the theme, the config or another non-page file, which
+discards those caches first.
+
+On a site with translated trees, a page change updates the main tree only and
+says so; the translated trees pick it up on the next full rebuild.
+
+### Keys while serving
+
+In a terminal, `serve` draws a row of keys on the last line and acts on a key
+the moment you press it, no Enter needed (on Windows, press Enter after the
+key). The row is colored, sits below a blank line, and redraws after any output so it stays at the bottom.
+
+```text
+ [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
+```
+
+| Key | Does |
+| --- | --- |
+| `r` | Full rebuild with every cache cleared, without restarting the server |
+| `o` | Opens the site in your browser |
+| `c` | Clears the screen |
+| `e` | Shows the last build error again |
+| `s` | Prints the page count and how long the last build took |
+| `v` | Toggles stack traces on build errors (the `--verbose` flag, live) |
+| `p` | Toggles per-phase build progress and timings |
+| `u` | Prints the site URL |
+| `h` | Lists the keys |
+| `q` | Stops the server (Ctrl+C works too) |
+
+The row is not drawn, and no keys are read, when `serve` is not attached to a
+terminal, such as in CI or when its output is piped.
+
+In a terminal, `serve` also prints the bxSites banner before its first line of
+output. Set `BXSITES_BANNER=off` to hide it; `NO_COLOR` keeps the banner and the
+key row but drops the color.
 
 A build that fails never stops `serve`, not even the first one. The terminal
 shows `✖ Build failed: <message>` and `serve` keeps running and watching;

@@ -280,7 +280,11 @@ bxSites serve
 Baut das Projekt, liefert `site/` unter `http://127.0.0.1:8080/` aus und
 baut automatisch neu, sobald du eine Änderung unter `docs/`, deiner
 `bxsites.yaml`/`.json`-Website-Konfiguration oder einem `.theme/`-Override
-im Content-Root speicherst - dein Browser lädt von selbst neu. Übergib `--port=3000` oder `--host=0.0.0.0`, um zu ändern,
+im Content-Root speicherst - dein Browser lädt von selbst neu. Wer den Text
+einer Seite ändert, baut nur diese Seite neu; eine Änderung, die andere Seiten
+betreffen kann (ein Theme, die Konfiguration, Front Matter, eine neue Seite),
+baut die ganze Site neu und nennt den Grund. Siehe den Abschnitt `serve` der
+CLI-Referenz. Übergib `--port=3000` oder `--host=0.0.0.0`, um zu ändern,
 woran gebunden wird.
 
 ## Clean

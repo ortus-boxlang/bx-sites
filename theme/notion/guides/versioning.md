@@ -103,6 +103,29 @@ Once set:
   keeps translating the same physical `docs/` folder it always has, but
   only the default-locale build publishes under `/next/` for now.
 
+### Dropping `/next/`
+
+```yaml title="bxsites.yaml"
+versions:
+  default: "1.x"
+  next: false
+```
+
+`versions.next` defaults to `true`. Set it to `false` when the
+`docs/versions/<name>/` folder is the only tree you author, so a minor
+release (`1.1`, `1.2`) is just an edit to that folder:
+
+- No `/next/` tree is built, so the plain `docs/` pages (everything
+  outside `blog/`, `assets/`, `data/`, `functions.bxs` and `.overrides/`,
+  which stay project-wide) are not built at all.
+- The version switcher has no "Next" entry, and `robots.txt` has no
+  `Disallow: /next/` line.
+- With a single version and no Next, the switcher is hidden until a
+  second version exists.
+
+Cut a new `docs/versions/<name>/` folder, and move `versions.default`,
+only for the next major version.
+
 A misconfigured `versions.default` (naming a folder that doesn't actually
 exist under `docs/versions/`) fails the build with a clear
 `BxSites.UnknownDefaultVersion` error rather than silently falling back.

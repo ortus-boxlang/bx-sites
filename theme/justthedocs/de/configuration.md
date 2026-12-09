@@ -562,6 +562,29 @@ verlinkt (wie bei `hidden: true`). Jeder Eintrag ist entweder:
   Navigations-Label/-Icon ändert sich) - siehe
   [Icons](guides/icons.md) dafür, was ein `icon`-Wert sein kann
 
+Ein Nav-Eintrag kann außerdem ein statisches `badge` tragen (ein kurzes Label,
+das als kleine Pille neben dem Eintrag erscheint, z. B. `"badge": "New"`),
+und seine `children` können ein Objekt statt eines Arrays sein, um alle Seiten
+aufzulisten, die zu einem Muster passen - praktisch für einen Ordner mit
+generierten Seiten wie Release Notes:
+
+```json title="docs/nav.json" linenums="1"
+{
+	"title": "Release History",
+	"path": "releases/index.md",
+	"children": { "glob": "releases/v*.md", "sort": "semver-desc", "badgeLatest": "Latest" }
+}
+```
+
+- `glob` (erforderlich) - ein Muster relativ zu docs/; `*` gilt innerhalb
+  einer Ordnerebene, `**` über mehrere Ebenen. Versteckte Seiten passen nie.
+- `sort` - `title` (Standard), `semver-desc` (neueste zuerst) oder
+  `semver-asc`. Die Version wird aus dem Dateinamen gelesen (`v1.2.0.md`),
+  also sortiert `1.10.0` nach `1.2.0`; eine Seite, deren Name keine Version
+  ist, kommt zuletzt.
+- `badgeLatest` - ein Label für die höchste stabile Version unter den
+  Treffern. Ein Pre-Release (`1.2.0-beta.1`) bekommt es nie.
+
 Ein Eintrag nur mit `title`, mit `children` und ohne `path` ist genau ein
 Menü-Container/Abschnitts-Label - eine nicht klickbare Überschrift, die
 nur ihre Kinder gruppiert:

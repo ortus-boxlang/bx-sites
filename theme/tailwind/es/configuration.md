@@ -556,6 +556,29 @@ Cada entrada es o bien:
   [Iconos](guides/icons.md) para lo que puede ser un valor
   de `icon`
 
+Una entrada de la nav también puede llevar un `badge` estático (una etiqueta
+corta que se muestra como una pequeña píldora junto a la entrada, p. ej.
+`"badge": "New"`), y sus `children` pueden ser un objeto en lugar de un
+array, para listar todas las páginas que coincidan con un patrón - útil para
+una carpeta de páginas generadas, como las notas de versión:
+
+```json title="docs/nav.json" linenums="1"
+{
+	"title": "Release History",
+	"path": "releases/index.md",
+	"children": { "glob": "releases/v*.md", "sort": "semver-desc", "badgeLatest": "Latest" }
+}
+```
+
+- `glob` (obligatorio) - un patrón relativo a docs/; `*` coincide dentro de
+  un nivel de carpeta, `**` entre niveles. Las páginas ocultas nunca coinciden.
+- `sort` - `title` (por defecto), `semver-desc` (la más reciente primero) o
+  `semver-asc`. La versión se lee del nombre del archivo (`v1.2.0.md`), así
+  que `1.10.0` va después de `1.2.0`; una página cuyo nombre no es una versión
+  va al final.
+- `badgeLatest` - una etiqueta para la versión estable más alta entre las
+  coincidencias. Una versión preliminar (`1.2.0-beta.1`) nunca la recibe.
+
 Una entrada solo con `title`, con `children` y sin `path` es exactamente
 una etiqueta contenedora/de sección de menú - un encabezado no clicable
 que simplemente agrupa a sus hijos:

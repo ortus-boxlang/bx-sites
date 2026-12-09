@@ -115,6 +115,29 @@ Una volta impostato:
   `docs/` di sempre, ma per ora solo la build della locale predefinita
   viene pubblicata sotto `/next/`.
 
+### Rimuovere `/next/`
+
+```yaml title="bxsites.yaml"
+versions:
+  default: "1.x"
+  next: false
+```
+
+`versions.next` vale `true` per impostazione predefinita. Impostalo a `false`
+quando la cartella `docs/versions/<name>/` è l'unico albero che scrivi, così
+una versione minore (`1.1`, `1.2`) è solo una modifica a quella cartella:
+
+- Non viene compilato nessun albero `/next/`, quindi le pagine semplici di
+  `docs/` (tutto tranne `blog/`, `assets/`, `data/`, `functions.bxs` e
+  `.overrides/`, che restano del progetto) non vengono compilate.
+- Il selettore di versione non ha la voce "Next", e `robots.txt` non ha la
+  riga `Disallow: /next/`.
+- Con una sola versione e senza Next, il selettore resta nascosto finché
+  non esiste una seconda versione.
+
+Crea una nuova cartella `docs/versions/<name>/`, e sposta `versions.default`,
+solo per la prossima versione maggiore.
+
 Un `versions.default` configurato male (che indica una cartella che non
 esiste realmente sotto `docs/versions/`) fa fallire il build con un
 chiaro errore `BxSites.UnknownDefaultVersion`, invece di ricadere

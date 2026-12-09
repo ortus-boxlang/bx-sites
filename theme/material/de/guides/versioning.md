@@ -115,6 +115,29 @@ Sobald gesetzt:
   `docs/`-Ordner wie immer, aber vorerst wird nur der Build der
   Standard-Locale unter `/next/` veröffentlicht.
 
+### `/next/` weglassen
+
+```yaml title="bxsites.yaml"
+versions:
+  default: "1.x"
+  next: false
+```
+
+`versions.next` ist standardmäßig `true`. Setze es auf `false`, wenn der
+Ordner `docs/versions/<name>/` der einzige Baum ist, den du pflegst, sodass
+ein Minor-Release (`1.1`, `1.2`) nur eine Änderung in diesem Ordner ist:
+
+- Es wird kein `/next/`-Baum gebaut, also werden die einfachen
+  `docs/`-Seiten (alles außer `blog/`, `assets/`, `data/`, `functions.bxs`
+  und `.overrides/`, die projektweit bleiben) gar nicht gebaut.
+- Der Versionsumschalter hat keinen Eintrag "Next", und `robots.txt` hat
+  keine Zeile `Disallow: /next/`.
+- Mit nur einer Version und ohne Next bleibt der Umschalter ausgeblendet,
+  bis eine zweite Version existiert.
+
+Lege einen neuen Ordner `docs/versions/<name>/` an und verschiebe
+`versions.default` erst für die nächste Hauptversion.
+
 Eine falsch konfigurierte `versions.default` (die einen Ordner benennt,
 der unter `docs/versions/` tatsächlich nicht existiert) lässt den Build
 mit einem klaren `BxSites.UnknownDefaultVersion`-Fehler fehlschlagen,

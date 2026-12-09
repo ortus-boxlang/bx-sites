@@ -1,12 +1,12 @@
 ---
-title: Consulting & Professional Services
+title: Professional Services
 order: 7.2
 icon: phosphor-duotone:handshake
 summary: Need help building, migrating, or maintaining a BxSites site? Ortus Solutions offers professional services and consulting for documentation sites and static sites of any kind.
 tags: [services, consulting]
 ---
 
-# Consulting & Professional Services
+# Professional Services
 
 BxSites is free, open source, and built to be used without anyone's help -
 but if you'd rather have the team who builds it do the work,

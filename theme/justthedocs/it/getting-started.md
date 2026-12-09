@@ -277,8 +277,11 @@ Compila il progetto, serve `site/` su `http://127.0.0.1:8080/`, e
 ricompila automaticamente ogni volta che salvi una modifica sotto
 `docs/`, la configurazione del sito `bxsites.yaml`/`.json`, o una
 personalizzazione `.theme/` nella content root - il browser si
-ricarica da solo. Passa `--port=3000` o `--host=0.0.0.0` per cambiare come
-si aggancia.
+ricarica da solo. Modificare il testo di una pagina ricompila solo quella
+pagina; una modifica che può riguardare altre pagine (un tema, la
+configurazione, il front matter, una pagina nuova) ricompila l'intero sito e
+ne indica il motivo. Vedi la sezione `serve` del riferimento CLI. Passa
+`--port=3000` o `--host=0.0.0.0` per cambiare come si aggancia.
 
 ## Pulizia
 

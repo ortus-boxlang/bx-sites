@@ -1,12 +1,12 @@
 ---
-title: Beratung & Professionelle Dienstleistungen
+title: Professionelle Dienstleistungen
 order: 6
 icon: phosphor-duotone:handshake
 summary: Brauchst du Hilfe beim Aufbau, der Migration oder der Pflege einer BX-Sites-Website? Ortus Solutions bietet professionelle Dienstleistungen und Beratung für Docs-Websites und statische Websites jeder Art.
 tags: [dienstleistungen, beratung]
 ---
 
-# Beratung & Professionelle Dienstleistungen
+# Professionelle Dienstleistungen
 
 BxSites ist kostenlos, quelloffen und so gebaut, dass es ganz ohne fremde
 Hilfe genutzt werden kann - aber wenn du lieber das Team, das es baut, die

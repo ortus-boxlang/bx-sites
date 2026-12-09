@@ -262,9 +262,10 @@ Builds the project, serves `site/` at `http://127.0.0.1:8080/`, and
 rebuilds automatically whenever you save a change under `docs/`, your
 `bxsites.yaml`/`.json` site config, or a content-root `.theme/` override -
 your browser reloads on its own. Reacts to the save itself (a native
-BoxLang file watcher, not a poll loop) and only reconverts the page(s) you
-actually changed, reusing everything else from the last build - so saving
-one page stays fast even on a large site. Pass `--port=3000` or
+BoxLang file watcher, not a poll loop). Editing the text of a page rebuilds
+just that page; a change that can affect other pages (a theme, the config,
+front matter, a new page) rebuilds the whole site and says why. See the
+`serve` section of the CLI reference. Pass `--port=3000` or
 `--host=0.0.0.0` to change how it binds.
 
 ## Clean

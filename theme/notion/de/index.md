@@ -171,5 +171,5 @@ jede andere mit BxSites gebaute statische Website an.
 
 <div class="bxsites-hero__actions">
 	<a class="bxsites-hero__btn bxsites-hero__btn--primary" href="mailto:consulting@ortussolutions.com">E-Mail an consulting@ortussolutions.com</a>
-	<a class="bxsites-hero__btn bxsites-hero__btn--secondary" href="services.md">Beratung & Professionelle Dienstleistungen</a>
+	<a class="bxsites-hero__btn bxsites-hero__btn--secondary" href="services.md">Professionelle Dienstleistungen</a>
 </div>

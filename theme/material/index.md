@@ -63,5 +63,5 @@ bxSites serve
 BxSites is free and open source. If you would rather have the team who
 builds it do the work, [Ortus Solutions](https://www.ortussolutions.com)
 offers professional services and consulting. See
-[Consulting & Professional Services](services.md), or email
+[Professional Services](services.md), or email
 consulting@ortussolutions.com.

@@ -130,7 +130,80 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 `--port` und `--host` akzeptieren auch durch Leerzeichen getrennte Werte,
 zum Beispiel `bxSites serve --port 9191 --host 127.0.0.1`.
 
-Läuft im Vordergrund, bis es unterbrochen wird (Strg+C).
+Läuft im Vordergrund, bis es unterbrochen wird (Strg+C). Ein nativer
+BoxLang-Dateiwatcher - keine Poll-Schleife - reagiert sofort auf eine
+gespeicherte Änderung. Mehrere Speichervorgänge in kurzer Folge ergeben einen
+einzigen Rebuild. Editor-Hilfsdateien (`.swp`, `name~`, `4913`, versteckte
+Dateien) werden ignoriert.
+
+`serve` baut nur neu, was eine Änderung betreffen kann:
+
+| Sie ändern | `serve` macht |
+| --- | --- |
+| Den Text einer Markdown-Seite | Baut nur diese Seite neu, meist in deutlich unter einer Sekunde |
+| Den Text eines Blogbeitrags | Baut den Beitrag und seinen Sucheintrag neu; Blog-Listen, Archive und Feeds werden beim nächsten vollständigen Build aktualisiert (`serve` gibt einen Hinweis aus) |
+| Das Front Matter einer Seite (Titel, Reihenfolge, Tags, hidden, Layout, Icon, ...) | Vollständiger Rebuild, da es Navigation, Nachbarseiten, Tags und Listen verändern kann |
+| Eine Seite wird hinzugefügt, umbenannt oder entfernt | Vollständiger Rebuild |
+| Eine Seite mit `::: course`- oder Seitenlink-Blöcken, oder eine Site mit Plugins oder Pagefind-Suche | Vollständiger Rebuild |
+| Eine Theme-, `.theme/`- oder `.overrides/`-Datei, die Site-Konfiguration oder jede Datei, die keine Markdown-Seite ist (Bilder, CSS, JS, Daten, `functions.bxs`, Includes) | Vollständiger Rebuild |
+| Mehr als fünf Seiten gleichzeitig (Branch-Wechsel, Massenersetzung) | Vollständiger Rebuild |
+
+Eine Seitenänderung meldet, wie lange sie gedauert hat:
+
+```text
+Page changed: /docs/versions/1.x/guides/setup.md; rebuilt in 85ms
+```
+
+Alles, was einen vollständigen Rebuild braucht, wird als Major Change gemeldet,
+mit Grund und der Datei, die ihn ausgelöst hat:
+
+```text
+Major change detected (non-page file changed): /docs/assets/site.css - full rebuild issued...
+```
+
+Der Grund ist einer von `theme file changed`, `theme asset changed`, `site
+config changed`, `non-page file changed`, `front matter changed`, `not a page
+of the main tree`, `page was removed`, `plugins are configured`, `the
+Pagefind index needs a full build`, `the page uses course or page-link
+blocks`, `previous build failed`, `<N> pages changed` oder `single-page
+rebuild failed: <Meldung>`. Bis zu fünf Dateien werden aufgelistet, danach
+`(+N more)`. Auch ein vollständiger Rebuild verwendet die konvertierten
+Markdown-Inhalte und Social Cards unveränderter Seiten wieder, außer bei einer
+Änderung an Theme, Konfiguration oder einer anderen Nicht-Seiten-Datei, die
+diese Caches zuvor verwirft.
+
+Bei einer Site mit übersetzten Bäumen aktualisiert eine Seitenänderung nur den
+Hauptbaum und weist darauf hin; die übersetzten Bäume übernehmen sie beim
+nächsten vollständigen Rebuild.
+
+### Tasten während serve
+
+In einem Terminal zeichnet `serve` eine Tastenzeile in die letzte Zeile und
+führt eine Taste sofort aus, ohne Enter (unter Windows nach der Taste Enter
+drücken). Die Zeile ist farbig, steht unter einer Leerzeile und wird nach jeder Ausgabe neu gezeichnet, sodass sie unten bleibt.
+
+```text
+ [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
+```
+
+| Taste | Wirkung |
+| --- | --- |
+| `r` | Vollständiger Rebuild mit geleerten Caches, ohne den Server neu zu starten |
+| `o` | Öffnet die Site im Browser |
+| `c` | Leert den Bildschirm |
+| `e` | Zeigt den letzten Build-Fehler erneut |
+| `s` | Gibt Seitenanzahl und Dauer des letzten Builds aus |
+| `v` | Schaltet Stack Traces bei Build-Fehlern um (das Flag `--verbose`, live) |
+| `p` | Schaltet Build-Fortschritt und Zeiten pro Phase um |
+| `u` | Gibt die Site-URL aus |
+| `h` | Listet die Tasten auf |
+| `q` | Beendet den Server (Strg+C geht auch) |
+
+Die Zeile wird nicht gezeichnet und es werden keine Tasten gelesen, wenn
+`serve` an kein Terminal angeschlossen ist, etwa in CI oder bei umgeleiteter
+Ausgabe.
+
+In einem Terminal gibt `serve` vor der ersten Ausgabezeile außerdem das bxSites-Banner aus. Mit `BXSITES_BANNER=off` wird es ausgeblendet; `NO_COLOR` behält Banner und Tastenzeile, entfernt aber die Farbe.
 
 Ein fehlgeschlagener Build beendet `serve` nie, auch nicht der erste. Das
 Terminal zeigt `✖ Build failed: <Meldung>`, und `serve` läuft und überwacht

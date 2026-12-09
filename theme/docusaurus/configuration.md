@@ -638,6 +638,27 @@ linked from the nav (same as `hidden: true`). Each entry is either:
   only the nav label/icon changes) - see [Icons](guides/icons.md)
   for what an `icon` value can be
 
+A nav entry can also carry a static `badge` (a short label shown as a
+small pill next to the entry, e.g. `"badge": "New"`), and its `children` can
+be an object instead of an array, to list every page matching a pattern -
+handy for a folder of generated pages such as release notes:
+
+```json title="docs/nav.json" linenums="1"
+{
+	"title": "Release History",
+	"path": "releases/index.md",
+	"children": { "glob": "releases/v*.md", "sort": "semver-desc", "badgeLatest": "Latest" }
+}
+```
+
+- `glob` (required) - a docs/-relative pattern; `*` matches within one
+  folder level, `**` across levels. Hidden pages never match.
+- `sort` - `title` (the default), `semver-desc` (newest first) or
+  `semver-asc`. The version is read from the file name (`v1.2.0.md`), so
+  `1.10.0` sorts after `1.2.0`; a page whose name isn't a version sorts last.
+- `badgeLatest` - a label put on the highest stable version among the
+  matches. A pre-release (`1.2.0-beta.1`) never gets it.
+
 A `title`-only entry with `children` and no `path` is exactly a menu
 container/section label - a non-clickable heading that just groups its
 children:
@@ -1468,6 +1489,10 @@ featured images, and SEO/social metadata.
   `docs/` itself then builds separately at `/next/`. Throws
   `BxSites.UnknownDefaultVersion` if it doesn't match any discovered
   version folder.
+- `versions.next` - `true` (the default). With `versions.default` set,
+  `false` stops building the plain `docs/` tree at `/next/` and drops the
+  "Next" switcher entry. See
+  [Dropping `/next/`](guides/versioning.md#dropping-next).
 
 === "YAML"
     ```yaml title="bxsites.yaml"

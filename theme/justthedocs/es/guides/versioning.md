@@ -117,6 +117,29 @@ Una vez configurado:
   de siempre, pero por ahora solo la construcción del idioma por defecto
   se publica bajo `/next/`.
 
+### Quitar `/next/`
+
+```yaml title="bxsites.yaml"
+versions:
+  default: "1.x"
+  next: false
+```
+
+`versions.next` vale `true` por defecto. Ponlo en `false` cuando la carpeta
+`docs/versions/<name>/` sea el único árbol que redactas, de modo que una
+versión menor (`1.1`, `1.2`) sea solo una edición de esa carpeta:
+
+- No se construye ningún árbol `/next/`, así que las páginas simples de
+  `docs/` (todo salvo `blog/`, `assets/`, `data/`, `functions.bxs` y
+  `.overrides/`, que siguen siendo del proyecto) no se construyen.
+- El selector de versión no tiene entrada "Next", y `robots.txt` no tiene la
+  línea `Disallow: /next/`.
+- Con una sola versión y sin Next, el selector se oculta hasta que exista
+  una segunda versión.
+
+Crea una nueva carpeta `docs/versions/<name>/`, y mueve `versions.default`,
+solo para la siguiente versión mayor.
+
 Un `versions.default` mal configurado (que nombra una carpeta que en
 realidad no existe bajo `docs/versions/`) hace que la construcción falle
 con un error claro de `BxSites.UnknownDefaultVersion`, en lugar de caer

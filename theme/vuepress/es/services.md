@@ -1,12 +1,12 @@
 ---
-title: Consultoría y Servicios Profesionales
+title: Servicios Profesionales
 order: 6
 icon: phosphor-duotone:handshake
 summary: ¿Necesitas ayuda para construir, migrar o mantener un sitio con BxSites? Ortus Solutions ofrece servicios profesionales y consultoría para sitios de documentación y sitios estáticos de cualquier tipo.
 tags: [servicios, consultoría]
 ---
 
-# Consultoría y Servicios Profesionales
+# Servicios Profesionales
 
 BxSites es gratuito, de código abierto, y está construido para usarse
 sin la ayuda de nadie - pero si prefieres que el equipo que lo

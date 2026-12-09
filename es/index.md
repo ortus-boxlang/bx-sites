@@ -171,5 +171,5 @@ migraciones y cualquier otro sitio estático construido con BxSites.
 
 <div class="bxsites-hero__actions">
 	<a class="bxsites-hero__btn bxsites-hero__btn--primary" href="mailto:consulting@ortussolutions.com">Escribe a consulting@ortussolutions.com</a>
-	<a class="bxsites-hero__btn bxsites-hero__btn--secondary" href="services.md">Consultoría y Servicios Profesionales</a>
+	<a class="bxsites-hero__btn bxsites-hero__btn--secondary" href="services.md">Servicios Profesionales</a>
 </div>

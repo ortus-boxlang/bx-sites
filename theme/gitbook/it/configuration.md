@@ -511,6 +511,30 @@ seguenti:
   nav) - vedi [Icone](guides/icons.md) per cosa può essere un
   valore `icon`
 
+Una voce della nav può anche avere un `badge` statico (un'etichetta breve
+mostrata come una piccola pillola accanto alla voce, ad es. `"badge": "New"`),
+e i suoi `children` possono essere un oggetto invece di un array, per
+elencare tutte le pagine che corrispondono a un pattern - utile per una
+cartella di pagine generate, come le note di rilascio:
+
+```json title="docs/nav.json" linenums="1"
+{
+	"title": "Release History",
+	"path": "releases/index.md",
+	"children": { "glob": "releases/v*.md", "sort": "semver-desc", "badgeLatest": "Latest" }
+}
+```
+
+- `glob` (obbligatorio) - un pattern relativo a docs/; `*` corrisponde
+  dentro un livello di cartella, `**` tra più livelli. Le pagine nascoste non
+  corrispondono mai.
+- `sort` - `title` (predefinito), `semver-desc` (la più recente prima) o
+  `semver-asc`. La versione viene letta dal nome del file (`v1.2.0.md`),
+  quindi `1.10.0` viene dopo `1.2.0`; una pagina il cui nome non è una
+  versione va in fondo.
+- `badgeLatest` - un'etichetta per la versione stabile più alta tra le
+  corrispondenze. Una pre-release (`1.2.0-beta.1`) non la riceve mai.
+
 === "YAML"
     ```yaml title="bxsites.yaml" linenums="1"
     nav:
