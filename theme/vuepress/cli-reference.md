@@ -182,11 +182,24 @@ discards those caches first.
 On a site with translated trees, a page change updates the main tree only and
 says so; the translated trees pick it up on the next full rebuild.
 
+<figure>
+<img src="../assets/home/tour/serve-edit.png" width="2416" height="1148" loading="lazy" style="width:100%;height:auto;border-radius:12px" alt="A page rebuilt in 24 ms, then a full rebuild for a new CSS file">
+<figcaption>A page edit rebuilds in milliseconds; a non-page file prints the reason and rebuilds everything.</figcaption>
+</figure>
+
 ### Keys while serving
 
 In a terminal, `serve` draws a row of keys on the last line and acts on a key
 the moment you press it, no Enter needed (on Windows, press Enter after the
 key). The row is colored, sits below a blank line, and redraws after any output so it stays at the bottom.
+
+<figure>
+<video width="2416" height="1148" poster="../assets/home/tour/serve-banner.png" controls muted loop playsinline preload="none" style="width:100%;height:auto;border-radius:12px" aria-label="bxSites serve with the BXSITES banner and the colored key row">
+<source src="../assets/home/tour/serve-demo.webm" type="video/webm">
+<source src="../assets/home/tour/serve-demo.mp4" type="video/mp4">
+</video>
+<figcaption>The banner and the key row, then a page edit, stats and a full rebuild.</figcaption>
+</figure>
 
 ```text
  [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit

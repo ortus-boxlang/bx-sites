@@ -176,11 +176,24 @@ En un sitio con árboles traducidos, un cambio de página actualiza solo el
 árbol principal y lo indica; los árboles traducidos lo recogen en la
 siguiente reconstrucción completa.
 
+<figure>
+<img src="../assets/home/tour/serve-edit.png" width="2416" height="1148" loading="lazy" style="width:100%;height:auto;border-radius:12px" alt="Una página reconstruida en 24 ms y luego una reconstrucción completa por un nuevo archivo CSS">
+<figcaption>Editar una página se reconstruye en milisegundos; un archivo que no es página muestra el motivo y reconstruye todo.</figcaption>
+</figure>
+
 ### Teclas mientras sirve
 
 En una terminal, `serve` dibuja una fila de teclas en la última línea y actúa
 en el momento en que pulsas una, sin Enter (en Windows, pulsa Enter después de
 la tecla). La fila es de colores, va bajo una línea en blanco y se redibuja tras cualquier salida para mantenerse abajo.
+
+<figure>
+<video width="2416" height="1148" poster="../../assets/home/tour/serve-banner.png" controls muted loop playsinline preload="none" style="width:100%;height:auto;border-radius:12px" aria-label="bxSites serve con el banner BXSITES y la fila de teclas de colores">
+<source src="../../assets/home/tour/serve-demo.webm" type="video/webm">
+<source src="../../assets/home/tour/serve-demo.mp4" type="video/mp4">
+</video>
+<figcaption>El banner y la fila de teclas, luego una edición de página, estadísticas y una reconstrucción completa.</figcaption>
+</figure>
 
 ```text
  [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit

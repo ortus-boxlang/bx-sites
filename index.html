@@ -68,7 +68,7 @@
 	<link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
 	<link rel="stylesheet" href="/assets/vendor/highlight/github.min.css">
 	<link rel="stylesheet" href="/assets/theme/style.d8f8956e.css">
-	<link rel="stylesheet" href="/assets/theme/home.2a162ab2.css">
+	<link rel="stylesheet" href="/assets/theme/home.d2247523.css">
 
 	
 	
@@ -492,6 +492,8 @@ your first site.</pre>
 					
 						<button type="button" role="tab" :class="{ on: tab === 'courses' }" :aria-selected="tab === 'courses'" @click="tab = 'courses'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg> <span>Courses</span></button>
 					
+						<button type="button" role="tab" :class="{ on: tab === 'serve' }" :aria-selected="tab === 'serve'" @click="tab = 'serve'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M9 15h.01M15 9v6"/></svg> <span>Live dev server</span></button>
+					
 						<button type="button" role="tab" :class="{ on: tab === 'ai' }" :aria-selected="tab === 'ai'" @click="tab = 'ai'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1" fill="currentColor" stroke="none"/><path d="M9 17.5h6"/><path d="M2 12v3M22 12v3"/></svg> <span>AI ready</span></button>
 					
 						<button type="button" role="tab" :class="{ on: tab === 'deploy' }" :aria-selected="tab === 'deploy'" @click="tab = 'deploy'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg> <span>Deploy</span></button>
@@ -590,6 +592,18 @@ your first site.</pre>
 							</div>
 							
 								<div class="tour-shot"><img src="/assets/home/tour/course.jpg" width="1650" height="960" loading="lazy" decoding="async" alt="A&#x20;tutorial&#x20;course&#x20;index&#x20;with&#x20;lessons&#x20;and&#x20;a&#x20;progress&#x20;counter"></div>
+							
+							
+							
+						</div>
+					
+						<div class="tour-panel" role="tabpanel" x-show="tab === 'serve'" x-cloak>
+							<div class="tour-copy">
+								<h3>A live preview that rebuilds only what you changed</h3>
+								<p>bxSites serve rebuilds just the page you edited, in milliseconds, and refreshes your browser. A colored key row gives you rebuild, open, stats and more without leaving the terminal. <a class="tour-more" href="/cli-reference/#serve">Learn more &rarr;</a></p>
+							</div>
+							
+								<div class="tour-shot"><video width="2416" height="1148" poster="/assets/home/tour/serve-banner.png" autoplay muted loop playsinline preload="none" aria-label="bxSites&#x20;serve&#x20;showing&#x20;the&#x20;BXSITES&#x20;banner&#x20;and&#x20;the&#x20;colored&#x20;key&#x20;row"><source src="/assets/home/tour/serve-demo.webm" type="video/webm"><source src="/assets/home/tour/serve-demo.mp4" type="video/mp4"></video></div>
 							
 							
 							
