@@ -1915,6 +1915,10 @@ class {
 	private string function pageSignature( required struct page ) {
 		var copy = duplicate( arguments.page )
 		copy.delete( "body" )
+		// The same file spells its path differently depending on how it was
+		// found (raw directory walk vs a normalized watcher path, backslashes
+		// on Windows) - never front matter.
+		copy.delete( "sourcePath" )
 		return hash( jsonSerialize( copy ) )
 	}
 
