@@ -140,9 +140,27 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 `bxSites serve --port 9191 --host 127.0.0.1`.
 
 Runs in the foreground until interrupted (Ctrl+C). A native BoxLang file
-watcher - not a poll loop - reacts to a saved change immediately, and only
-reconverts the page(s) that actually changed rather than the whole site,
-so the save-and-reload loop stays fast.
+watcher - not a poll loop - reacts to a saved change immediately. A burst of
+saves collapses into one rebuild. Every rebuild re-renders the whole site, but
+a page whose Markdown did not change reuses its last conversion, so only the
+pages you edited are reconverted.
+
+Each rebuild names the file that triggered it. A change to a page prints:
+
+```text
+Change detected: /docs/versions/1.x/guides/setup.md; rebuilding site...
+```
+
+A change that can affect every page - a theme or `.theme/` file, the site
+config, or any file that is not a Markdown page - prints that it was a major
+change and why, and discards the cached conversions before rebuilding:
+
+```text
+Major change detected (non-page file changed): /docs/assets/site.css - full rebuild issued...
+```
+
+The reason is `theme file changed`, `site config changed` or `non-page file
+changed`. Up to five files are listed, then `(+N more)`.
 
 A build that fails never stops `serve`, not even the first one. The terminal
 shows `✖ Build failed: <message>` and `serve` keeps running and watching;

@@ -130,7 +130,31 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 `--port` y `--host` también aceptan valores separados por espacios, por
 ejemplo `bxSites serve --port 9191 --host 127.0.0.1`.
 
-Se ejecuta en primer plano hasta que se interrumpe (Ctrl+C).
+Se ejecuta en primer plano hasta que se interrumpe (Ctrl+C). Un observador
+de archivos nativo de BoxLang - no un bucle de sondeo - reacciona de
+inmediato a un cambio guardado. Una ráfaga de guardados se reduce a una sola
+reconstrucción. Cada reconstrucción vuelve a renderizar todo el sitio, pero
+una página cuyo Markdown no cambió reutiliza su última conversión, así que
+solo se reconvierten las páginas que editaste.
+
+Cada reconstrucción nombra el archivo que la provocó. Un cambio en una página
+imprime:
+
+```text
+Change detected: /docs/versions/1.x/guides/setup.md; rebuilding site...
+```
+
+Un cambio que puede afectar a todas las páginas - un archivo de tema o de
+`.theme/`, la configuración del sitio o cualquier archivo que no sea una
+página Markdown - se anuncia como cambio mayor, con su motivo, y descarta las
+conversiones en caché antes de reconstruir:
+
+```text
+Major change detected (non-page file changed): /docs/assets/site.css - full rebuild issued...
+```
+
+El motivo es `theme file changed`, `site config changed` o `non-page file
+changed`. Se listan hasta cinco archivos, luego `(+N more)`.
 
 Una compilación que falla nunca detiene `serve`, ni siquiera la primera. La
 terminal muestra `✖ Build failed: <mensaje>` y `serve` sigue en ejecución y

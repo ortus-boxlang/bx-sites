@@ -130,7 +130,30 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 `--port` und `--host` akzeptieren auch durch Leerzeichen getrennte Werte,
 zum Beispiel `bxSites serve --port 9191 --host 127.0.0.1`.
 
-Läuft im Vordergrund, bis es unterbrochen wird (Strg+C).
+Läuft im Vordergrund, bis es unterbrochen wird (Strg+C). Ein nativer
+BoxLang-Dateiwatcher - keine Poll-Schleife - reagiert sofort auf eine
+gespeicherte Änderung. Mehrere Speichervorgänge in kurzer Folge ergeben einen
+einzigen Rebuild. Jeder Rebuild rendert die ganze Site neu, aber eine Seite
+mit unverändertem Markdown verwendet ihre letzte Konvertierung wieder, sodass
+nur die bearbeiteten Seiten neu konvertiert werden.
+
+Jeder Rebuild nennt die Datei, die ihn ausgelöst hat. Bei einer Seite:
+
+```text
+Change detected: /docs/versions/1.x/guides/setup.md; rebuilding site...
+```
+
+Eine Änderung, die jede Seite betreffen kann - eine Theme- oder
+`.theme/`-Datei, die Site-Konfiguration oder jede Datei, die keine
+Markdown-Seite ist - wird als Major Change gemeldet, mit Grund, und verwirft
+vor dem Rebuild die zwischengespeicherten Konvertierungen:
+
+```text
+Major change detected (non-page file changed): /docs/assets/site.css - full rebuild issued...
+```
+
+Der Grund ist `theme file changed`, `site config changed` oder `non-page file
+changed`. Bis zu fünf Dateien werden aufgelistet, danach `(+N more)`.
 
 Ein fehlgeschlagener Build beendet `serve` nie, auch nicht der erste. Das
 Terminal zeigt `✖ Build failed: <Meldung>`, und `serve` läuft und überwacht

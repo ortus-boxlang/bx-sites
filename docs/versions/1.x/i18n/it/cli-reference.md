@@ -130,7 +130,30 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 `--port` e `--host` accettano anche valori separati da spazi, ad esempio
 `bxSites serve --port 9191 --host 127.0.0.1`.
 
-Gira in primo piano finché non viene interrotto (Ctrl+C).
+Gira in primo piano finché non viene interrotto (Ctrl+C). Un watcher di file
+nativo di BoxLang - non un ciclo di polling - reagisce subito a una modifica
+salvata. Una raffica di salvataggi si riduce a una sola ricompilazione. Ogni
+ricompilazione rieffettua il rendering di tutto il sito, ma una pagina il cui
+Markdown non è cambiato riusa l'ultima conversione, quindi vengono
+riconvertite solo le pagine che hai modificato.
+
+Ogni ricompilazione indica il file che l'ha causata. Per una pagina:
+
+```text
+Change detected: /docs/versions/1.x/guides/setup.md; rebuilding site...
+```
+
+Una modifica che può riguardare ogni pagina - un file di tema o di `.theme/`,
+la configurazione del sito o qualsiasi file che non sia una pagina Markdown -
+viene segnalata come modifica maggiore, con il motivo, e scarta le conversioni
+in cache prima di ricompilare:
+
+```text
+Major change detected (non-page file changed): /docs/assets/site.css - full rebuild issued...
+```
+
+Il motivo è `theme file changed`, `site config changed` o `non-page file
+changed`. Vengono elencati fino a cinque file, poi `(+N more)`.
 
 Una compilazione che fallisce non ferma mai `serve`, nemmeno la prima. Il
 terminale mostra `✖ Build failed: <messaggio>` e `serve` continua a girare e
