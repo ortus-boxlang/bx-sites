@@ -176,11 +176,24 @@ In un sito con alberi tradotti, la modifica di una pagina aggiorna solo
 l'albero principale e lo segnala; gli alberi tradotti la recepiscono alla
 prossima ricompilazione completa.
 
+<figure>
+<img src="../assets/home/tour/serve-edit.png" width="2416" height="1148" loading="lazy" style="width:100%;height:auto;border-radius:12px" alt="Una pagina ricompilata in 24 ms, poi una ricompilazione completa per un nuovo file CSS">
+<figcaption>Modificare una pagina ricompila in millisecondi; un file che non è una pagina mostra il motivo e ricompila tutto.</figcaption>
+</figure>
+
 ### Tasti durante serve
 
 In un terminale, `serve` disegna una riga di tasti sull'ultima riga e agisce
 nel momento in cui premi un tasto, senza Invio (su Windows, premi Invio dopo il
 tasto). La riga è colorata, sta sotto una riga vuota e viene ridisegnata dopo ogni output per restare in fondo.
+
+<figure>
+<video width="2416" height="1148" poster="../../assets/home/tour/serve-banner.png" controls muted loop playsinline preload="none" style="width:100%;height:auto;border-radius:12px" aria-label="bxSites serve con il banner BXSITES e la riga di tasti colorata">
+<source src="../../assets/home/tour/serve-demo.webm" type="video/webm">
+<source src="../../assets/home/tour/serve-demo.mp4" type="video/mp4">
+</video>
+<figcaption>Il banner e la riga dei tasti, poi una modifica di pagina, le statistiche e una ricompilazione completa.</figcaption>
+</figure>
 
 ```text
  [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
