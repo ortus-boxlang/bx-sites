@@ -1,0 +1,141 @@
+[
+	"index.md",
+	{
+		"title": "Blog",
+		"url": "blog/index.html",
+		"icon": "phosphor-duotone:newspaper"
+	},
+	{
+		"title": "Introduction",
+		"children": [
+			"getting-started.md",
+			{
+				"path": "course/index.md",
+				"children": [
+					"course/01-introduction.md",
+					"course/02-installation.md",
+					"course/03-creating-a-new-site.md",
+					"course/04-content-organization.md",
+					"course/05-page-frontmatter.md",
+					"course/06-markdown-extensions.md",
+					"course/07-content-blocks.md",
+					"course/08-tables.md",
+					"course/09-images-and-icons.md",
+					"course/10-variables-and-magic-functions.md",
+					"course/11-data-files.md",
+					"course/12-loops-and-conditionals.md",
+					"course/13-interactivity-with-alpine.md",
+					"course/14-choosing-a-theme.md",
+					"course/15-search.md",
+					"course/16-openapi-documentation.md",
+					"course/17-blog-versioning-i18n.md",
+					"course/18-redirects-and-site-structure.md",
+					"course/19-plugins-and-cli-providers.md",
+					"course/20-building-deploying-publishing.md"
+				]
+			}
+		]
+	},
+	{
+		"title": "Configuration & Reference",
+		"children": [
+			"configuration.md",
+			"cli-reference.md"
+		]
+	},
+	{
+		"title": "Guides",
+		"children": [
+			"guides/index.md",
+			"guides/markdown.md",
+			"guides/content-blocks.md",
+			"guides/tables.md",
+			"guides/images.md",
+			"guides/icons.md",
+			"guides/data-files.md",
+			"guides/courses.md",
+			"guides/variables-and-functions.md"
+		]
+	},
+	{
+		"title": "Theming",
+		"children": [
+			"guides/themes.md",
+			"guides/theme-import.md",
+			"guides/interactivity.md"
+		]
+	},
+	{
+		"title": "Search & Extensibility",
+		"children": [
+			"guides/search.md",
+			"guides/openapi.md",
+			"guides/plugins.md",
+			"guides/cli-providers.md",
+			"guides/ai-agent-skills.md",
+			"guides/ai-agent-instructions.md",
+			"guides/mcp.md"
+		]
+	},
+	{
+		"title": "Site Structure",
+		"children": [
+			"guides/versioning.md",
+			"guides/redirects.md",
+			"guides/i18n.md",
+			"guides/blog.md"
+		]
+	},
+	{
+		"title": "Migration & Deployment",
+		"children": [
+			"guides/deployment.md",
+			"guides/migrating-from-gitbook.md",
+			"guides/migrating-from-mkdocs.md"
+		]
+	},
+	{
+		"title": "Java Integration",
+		"children": [
+			"guides/gradle-plugin.md",
+			"guides/maven-plugin.md",
+			"guides/java-openapi-example.md",
+			"guides/java-javadoc-example.md",
+			"guides/java-controller-scan-example.md"
+		]
+	},
+	{
+		"title": "BoxLang Integration",
+		"children": [
+			"guides/docbox.md",
+			"guides/coldbox.md",
+			"guides/docbox-example.md",
+			"guides/coldbox-example.md"
+		]
+	},
+	{
+		"title": "Releases",
+		"children": [
+			"releases/policy.md",
+			{
+				"title": "Release History",
+				"path": "releases/index.md",
+				"children": {
+					"glob": "releases/v*.md",
+					"sort": "semver-desc",
+					"badgeLatest": "Latest"
+				}
+			}
+		]
+	},
+	{
+		"title": "Help",
+		"children": [
+			"troubleshooting.md",
+			"contribute.md",
+			"services.md",
+			"about.md",
+			"license.md"
+		]
+	}
+]

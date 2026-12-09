@@ -172,6 +172,9 @@ jobs:
           export URL="${BASE_URL%/}/theme/${THEME}/"
           yq eval -i '.theme.name = strenv(THEME) | .baseURL = strenv(URL)' bxsites.yaml
 
+      - name: Refresh the Release History changelog include
+        run: sed '1,/^----$/d' changelog.md | sed '1{/^$/d}' > docs/versions/1.x/includes/changelog.md
+
       - name: Build the site
         run: boxlang bxSites build
 
@@ -238,6 +241,7 @@ jobs:
           rm -rf site/theme/*/next
 
       - name: On development, keep only next/ once main exists to own the root (deploys everything until then)
+        id: prune-development
         if: github.ref_name == 'development' && steps.detect-main.outputs.exists == 'true'
         run: |
           # Rebuilds site/ to contain *only* the next/ paths (root's own
@@ -256,9 +260,15 @@ jobs:
           done
           rm -rf site
           mv /tmp/next-only site
+          # versions.next is false once the docs publish a single docs/versions/<n>/
+          # tree, so there is no next/ to deploy from development - say so
+          # instead of publishing an empty site/.
+          if [[ -z "$(ls -A site)" ]]; then
+            echo "empty=true" >> "${GITHUB_OUTPUT}"
+          fi
 
       - name: Deploy the pruned site/ tree to GitHub Pages
-        if: github.ref_name == 'development' || github.ref_name == 'main'
+        if: ( github.ref_name == 'development' || github.ref_name == 'main' ) && steps.prune-development.outputs.empty != 'true'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

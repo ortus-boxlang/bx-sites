@@ -3084,6 +3084,24 @@ class extends="testbox.system.BaseSpec" {
 				expect( html.findNoCase( ">About<" ) ).toBeLT( html.findNoCase( "Blog</a>" ) );
 			} );
 
+			it( "leaves a nav.json Blog entry out of locale trees, since the blog is only built for the main tree", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/bxsites.json",
+					'{"name":"Test Site","nav":[{"path":"index.md"},{"title":"Blog","url":"blog/index.html"}],"i18n":{"defaultLocale":{"code":"en","label":"English"},"locales":[{"code":"de","label":"Deutsch"}]}}'
+				);
+				fileWrite( root & "/docs/index.md", "Home" );
+				directoryCreate( root & "/docs/i18n/de", true, true );
+				fileWrite( root & "/docs/i18n/de/index.md", "Startseite" );
+				directoryCreate( root & "/docs/blog/posts", true, true );
+				fileWrite( root & "/docs/blog/posts/hello-world.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "Hello world body." );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "blog/index.html" );
+				expect( fileRead( root & "/site/de/index.html" ) ).notToInclude( "blog/index.html" );
+			} );
+
 			it( "skips the auto-appended ""Blog"" nav entry when a custom nav already places one via an explicit url", function() {
 				var root = newProject();
 				fileWrite(

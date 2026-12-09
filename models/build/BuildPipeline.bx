@@ -1181,6 +1181,13 @@ class {
 		var treeDirectiveBlockProcessor = new "models.build.DirectiveBlockProcessor@bxsites"()
 		var nav = variables.navBuilder.build( pages, arguments.navConfig )
 		nav = variables.pluginLoader.applyOnNav( arguments.plugins, nav, arguments.config )
+		// The blog only exists for the main tree (blogNavUrl is "" for every
+		// locale/version tree, and for a main tree with no posts) - a nav.json
+		// "Blog" entry shared by every tree must not link to a blog/ that
+		// isn't built under this one.
+		if ( !len( arguments.blogNavUrl ) ) {
+			nav = variables.navBuilder.withoutUrl( nav, "blog/index.html" )
+		}
 		// Captured before the synthetic "Blog" nav node (if any) is appended
 		// below, so a regular page's own prev/next chain (assignPrevNext(),
 		// against this tree's own `pages` only) never jumps into the blog -

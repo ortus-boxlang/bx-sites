@@ -67,6 +67,26 @@ class {
 	}
 
 	/**
+	 * Returns `nav` without any entry (at any depth) whose `url` is `url`.
+	 * BuildPipeline.bx uses it to drop a `nav.json` "Blog" entry
+	 * (`url: "blog/index.html"`) from a tree that has no blog of its own - the
+	 * blog is built once, for the main tree, so a locale or version tree
+	 * linking to it would point at a page that doesn't exist there.
+	 *
+	 * @nav A nav tree (build()'s own output)
+	 * @url The `url` value to remove
+	 */
+	array function withoutUrl( required array nav, required string url ) {
+		var target = arguments.url
+		return arguments.nav
+			.filter( node => node.url != target )
+			.map( node => {
+				node.children = withoutUrl( node.children, target )
+				return node
+			} )
+	}
+
+	/**
 	 * Indexes pages by their docs/-relative source path (case-insensitively,
 	 * so a nav.json entry doesn't have to match a source file's exact case)
 	 * for buildFromConfig()'s path lookups.

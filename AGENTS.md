@@ -18,7 +18,12 @@ contracts.
   `models/publish/` contains the bxSites Cloud publisher.
 - `resources/assets/` and `resources/themes/` are packaged runtime resources.
 - `docs/` is this repository's site source, `tests/specs/` contains TestBox
-  specs, and `tests/support/` contains test doubles and fixtures.
+  specs, and `tests/support/` contains test doubles and fixtures. The docs
+  are one authored tree, `docs/versions/1.x/`, published at the site root
+  (`versions.default: "1.x"`, `versions.next: false`); only `blog/`,
+  `assets/`, `data/`, `functions.bxs` and `.overrides/` live directly in
+  `docs/`. A minor release edits that tree in place; only a new major version
+  cuts a new `docs/versions/<name>/` folder.
 - Keep implementation BoxLang-first. Add Java libraries or compiled classes
   only when they are genuinely required as packaged runtime input.
 
@@ -136,10 +141,13 @@ rm -rf "${BOXLANG_HOME}/classes/$(pwd | tr '/' '_')"
 
 ## Documentation And Locales
 
-- Keep `docs/i18n/{de,es,it}/` synchronized with the English documentation
-  tree. Any documentation change under `docs/` needs the equivalent translated
-  update in each locale mirror unless the task explicitly scopes the change to
-  English.
+- Keep `docs/versions/1.x/i18n/{de,es,it}/` synchronized with the English
+  documentation tree in `docs/versions/1.x/`. Any documentation change under
+  `docs/` needs the equivalent translated update in each locale mirror unless
+  the task explicitly scopes the change to English.
+- `docs/versions/1.x/includes/changelog.md` is a copy of `changelog.md` (minus
+  its title) that the Release History page includes; `pages.yml` and
+  `release.yml` refresh it. Update it when you edit `changelog.md`.
 - New examples should use YAML by default and should match the behavior of a
   freshly scaffolded `bxSites new` project.
 - Preserve the distinction between authored source under `docs/` or `src/` and

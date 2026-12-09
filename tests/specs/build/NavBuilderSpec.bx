@@ -295,6 +295,18 @@ class extends="testbox.system.BaseSpec" {
 				expect( crumbs[ 1 ].title ).toBe( "About" );
 			} );
 
+			it( "withoutUrl() removes an entry at any depth by url and keeps the rest", function() {
+				var nav = navBuilder.build(
+					[ page( relativePath = "a.md", title = "A" ), page( relativePath = "b.md", title = "B" ) ],
+					[ "a.md", { title = "Blog", url = "blog/index.html" }, { title = "Group", children = [ { title = "Blog", url = "blog/index.html" }, "b.md" ] } ]
+				);
+
+				var trimmed = navBuilder.withoutUrl( nav, "blog/index.html" );
+
+				expect( trimmed.map( n => n.title ) ).toBe( [ "A", "Group" ] );
+				expect( trimmed[ 2 ].children.map( n => n.title ) ).toBe( [ "B" ] );
+			} );
+
 			describe( "dynamic children { glob, sort, badgeLatest }", function() {
 
 				function releasePages() {
