@@ -16,30 +16,33 @@
  */
 class {
 
-	variables.keyList = [
-		{ key : "r", label : "rebuild" },
-		{ key : "o", label : "open" },
-		{ key : "c", label : "clear" },
-		{ key : "e", label : "errors" },
-		{ key : "s", label : "stats" },
-		{ key : "v", label : "verbose", toggle : "verbose" },
-		{ key : "p", label : "timings", toggle : "profiling" },
-		{ key : "u", label : "url" },
-		{ key : "h", label : "help" },
-		{ key : "q", label : "quit" }
-	]
+	static {
+		/** The keys in display order; `toggle` names the dev server status field shown as on/off. */
+		KEYS = [
+			{ key : "r", label : "rebuild" },
+			{ key : "o", label : "open" },
+			{ key : "c", label : "clear" },
+			{ key : "e", label : "errors" },
+			{ key : "s", label : "stats" },
+			{ key : "v", label : "verbose", toggle : "verbose" },
+			{ key : "p", label : "timings", toggle : "profiling" },
+			{ key : "u", label : "url" },
+			{ key : "h", label : "help" },
+			{ key : "q", label : "quit" }
+		]
 
-	variables.help = {
-		r : "full rebuild with every cache cleared",
-		o : "open the site in your browser",
-		c : "clear the screen",
-		e : "show the last build error again",
-		s : "page count and how long the last build took",
-		v : "toggle stack traces on build errors",
-		p : "toggle per-phase build progress and timings",
-		u : "print the site URL",
-		h : "show this list",
-		q : "stop the server"
+		HELP = {
+			r : "full rebuild with every cache cleared",
+			o : "open the site in your browser",
+			c : "clear the screen",
+			e : "show the last build error again",
+			s : "page count and how long the last build took",
+			v : "toggle stack traces on build errors",
+			p : "toggle per-phase build progress and timings",
+			u : "print the site URL",
+			h : "show this list",
+			q : "stop the server"
+		}
 	}
 
 	variables.quit = false
@@ -86,9 +89,9 @@ class {
 		var dim = variables.codes.DIM.toString()
 		var reset = variables.console.reset()
 		var parts = []
-		var total = variables.keyList.len()
+		var total = static.KEYS.len()
 		for ( var i = 1; i <= total; i++ ) {
-			var entry = variables.keyList[ i ]
+			var entry = static.KEYS[ i ]
 			var label = entry.label
 			if ( entry.keyExists( "toggle" ) ) {
 				label &= " " & ( status[ entry.toggle ] ? "on" : "off" )
@@ -97,7 +100,7 @@ class {
 			if ( plain ) {
 				block = variables.codes.REVERSE.toString() & variables.codes.BOLD.toString()
 			} else {
-				var rgb = entry.key == "q" ? [ 255, 92, 92 ] : gradient( ( i - 1 ) / max( 1, total - 1 ) )
+				var rgb = entry.key == "q" ? [ 255, 92, 92 ] : static.gradient( ( i - 1 ) / max( 1, total - 1 ) )
 				block = esc & "[48;2;" & rgb.toList( ";" ) & "m" & esc & "[38;2;0;0;0m" & variables.codes.BOLD.toString()
 			}
 			parts.append( block & " " & entry.key & " " & reset & " " & label )
@@ -107,7 +110,7 @@ class {
 	}
 
 	/** [ r, g, b ] along the brand gradient, cyan (0) to green (1). */
-	private array function gradient( required numeric t ) {
+	static array function gradient( required numeric t ) {
 		return [ 0, round( 219 + 36 * arguments.t ), round( 255 - 135 * arguments.t ) ]
 	}
 
@@ -138,7 +141,7 @@ class {
 	 */
 	string function handle( required string key ) {
 		var key = lCase( arguments.key )
-		if ( !variables.help.keyExists( key ) ) {
+		if ( !static.HELP.keyExists( key ) ) {
 			return ""
 		}
 		erase()
@@ -184,8 +187,8 @@ class {
 				break
 			case "h":
 				action = "help"
-				for ( var entry in variables.keyList ) {
-					say( "  " & entry.key & "  " & variables.help[ entry.key ] )
+				for ( var entry in static.KEYS ) {
+					say( "  " & entry.key & "  " & static.HELP[ entry.key ] )
 				}
 				break
 			case "q":
@@ -248,10 +251,10 @@ class {
 			return "No build has finished yet."
 		}
 		var ago = round( ( getTickCount() - status.at ) / 1000 )
-		return "Pages: " & status.pageCount & "  |  last " & ( status.kind == "page" ? "page change" : "full build" ) & ": " & formatMs( status.durationMs ) & ", " & ago & "s ago"
+		return "Pages: " & status.pageCount & "  |  last " & ( status.kind == "page" ? "page change" : "full build" ) & ": " & static.formatMs( status.durationMs ) & ", " & ago & "s ago"
 	}
 
-	private string function formatMs( required numeric ms ) {
+	static string function formatMs( required numeric ms ) {
 		return arguments.ms < 1000 ? arguments.ms & "ms" : ( round( arguments.ms / 100 ) / 10 ) & "s"
 	}
 

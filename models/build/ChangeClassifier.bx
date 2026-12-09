@@ -16,8 +16,12 @@
  */
 class {
 
-	variables.noiseExtensions = [ "swp", "swx", "swo", "tmp", "temp", "bak", "orig", "rej", "crswap", "part", "crdownload" ]
-	variables.projectDotFolders = [ ".theme", ".themes", ".overrides" ]
+	static {
+		/** Extensions of files an editor or OS leaves beside the real one. */
+		NOISE_EXTENSIONS = [ "swp", "swx", "swo", "tmp", "temp", "bak", "orig", "rej", "crswap", "part", "crdownload" ]
+		/** Dot folders inside a project that hold real theme input, so they are not "hidden". */
+		PROJECT_DOT_FOLDERS = [ ".theme", ".themes", ".overrides" ]
+	}
 
 	/**
 	 * @path Absolute path from the watcher event
@@ -26,20 +30,20 @@ class {
 	 *
 	 * @return { kind: "ignore"|"page"|"full", reason, clearCache }
 	 */
-	struct function classify( required string path, required string docsDir, string themeDir = "" ) {
+	static struct function classify( required string path, required string docsDir, string themeDir = "" ) {
 		var path = replace( arguments.path, "\", "/", "all" )
 		var docsDir = reReplace( replace( arguments.docsDir, "\", "/", "all" ), "/+$", "" )
 		var themeDir = reReplace( replace( arguments.themeDir, "\", "/", "all" ), "/+$", "" )
 		var name = listLast( path, "/" )
 
-		if ( !len( path ) || isNoise( name ) || directoryExists( path ) ) {
+		if ( !len( path ) || static.isNoise( name ) || directoryExists( path ) ) {
 			return { kind : "ignore", reason : "editor or hidden file", clearCache : false }
 		}
 
 		var segments = listToArray( path, "/" )
 		var inProjectDotFolder = false
 		for ( var segment in segments ) {
-			if ( variables.projectDotFolders.containsNoCase( segment ) ) {
+			if ( static.PROJECT_DOT_FOLDERS.containsNoCase( segment ) ) {
 				inProjectDotFolder = true
 			} else if ( segment.startsWith( "." ) && segment != "." && segment != ".." ) {
 				return { kind : "ignore", reason : "editor or hidden file", clearCache : false }
@@ -67,7 +71,7 @@ class {
 	 * (`.DS_Store`, `.swp`), `name~`, `#name#`, `.#name`, `*.swp|tmp|bak|...`,
 	 * and Vim's all-digits write probe (`4913`).
 	 */
-	private boolean function isNoise( required string name ) {
+	static boolean function isNoise( required string name ) {
 		var name = arguments.name
 		if ( !len( name ) || name.startsWith( "." ) || name.endsWith( "~" ) ) {
 			return true
@@ -76,7 +80,7 @@ class {
 			return true
 		}
 		var ext = listLen( name, "." ) > 1 ? listLast( name, "." ) : ""
-		return len( ext ) && variables.noiseExtensions.containsNoCase( ext )
+		return len( ext ) && static.NOISE_EXTENSIONS.containsNoCase( ext )
 	}
 
 }

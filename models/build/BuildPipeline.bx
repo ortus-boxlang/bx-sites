@@ -254,7 +254,7 @@ class {
 		var mainPages = variables.docsLoader.load( rootDocsDir, config.exclude )
 		var pageSignatures = {}
 		for ( var loadedPage in mainPages ) {
-			pageSignatures[ loadedPage.sourcePath ] = pageSignature( loadedPage )
+			pageSignatures[ loadedPage.sourcePath ] = static.pageSignature( loadedPage )
 		}
 		profile( "setup and main docs load", buildStartedAt )
 		// A `404.md` at the root of whichever tree renders at the site root
@@ -283,7 +283,7 @@ class {
 		var blogPosts = variables.blogDiscoverer.load( docsDir, arguments.includeDrafts )
 		var blogSignatures = {}
 		for ( var loadedPost in blogPosts ) {
-			blogSignatures[ loadedPost.sourcePath ] = pageSignature( loadedPost )
+			blogSignatures[ loadedPost.sourcePath ] = static.pageSignature( loadedPost )
 		}
 		// See variables.blogPostUrlsByPath's own docblock - must be set
 		// before renderDocTree()/convertMarkdown() below ever run, since a
@@ -1762,7 +1762,7 @@ class {
 
 		try {
 			var fresh = variables.docsLoader.loadOne( snap.rootDocsDir, snap.pages[ index ].sourcePath )
-			if ( pageSignature( fresh ) != ( snap.signatures[ snap.pages[ index ].sourcePath ] ?: "" ) ) {
+			if ( static.pageSignature( fresh ) != ( snap.signatures[ snap.pages[ index ].sourcePath ] ?: "" ) ) {
 				return { rebuilt : false, reason : "front matter changed" }
 			}
 
@@ -1853,7 +1853,7 @@ class {
 
 		try {
 			var fresh = variables.blogDiscoverer.loadOne( snap.docsDir, original.sourcePath )
-			if ( pageSignature( fresh ) != ( snap.blogSignatures[ original.sourcePath ] ?: "" ) ) {
+			if ( static.pageSignature( fresh ) != ( snap.blogSignatures[ original.sourcePath ] ?: "" ) ) {
 				return { rebuilt : false, reason : "front matter changed" }
 			}
 
@@ -1900,7 +1900,7 @@ class {
 	 *
 	 * @page A page struct straight from DocsLoader
 	 */
-	private string function pageSignature( required struct page ) {
+	static string function pageSignature( required struct page ) {
 		var copy = duplicate( arguments.page )
 		copy.delete( "body" )
 		// The same file spells its path differently depending on how it was

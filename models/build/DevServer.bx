@@ -42,6 +42,13 @@ class {
 	/** Monotonically increasing version returned by the live-reload endpoint. */
 	property name="buildVersion";
 
+	static {
+		/** The most changed pages the single-page fast path handles in one go; more than this is a full rebuild. */
+		MAX_FAST_PAGES = 5
+		/** How many 300 ms scheduler ticks pass between sweeps for changes the watcher missed (about 4.5 s). */
+		SWEEP_EVERY_TICKS = 15
+	}
+
 	variables.buildPipeline = new "models.build.BuildPipeline@bxsites"()
 	variables.configLoader  = new "models.config.ConfigLoader@bxsites"()
 	variables.sourceDirResolver = new "models.config.SourceDirResolver@bxsites"()
@@ -357,7 +364,7 @@ class {
 		// filled in the same instant on some platforms, a network drive): every few
 		// seconds, compare the content tree with the last snapshot.
 		variables.sweepTicks++
-		if ( !variables.dirty && variables.sweepTicks >= 15 ) {
+		if ( !variables.dirty && variables.sweepTicks >= static.SWEEP_EVERY_TICKS ) {
 			variables.sweepTicks = 0
 			sweepForMissedChanges()
 		}
@@ -437,7 +444,7 @@ class {
 
 		// The fast path: only Markdown pages changed, and the last build was clean.
 		if ( !full && !len( variables.lastError ) && changedPages.len() ) {
-			if ( changedPages.len() > 5 ) {
+			if ( changedPages.len() > static.MAX_FAST_PAGES ) {
 				full = true
 				reason = changedPages.len() & " pages changed"
 			} else {
@@ -461,7 +468,7 @@ class {
 					variables.stats.durationMs = getTickCount() - started
 					variables.stats.kind = "page"
 					variables.stats.at = getTickCount()
-					println( "Page changed: " & describeChanged( changedPages ) & "; rebuilt in " & formatElapsed( getTickCount() - started ) )
+					println( "Page changed: " & describeChanged( changedPages ) & "; rebuilt in " & static.formatElapsed( getTickCount() - started ) )
 					var notes = fastResults.map( r => r.note ).filter( n => len( n ) ).unique()
 					if ( notes.len() ) {
 						println( "  (" & notes.toList( "; " ) & ")" )
@@ -485,7 +492,7 @@ class {
 	 *
 	 * @ms Elapsed milliseconds
 	 */
-	private string function formatElapsed( required numeric ms ) {
+	static string function formatElapsed( required numeric ms ) {
 		return arguments.ms < 1000 ? arguments.ms & "ms" : ( round( arguments.ms / 100 ) / 10 ) & "s"
 	}
 
