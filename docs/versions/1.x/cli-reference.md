@@ -141,26 +141,46 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 
 Runs in the foreground until interrupted (Ctrl+C). A native BoxLang file
 watcher - not a poll loop - reacts to a saved change immediately. A burst of
-saves collapses into one rebuild. Every rebuild re-renders the whole site, but
-a page whose Markdown did not change reuses its last conversion, so only the
-pages you edited are reconverted.
+saves collapses into one rebuild. Editor scratch files (`.swp`, `name~`,
+`4913`, hidden files) are ignored.
 
-Each rebuild names the file that triggered it. A change to a page prints:
+`serve` rebuilds only what a change can affect:
+
+| You change | `serve` does |
+| --- | --- |
+| The body of a Markdown page | Rebuilds that page only, usually in well under a second |
+| The body of a blog post | Rebuilds that post, then refreshes the blog index, archive pages, feeds and search entries |
+| A page's front matter (title, order, tags, hidden, layout, icon, ...) | Full rebuild, because it can change the nav, neighbouring pages, tags and listings |
+| A page is added, renamed or removed | Full rebuild |
+| A page with `::: course` or page-link blocks, or a site that uses plugins or Pagefind search | Full rebuild |
+| A theme, `.theme/` or `.overrides/` file, the site config, or any file that is not a Markdown page (images, CSS, JS, data, `functions.bxs`, includes) | Full rebuild |
+| More than five pages at once (a branch switch, a bulk replace) | Full rebuild |
+
+A page change prints how long it took:
 
 ```text
-Change detected: /docs/versions/1.x/guides/setup.md; rebuilding site...
+Page changed: /docs/versions/1.x/guides/setup.md; rebuilt in 85ms
 ```
 
-A change that can affect every page - a theme or `.theme/` file, the site
-config, or any file that is not a Markdown page - prints that it was a major
-change and why, and discards the cached conversions before rebuilding:
+Anything that needs a full rebuild prints that it was a major change and why,
+naming the file that triggered it:
 
 ```text
 Major change detected (non-page file changed): /docs/assets/site.css - full rebuild issued...
 ```
 
-The reason is `theme file changed`, `site config changed` or `non-page file
-changed`. Up to five files are listed, then `(+N more)`.
+The reason is one of `theme file changed`, `theme asset changed`, `site config
+changed`, `non-page file changed`, `front matter changed`, `not a page of the
+main tree`, `page was removed`, `plugins are configured`, `the Pagefind index
+needs a full build`, `the page uses course or page-link blocks`, `previous
+build failed`, `<N> pages changed`, or `single-page rebuild failed: <message>`.
+Up to five files are listed, then `(+N more)`. A full rebuild still reuses the
+converted Markdown and the social cards of pages that did not change, unless
+the change was to the theme, the config or another non-page file, which
+discards those caches first.
+
+On a site with translated trees, a page change updates the main tree only and
+says so; the translated trees pick it up on the next full rebuild.
 
 A build that fails never stops `serve`, not even the first one. The terminal
 shows `✖ Build failed: <message>` and `serve` keeps running and watching;

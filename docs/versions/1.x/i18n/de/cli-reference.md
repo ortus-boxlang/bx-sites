@@ -133,27 +133,48 @@ zum Beispiel `bxSites serve --port 9191 --host 127.0.0.1`.
 Läuft im Vordergrund, bis es unterbrochen wird (Strg+C). Ein nativer
 BoxLang-Dateiwatcher - keine Poll-Schleife - reagiert sofort auf eine
 gespeicherte Änderung. Mehrere Speichervorgänge in kurzer Folge ergeben einen
-einzigen Rebuild. Jeder Rebuild rendert die ganze Site neu, aber eine Seite
-mit unverändertem Markdown verwendet ihre letzte Konvertierung wieder, sodass
-nur die bearbeiteten Seiten neu konvertiert werden.
+einzigen Rebuild. Editor-Hilfsdateien (`.swp`, `name~`, `4913`, versteckte
+Dateien) werden ignoriert.
 
-Jeder Rebuild nennt die Datei, die ihn ausgelöst hat. Bei einer Seite:
+`serve` baut nur neu, was eine Änderung betreffen kann:
+
+| Sie ändern | `serve` macht |
+| --- | --- |
+| Den Text einer Markdown-Seite | Baut nur diese Seite neu, meist in deutlich unter einer Sekunde |
+| Den Text eines Blogbeitrags | Baut den Beitrag neu und aktualisiert Blog-Index, Archivseiten, Feeds und Sucheinträge |
+| Das Front Matter einer Seite (Titel, Reihenfolge, Tags, hidden, Layout, Icon, ...) | Vollständiger Rebuild, da es Navigation, Nachbarseiten, Tags und Listen verändern kann |
+| Eine Seite wird hinzugefügt, umbenannt oder entfernt | Vollständiger Rebuild |
+| Eine Seite mit `::: course`- oder Seitenlink-Blöcken, oder eine Site mit Plugins oder Pagefind-Suche | Vollständiger Rebuild |
+| Eine Theme-, `.theme/`- oder `.overrides/`-Datei, die Site-Konfiguration oder jede Datei, die keine Markdown-Seite ist (Bilder, CSS, JS, Daten, `functions.bxs`, Includes) | Vollständiger Rebuild |
+| Mehr als fünf Seiten gleichzeitig (Branch-Wechsel, Massenersetzung) | Vollständiger Rebuild |
+
+Eine Seitenänderung meldet, wie lange sie gedauert hat:
 
 ```text
-Change detected: /docs/versions/1.x/guides/setup.md; rebuilding site...
+Page changed: /docs/versions/1.x/guides/setup.md; rebuilt in 85ms
 ```
 
-Eine Änderung, die jede Seite betreffen kann - eine Theme- oder
-`.theme/`-Datei, die Site-Konfiguration oder jede Datei, die keine
-Markdown-Seite ist - wird als Major Change gemeldet, mit Grund, und verwirft
-vor dem Rebuild die zwischengespeicherten Konvertierungen:
+Alles, was einen vollständigen Rebuild braucht, wird als Major Change gemeldet,
+mit Grund und der Datei, die ihn ausgelöst hat:
 
 ```text
 Major change detected (non-page file changed): /docs/assets/site.css - full rebuild issued...
 ```
 
-Der Grund ist `theme file changed`, `site config changed` oder `non-page file
-changed`. Bis zu fünf Dateien werden aufgelistet, danach `(+N more)`.
+Der Grund ist einer von `theme file changed`, `theme asset changed`, `site
+config changed`, `non-page file changed`, `front matter changed`, `not a page
+of the main tree`, `page was removed`, `plugins are configured`, `the
+Pagefind index needs a full build`, `the page uses course or page-link
+blocks`, `previous build failed`, `<N> pages changed` oder `single-page
+rebuild failed: <Meldung>`. Bis zu fünf Dateien werden aufgelistet, danach
+`(+N more)`. Auch ein vollständiger Rebuild verwendet die konvertierten
+Markdown-Inhalte und Social Cards unveränderter Seiten wieder, außer bei einer
+Änderung an Theme, Konfiguration oder einer anderen Nicht-Seiten-Datei, die
+diese Caches zuvor verwirft.
+
+Bei einer Site mit übersetzten Bäumen aktualisiert eine Seitenänderung nur den
+Hauptbaum und weist darauf hin; die übersetzten Bäume übernehmen sie beim
+nächsten vollständigen Rebuild.
 
 Ein fehlgeschlagener Build beendet `serve` nie, auch nicht der erste. Das
 Terminal zeigt `✖ Build failed: <Meldung>`, und `serve` läuft und überwacht

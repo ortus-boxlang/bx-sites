@@ -153,6 +153,70 @@ class extends="testbox.system.BaseSpec" {
 				devServer.stopWatching();
 			} );
 
+			describe( "single-page fast path", function() {
+
+				private function twoPageProject() {
+					var root = newProject();
+					fileWrite( root & "/docs/other.md", "Other page" );
+					return root;
+				}
+
+				private function waitForVersion( required numeric version ) {
+					var deadline = getTickCount() + 8000;
+					while ( devServer.getBuildVersion() < arguments.version && getTickCount() < deadline ) {
+						sleep( 100 );
+					}
+				}
+
+				it( "rebuilds only the edited page when just its body changed", function() {
+					var root = twoPageProject();
+					devServer.start( root, 0, "127.0.0.1" );
+					devServer.startWatching();
+					fileWrite( root & "/site/other/index.html", "SENTINEL" );
+
+					fileWrite( root & "/docs/index.md", "Edited body" );
+					waitForVersion( 2 );
+
+					expect( devServer.getBuildVersion() ).toBeGTE( 2 );
+					expect( fileRead( root & "/site/index.html" ) ).toInclude( "<p>Edited body</p>" );
+					expect( fileRead( root & "/site/index.html" ) ).toInclude( "__bxsites-live-reload.js" );
+					expect( fileRead( root & "/site/other/index.html" ) ).toBe( "SENTINEL" );
+
+					devServer.stopWatching();
+				} );
+
+				it( "runs a full rebuild when a page's front matter changed", function() {
+					var root = twoPageProject();
+					devServer.start( root, 0, "127.0.0.1" );
+					devServer.startWatching();
+					fileWrite( root & "/site/other/index.html", "SENTINEL" );
+
+					fileWrite( root & "/docs/index.md", "---" & char( 10 ) & "title: Renamed Home" & char( 10 ) & "---" & char( 10 ) & "Body" );
+					waitForVersion( 2 );
+
+					expect( devServer.getBuildVersion() ).toBeGTE( 2 );
+					expect( fileRead( root & "/site/other/index.html" ) ).notToBe( "SENTINEL" );
+
+					devServer.stopWatching();
+				} );
+
+				it( "ignores an editor scratch file: no rebuild, no version bump", function() {
+					var root = twoPageProject();
+					devServer.start( root, 0, "127.0.0.1" );
+					devServer.startWatching();
+
+					fileWrite( root & "/docs/.index.md.swp", "vim scratch" );
+					fileWrite( root & "/docs/index.md~", "backup" );
+					fileWrite( root & "/docs/4913", "" );
+					sleep( 1500 );
+
+					expect( devServer.getBuildVersion() ).toBe( 1 );
+
+					devServer.stopWatching();
+				} );
+
+			} );
+
 			it( "startWatching() rebuilds for the LAST of several saves made in quick succession, not just the first", function() {
 				var root = newProject();
 				devServer.start( root, 0, "127.0.0.1" );

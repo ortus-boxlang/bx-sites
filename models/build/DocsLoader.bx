@@ -77,6 +77,20 @@ class {
 	}
 
 	/**
+	 * Loads a single page the same way load() would - for a caller that only
+	 * needs to re-read the one file that changed (BuildPipeline.rebuildPage()).
+	 *
+	 * @docsDir Absolute path to the tree's docs directory the page belongs to
+	 * @filePath Absolute path to the .md file
+	 *
+	 * @return The same page struct load() returns for that file
+	 */
+	struct function loadOne( required string docsDir, required string filePath ) {
+		var dir = variables.pathRelativizer.normalize( arguments.docsDir ).reReplace( "[\\\/]+$", "" )
+		return loadFile( dir, variables.pathRelativizer.normalize( arguments.filePath ) )
+	}
+
+	/**
 	 * Reads one `.md` file, splits its frontmatter from its body, and
 	 * derives its `urlPath` (folder-relative, `index.md` mapped to the
 	 * folder itself) and title (frontmatter, else the filename).

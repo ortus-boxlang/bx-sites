@@ -57,6 +57,9 @@ class {
 	variables.needsCacheClear = false
 	variables.changedPaths  = []
 	variables.fullRebuildReason = ""
+	variables.changedPages = []
+	variables.fullRebuild = false
+	variables.changeClassifier = new "models.build.ChangeClassifier@bxsites"()
 	variables.watchedDocsDir = ""
 	variables.watchedThemeDir = ""
 	variables.configPath    = ""
@@ -97,6 +100,7 @@ class {
 
 		println( "Building site for serve..." )
 		variables.buildPipeline.setProfiling( true )
+		variables.buildPipeline.setCacheOgCards( true )
 		// A first build that fails does not stop serve: the error is shown (terminal and
 		// browser) and the watcher picks up the fix.
 		if ( rebuild() ) {
@@ -226,35 +230,28 @@ class {
 	/**
 	 * `startWatching()`'s own watcher listener - never rebuilds directly
 	 * (a burst of rapid saves would otherwise trigger one rebuild per
-	 * event); only records that *something* changed, and - unless the
-	 * change was a single page's own markdown under docs/ (BuildPipeline.bx's
-	 * per-page content cache already handles that case correctly on its
-	 * own via that file's own changed mtime) - that the dev cache needs a
-	 * full clear, since a theme change isn't reflected in any one page's
-	 * own source mtime. `onSchedulerTick()` is what actually rebuilds.
+	 * event); only records what changed. ChangeClassifier.bx sorts each
+	 * event into ignore (editor scratch files), page (a Markdown file,
+	 * eligible for the single-page fast path) or full (anything else).
+	 * `onSchedulerTick()` is what actually rebuilds.
 	 *
 	 * @event { kind, path } - see BoxLang's own watcherNew() docs
 	 */
 	private void function onWatchEvent( required struct event ) {
 		var path = variables.pathRelativizer.normalize( arguments.event.path ?: "" )
-		var isPageEdit = len( path ) && path.startsWith( variables.watchedDocsDir ) && path.reFindNoCase( "\.md$" )
-		if ( len( path ) ) {
-			variables.changedPaths.append( path )
+		var change = variables.changeClassifier.classify( path, variables.watchedDocsDir, variables.watchedThemeDir )
+		if ( change.kind == "ignore" ) {
+			return
 		}
-		if ( !isPageEdit && len( variables.watchedThemeDir ) && path.startsWith( variables.watchedThemeDir ) ) {
-			// The built-in theme's shared assets live under resources/assets/,
-			// sibling to resources/themes/ - a change there only affects pages
-			// that actually include those templates, so the per-page content
-			// cache (keyed on each page's own source mtime) stays valid and we
-			// can rebuild without clearing it, just like a single-page edit.
-			var inSharedAssets = path.contains( "/resources/assets/" )
-			if ( !inSharedAssets ) {
+		variables.changedPaths.append( path )
+		if ( change.kind == "page" ) {
+			variables.changedPages.append( path )
+		} else {
+			variables.fullRebuild = true
+			variables.fullRebuildReason = change.reason
+			if ( change.clearCache ) {
 				variables.needsCacheClear = true
-				variables.fullRebuildReason = "theme file changed"
 			}
-		} else if ( !isPageEdit ) {
-			variables.needsCacheClear = true
-			variables.fullRebuildReason = "non-page file changed"
 		}
 		variables.dirty = true
 	}
@@ -297,6 +294,7 @@ class {
 				variables.lastConfigMtime = configMtime
 				variables.changedPaths.append( variables.configPath )
 				variables.fullRebuildReason = "site config changed"
+				variables.fullRebuild = true
 				variables.needsCacheClear = true
 				variables.dirty = true
 			}
@@ -308,24 +306,80 @@ class {
 		variables.dirty = false
 		var shouldClearCache = variables.needsCacheClear
 		variables.needsCacheClear = false
+		var full = variables.fullRebuild
+		variables.fullRebuild = false
 		if ( shouldClearCache ) {
 			variables.buildPipeline.clearDevCache()
 		}
 		var changed = variables.changedPaths.unique()
 		variables.changedPaths = []
-		var shown = changed.slice( 1, min( 5, changed.len() ) ).map( c => c.replace( variables.projectRoot, "" ) ).toList( ", " )
-		if ( changed.len() > 5 ) {
-			shown &= " (+" & ( changed.len() - 5 ) & " more)"
-		}
-		if ( shouldClearCache ) {
-			println( "Major change detected (" & variables.fullRebuildReason & "): " & shown & " - full rebuild issued..." )
-		} else {
-			println( "Change detected: " & shown & "; rebuilding site..." )
-		}
+		var changedPages = variables.changedPages.unique()
+		variables.changedPages = []
+		var reason = variables.fullRebuildReason
 		variables.fullRebuildReason = ""
+
+		// The fast path: only Markdown pages changed, and the last build was clean.
+		if ( !full && !len( variables.lastError ) && changedPages.len() ) {
+			if ( changedPages.len() > 5 ) {
+				full = true
+				reason = changedPages.len() & " pages changed"
+			} else {
+				var started = getTickCount()
+				var fastResults = []
+				for ( var pagePath in changedPages ) {
+					var result = variables.buildPipeline.rebuildPage( variables.projectRoot, pagePath )
+					if ( !result.rebuilt ) {
+						full = true
+						reason = result.reason
+						break
+					}
+					fastResults.append( result )
+				}
+				if ( !full ) {
+					for ( var result in fastResults ) {
+						injectLiveReloadInto( result.file )
+					}
+					variables.fileFingerprint = currentFingerprint()
+					variables.buildVersion++
+					println( "Page changed: " & describeChanged( changedPages ) & "; rebuilt in " & formatElapsed( getTickCount() - started ) )
+					var notes = fastResults.map( r => r.note ).filter( n => len( n ) ).unique()
+					if ( notes.len() ) {
+						println( "  (" & notes.toList( "; " ) & ")" )
+					}
+					return
+				}
+			}
+		} else if ( !full ) {
+			full = true
+			reason = len( variables.lastError ) ? "previous build failed" : "no page change to apply"
+		}
+
+		println( "Major change detected (" & reason & "): " & describeChanged( changed ) & " - full rebuild issued..." )
 		if ( rebuild() ) {
 			println( "✔ Site rebuilt; live-reload clients will refresh." )
 		}
+	}
+
+	/**
+	 * "85ms" under a second, "1.4s" above.
+	 *
+	 * @ms Elapsed milliseconds
+	 */
+	private string function formatElapsed( required numeric ms ) {
+		return arguments.ms < 1000 ? arguments.ms & "ms" : ( round( arguments.ms / 100 ) / 10 ) & "s"
+	}
+
+	/**
+	 * Up to five project-relative paths for a console line, then `(+N more)`.
+	 *
+	 * @paths Absolute changed paths
+	 */
+	private string function describeChanged( required array paths ) {
+		var shown = arguments.paths.slice( 1, min( 5, arguments.paths.len() ) ).map( c => c.replace( variables.projectRoot, "" ) ).toList( ", " )
+		if ( arguments.paths.len() > 5 ) {
+			shown &= " (+" & ( arguments.paths.len() - 5 ) & " more)"
+		}
+		return shown
 	}
 
 	/**
@@ -425,12 +479,20 @@ class {
 		var siteDir = variables.projectRoot & "/site"
 		fileWrite( siteDir & "/__bxsites-live-reload.js", liveReloadScript() )
 
-		var scriptTag = '<script src="/__bxsites-live-reload.js"></script></body>'
 		for ( var path in directoryList( siteDir, true, "path", "*.html" ) ) {
-			var html = fileRead( path )
-			if ( html.findNoCase( "</body>" ) ) {
-				fileWrite( path, html.reReplaceNoCase( "</body>", scriptTag, "one" ) )
-			}
+			injectLiveReloadInto( path )
+		}
+	}
+
+	/**
+	 * Adds the live-reload script tag to one built HTML file.
+	 *
+	 * @path Absolute path of an HTML file under `site/`
+	 */
+	private void function injectLiveReloadInto( required string path ) {
+		var html = fileRead( arguments.path )
+		if ( html.findNoCase( "</body>" ) ) {
+			fileWrite( arguments.path, html.reReplaceNoCase( "</body>", '<script src="/__bxsites-live-reload.js"></script></body>', "one" ) )
 		}
 	}
 

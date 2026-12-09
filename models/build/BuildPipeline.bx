@@ -8,6 +8,8 @@ class {
 
 	/** Enables optional phase timing for focused build investigations. */
 	property name="profiling";
+	// serve turns this on: keep rendered social cards between rebuilds (see assignOgImages())
+	property name="cacheOgCards" type="boolean" default="false";
 	/** Markdown renderer used to convert source content into HTML. */
 	property name="markdownRenderer";
 	/** Pagefind indexer used when the configured search provider is pagefind. */
@@ -67,6 +69,9 @@ class {
 	variables.blogBuilder = new "models.build.BlogBuilder@bxsites"()
 	variables.blogFeedGenerator = new "models.build.BlogFeedGenerator@bxsites"()
 	variables.pageCache = new "models.build.BuildCache@bxsites"()
+	variables.ogCardCache = new "models.build.BuildCache@bxsites"()
+	// What the last build() produced, kept so rebuildPage() can update one page of the main tree in place
+	variables.lastBuild = {}
 	// The first tree's own already-written assets/ directory in the
 	// current build() call, once copyAssets() has run for real once -
 	// every later tree hardlinks from here instead of re-copying
@@ -91,6 +96,7 @@ class {
 	variables.pluginsOverride = []
 	variables.hasPluginsOverride = false
 	variables.profiling = false
+	variables.cacheOgCards = false
 	variables.profileTimings = []
 	variables.profileLastAt = 0
 
@@ -144,6 +150,7 @@ class {
 		var buildStartedAt = getTickCount()
 		variables.profileTimings = []
 		variables.profileLastAt = buildStartedAt
+		variables.lastBuild = {}
 		variables.canonicalAssetsDir = ""
 		variables.lastHardlinkError = ""
 
@@ -245,6 +252,10 @@ class {
 		// Resolve the navigation configuration for the root documentation directory.
 		var navConfig = resolveExplicitNav( rootDocsDir, config.nav )
 		var mainPages = variables.docsLoader.load( rootDocsDir, config.exclude )
+		var pageSignatures = {}
+		for ( var loadedPage in mainPages ) {
+			pageSignatures[ loadedPage.sourcePath ] = pageSignature( loadedPage )
+		}
 		profile( "setup and main docs load", buildStartedAt )
 		// A `404.md` at the root of whichever tree renders at the site root
 		// is the custom-404 convention (write404Page()'s own docblock) -
@@ -270,6 +281,10 @@ class {
 		// the tags page/sitemap/llms.txt/search index, all of which fold
 		// blog posts in too.
 		var blogPosts = variables.blogDiscoverer.load( docsDir, arguments.includeDrafts )
+		var blogSignatures = {}
+		for ( var loadedPost in blogPosts ) {
+			blogSignatures[ loadedPost.sourcePath ] = pageSignature( loadedPost )
+		}
 		// See variables.blogPostUrlsByPath's own docblock - must be set
 		// before renderDocTree()/convertMarkdown() below ever run, since a
 		// page in ANY tree (not just another blog post) might link to one.
@@ -756,6 +771,8 @@ class {
 
 		// Collect all tag pages from the main result.
 		var tagsPages = mainResult.pages
+		var blogAuthors = {}
+		var blogResult = { posts : [], indexPages : [], categories : [] }
 		if ( blogPosts.len() ) {
 			progress( "Building blog (#blogPosts.len()# post(s))" )
 			// A featured image (frontmatter `image`) becomes a post's own
@@ -781,8 +798,8 @@ class {
 			assignIconHtml( blogPosts, docsDir )
 			variables.implicitLayouts.apply( blogPosts, config.layouts ?: [] )
 
-			var blogAuthors = variables.blogAuthorsLoader.load( docsDir )
-			var blogResult = variables.blogBuilder.build( blogPosts, blogAuthors, config.blog.postsPerPage, urls.basePath, imageManifest )
+			blogAuthors = variables.blogAuthorsLoader.load( docsDir )
+			blogResult = variables.blogBuilder.build( blogPosts, blogAuthors, config.blog.postsPerPage, urls.basePath, imageManifest )
 
 			for ( var post in blogResult.posts ) {
 				writeRenderedPage( post, mainResult.nav, config, themeDir, siteDir, urls.basePath, versions, locales, defaultLocaleCode, defaultLocaleDir, siteOrigin, functions, rootVersionLabel, data, "", "blog-page" )
@@ -854,6 +871,35 @@ class {
 
 		variables.pluginLoader.applyOnBuildComplete( plugins, siteDir, config )
 		profile( "build complete", buildStartedAt )
+
+		variables.lastBuild = {
+			root              : root,
+			rootDocsDir       : rootDocsDir,
+			config            : config,
+			plugins           : plugins,
+			themeDir          : themeDir,
+			siteDir           : siteDir,
+			basePath          : urls.basePath,
+			versions          : versions,
+			versionLabel      : rootVersionLabel,
+			locales           : locales,
+			defaultLocaleCode : defaultLocaleCode,
+			defaultLocaleDir  : defaultLocaleDir,
+			imageManifest     : imageManifest,
+			functions         : functions,
+			data              : data,
+			siteOrigin        : siteOrigin,
+			pages             : mainResult.pages,
+			nav               : mainResult.nav,
+			blogPosts         : blogPosts.len() ? tagsPages.slice( mainResult.pages.len() + 1 ) : [],
+			blogInputs        : blogPosts,
+			blogAuthors       : blogAuthors,
+			blogResult        : blogResult,
+			docsDir           : docsDir,
+			absoluteUrl       : urls.absolute,
+			signatures        : pageSignatures,
+			blogSignatures    : blogSignatures
+		}
 
 		return {
 			siteDir   : siteDir,
@@ -1667,6 +1713,212 @@ class {
 	}
 
 	/**
+	 * serve's fast path: re-renders ONE page of the main tree after its
+	 * markdown body changed, writing only that page (plus its markdown copy,
+	 * social card and the search/MCP indexes) into the existing `site/`
+	 * instead of wiping and rebuilding everything.
+	 *
+	 * Only a body edit qualifies. Anything that could change another page's
+	 * output (front matter: title, order, tags, hidden, layout, icon, ...) or
+	 * that this path does not model (plugins, Pagefind, course or page-link
+	 * blocks, a page outside the main tree, a deleted file) makes it return
+	 * `rebuilt: false` with a `reason`, and the caller runs a full build().
+	 *
+	 * @projectRoot The project root last passed to build()
+	 * @changedPath Absolute path of the changed `.md` file
+	 *
+	 * @return { rebuilt, reason } when it did not apply, or { rebuilt, urlPath, file, note } after writing the page
+	 */
+	struct function rebuildPage( required string projectRoot, required string changedPath ) {
+		var snap = variables.lastBuild
+		if ( snap.isEmpty() || snap.root != normalizeRoot( arguments.projectRoot ) ) {
+			return { rebuilt : false, reason : "no earlier build to update" }
+		}
+		var wanted = replace( arguments.changedPath, "\\", "/", "all" )
+		var index = 0
+		for ( var i = 1; i <= snap.pages.len(); i++ ) {
+			if ( replace( snap.pages[ i ].sourcePath, "\\", "/", "all" ) == wanted ) {
+				index = i
+				break
+			}
+		}
+		if ( !index ) {
+			for ( var j = 1; j <= snap.blogInputs.len(); j++ ) {
+				if ( replace( snap.blogInputs[ j ].sourcePath, "\\", "/", "all" ) == wanted ) {
+					return rebuildBlogPost( snap, j )
+				}
+			}
+			return { rebuilt : false, reason : "not a page of the main tree" }
+		}
+		if ( !fileExists( snap.pages[ index ].sourcePath ) ) {
+			return { rebuilt : false, reason : "page was removed" }
+		}
+		if ( snap.plugins.len() ) {
+			return { rebuilt : false, reason : "plugins are configured" }
+		}
+		if ( snap.config.search && variables.searchProviderRegistry.usesPagefind( snap.config.searchProvider.provider ) ) {
+			return { rebuilt : false, reason : "the Pagefind index needs a full build" }
+		}
+
+		try {
+			var fresh = variables.docsLoader.loadOne( snap.rootDocsDir, snap.pages[ index ].sourcePath )
+			if ( pageSignature( fresh ) != ( snap.signatures[ snap.pages[ index ].sourcePath ] ?: "" ) ) {
+				return { rebuilt : false, reason : "front matter changed" }
+			}
+
+			var page = duplicate( snap.pages[ index ] )
+			// Reset every field a post-pass derives from the body, so the same
+			// passes below recompute it from the new body.
+			page.body        = fresh.body
+			page.description = fresh.description
+			page.ogImage     = fresh.ogImage
+			page.layout      = fresh.layout
+			var one = [ page ]
+
+			convertMarkdown(
+				one, snap.config, snap.plugins, snap.basePath, snap.rootDocsDir, snap.imageManifest, snap.functions,
+				snap.nav, snap.versions, snap.versionLabel, snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir,
+				snap.data, new "models.build.DirectiveBlockProcessor@bxsites"()
+			)
+			if ( findNoCase( "data-bxsites-course-index", page.contentHtml ) || findNoCase( "data-bxsites-page-link", page.contentHtml ) ) {
+				return { rebuilt : false, reason : "the page uses course or page-link blocks" }
+			}
+
+			assignTableOfContents( one )
+			assignDescriptions( one )
+			assignOgImages( one, snap.config, snap.siteDir, snap.rootDocsDir )
+			assignMarkdownUrl( one )
+			assignIconHtml( one, snap.rootDocsDir )
+			variables.implicitLayouts.apply( one, snap.config.layouts ?: [] )
+
+			page.canonicalUrl = canonicalUrlFor( page.urlPath, snap.basePath, snap.siteOrigin )
+			var html = variables.themeRenderer.renderPage(
+				page, snap.nav, snap.config, snap.themeDir, snap.basePath, snap.versions, snap.versionLabel,
+				snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.functions, snap.data, page.layout
+			)
+			var outputPath = snap.siteDir & "/" & page.urlPath
+			directoryCreate( getDirectoryFromPath( outputPath ), true, true )
+			fileWrite( outputPath, html )
+			if ( len( snap.config.baseURL ?: "" ) && ( page.updatesFeedEntries ?: [] ).len() ) {
+				var absoluteUrl = variables.baseUrlResolver.resolve( snap.config.baseURL ).absolute
+				if ( len( absoluteUrl ) ) {
+					fileWrite( getDirectoryFromPath( outputPath ) & "/feed.xml", variables.updatesFeedGenerator.build( page.updatesFeedEntries, page, snap.config.name, absoluteUrl ) )
+				}
+			}
+			variables.markdownPublisher.publish( one, snap.siteDir )
+
+			snap.pages[ index ] = page
+			var indexed = snap.pages
+			if ( snap.blogPosts.len() ) {
+				indexed = duplicate( snap.pages )
+				indexed.append( snap.blogPosts, true )
+			}
+			if ( searchNeedsLocalIndex( snap.config ) ) {
+				writeSearchIndex( indexed, snap.siteDir, snap.plugins, snap.config )
+			}
+			writeMcpIndex( indexed, snap.siteDir, snap.config, snap.nav )
+
+			return {
+				rebuilt : true,
+				urlPath : page.urlPath,
+				file    : outputPath,
+				note    : snap.locales.len() > 1 ? "translated trees refresh on the next full rebuild" : ""
+			}
+		} catch ( any e ) {
+			return { rebuilt : false, reason : "single-page rebuild failed: " & ( e.message ?: "unknown error" ) }
+		}
+	}
+
+	/**
+	 * rebuildPage()'s blog branch: re-renders the edited post, then refreshes
+	 * what summarises it (blog index and archive pages, feeds, search and MCP
+	 * indexes) - a controlled refresh, since a listing shows each post's
+	 * excerpt. Same eligibility rule as a docs page: body edits only.
+	 *
+	 * @snap variables.lastBuild
+	 * @index Position of the post in snap.blogInputs
+	 */
+	private struct function rebuildBlogPost( required struct snap, required numeric index ) {
+		var snap = arguments.snap
+		var original = snap.blogInputs[ arguments.index ]
+		if ( !fileExists( original.sourcePath ) ) {
+			return { rebuilt : false, reason : "post was removed" }
+		}
+		if ( snap.plugins.len() ) {
+			return { rebuilt : false, reason : "plugins are configured" }
+		}
+		if ( snap.config.search && variables.searchProviderRegistry.usesPagefind( snap.config.searchProvider.provider ) ) {
+			return { rebuilt : false, reason : "the Pagefind index needs a full build" }
+		}
+
+		try {
+			var fresh = variables.blogDiscoverer.loadOne( snap.docsDir, original.sourcePath )
+			if ( pageSignature( fresh ) != ( snap.blogSignatures[ original.sourcePath ] ?: "" ) ) {
+				return { rebuilt : false, reason : "front matter changed" }
+			}
+
+			var post = duplicate( original )
+			post.body    = fresh.body
+			post.ogImage = len( trim( fresh.ogImage ) ) ? fresh.ogImage : fresh.image
+			var one = [ post ]
+			convertMarkdown(
+				one, snap.config, snap.plugins, snap.basePath, snap.docsDir, snap.imageManifest, snap.functions,
+				snap.nav, snap.versions, snap.versionLabel, snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.data
+			)
+			assignTableOfContents( one )
+			assignOgImages( one, snap.config, snap.siteDir, snap.docsDir )
+			assignMarkdownUrl( one )
+			assignIconHtml( one, snap.docsDir )
+			variables.implicitLayouts.apply( one, snap.config.layouts ?: [] )
+			snap.blogInputs[ arguments.index ] = post
+
+			var result = variables.blogBuilder.build( snap.blogInputs, snap.blogAuthors, snap.config.blog.postsPerPage, snap.basePath, snap.imageManifest )
+			var written = ""
+			for ( var enriched in result.posts ) {
+				if ( enriched.sourcePath == post.sourcePath ) {
+					writeRenderedPage( enriched, snap.nav, snap.config, snap.themeDir, snap.siteDir, snap.basePath, snap.versions, snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.siteOrigin, snap.functions, snap.versionLabel, snap.data, "", "blog-page" )
+					variables.markdownPublisher.publish( [ enriched ], snap.siteDir )
+					written = snap.siteDir & "/" & enriched.urlPath
+				}
+			}
+			for ( var indexPage in result.indexPages ) {
+				writeRenderedPage( indexPage, snap.nav, snap.config, snap.themeDir, snap.siteDir, snap.basePath, snap.versions, snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.siteOrigin, snap.functions, snap.versionLabel, snap.data, "blog", "" )
+			}
+			if ( len( snap.absoluteUrl ) && snap.config.blog.feed ) {
+				fileWrite( snap.siteDir & "/blog/feed.xml", variables.blogFeedGenerator.build( result.posts, snap.config.name, snap.absoluteUrl, "", snap.config.blog.feedLimit ) )
+				for ( var category in result.categories ) {
+					fileWrite( snap.siteDir & "/blog/category/" & category.slug & "/feed.xml", variables.blogFeedGenerator.build( result.posts, snap.config.name, snap.absoluteUrl, category.name, snap.config.blog.feedLimit ) )
+				}
+			}
+
+			snap.blogResult = result
+			snap.blogPosts = result.posts
+			var indexed = duplicate( snap.pages )
+			indexed.append( result.posts, true )
+			if ( searchNeedsLocalIndex( snap.config ) ) {
+				writeSearchIndex( indexed, snap.siteDir, snap.plugins, snap.config )
+			}
+			writeMcpIndex( indexed, snap.siteDir, snap.config, snap.nav )
+
+			return { rebuilt : true, urlPath : post.urlPath, file : written, note : "blog index and feeds refreshed" }
+		} catch ( any e ) {
+			return { rebuilt : false, reason : "single-page rebuild failed: " & ( e.message ?: "unknown error" ) }
+		}
+	}
+
+	/**
+	 * A fingerprint of everything a page's loader read except its body, so
+	 * two loads of one file compare equal exactly when only the body moved.
+	 *
+	 * @page A page struct straight from DocsLoader
+	 */
+	private string function pageSignature( required struct page ) {
+		var copy = duplicate( arguments.page )
+		copy.delete( "body" )
+		return hash( jsonSerialize( copy ) )
+	}
+
+	/**
 	 * Discards every cached page conversion (see convertMarkdown()'s own
 	 * docblock) - DevServer.bx calls this whenever a watched change isn't a
 	 * single page's own markdown (bxsites.json, a theme override, a
@@ -1675,6 +1927,7 @@ class {
 	 */
 	void function clearDevCache() {
 		variables.pageCache.clear()
+		variables.ogCardCache.clear()
 		variables.searchIndexer.clearCache()
 		variables.mcpIndexer.clearCache()
 	}
@@ -1959,7 +2212,21 @@ class {
 			if ( showSection && listLen( pagePath, "/" ) > 1 ) {
 				pageOptions.section = humanizeOgSection( listFirst( pagePath, "/" ) )
 			}
-			variables.socialCardGenerator.generate( page.title, arguments.config.name, outputPath, pageOptions )
+			// A card is a pure function of its inputs, so serve's repeated
+			// in-process rebuilds reuse the rendered PNG (the build wipes
+			// site/ each time) instead of redrawing every card - the single
+			// most expensive step of a warm rebuild. clearDevCache() drops
+			// it with every other dev cache.
+			var cardKey = "og:" & hash( jsonSerialize( [ page.title, arguments.config.name, pageOptions ] ) )
+			var cachedCard = variables.cacheOgCards ? variables.ogCardCache.get( cardKey, 0 ) : {}
+			if ( !cachedCard.isEmpty() && cachedCard.keyExists( "bytes" ) ) {
+				fileWrite( outputPath, cachedCard.bytes )
+			} else {
+				variables.socialCardGenerator.generate( page.title, arguments.config.name, outputPath, pageOptions )
+				if ( variables.cacheOgCards && fileExists( outputPath ) ) {
+					variables.ogCardCache.set( cardKey, 0, { bytes : fileReadBinary( outputPath ) } )
+				}
+			}
 			page.ogImage = relativePath
 		}
 	}

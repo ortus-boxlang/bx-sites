@@ -76,6 +76,17 @@ class {
 	}
 
 	/**
+	 * Loads one post the same way load() would, for a caller that only
+	 * needs to re-read the file that changed (BuildPipeline.rebuildPage()).
+	 *
+	 * @docsDir Absolute path to the docs directory that holds `blog/posts/`
+	 * @filePath Absolute path to the post's `.md` file
+	 */
+	struct function loadOne( required string docsDir, required string filePath ) {
+		return loadFile( arguments.docsDir.reReplace( "[\\\/]+$", "" ) & "/blog/posts", arguments.filePath )
+	}
+
+	/**
 	 * Reads one post `.md` file, splits its frontmatter from its body, and
 	 * validates/derives its `date` and `slug`.
 	 *
