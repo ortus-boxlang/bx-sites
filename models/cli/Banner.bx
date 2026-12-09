@@ -1,0 +1,94 @@
+/**
+ * The bxSites banner `serve` prints before its first output: the name in the
+ * DOS Rebel FIGlet font (the same face BxOS uses), painted left to right with
+ * the Ortus cyan-to-green brand gradient, and an optional line under it.
+ *
+ * It greets a person at a terminal, so callers print it only when stdout is a
+ * terminal. `BXSITES_BANNER=off` turns it off, `NO_COLOR` keeps the shape and
+ * drops the color, and a terminal narrower than the art gets one plain line.
+ */
+class {
+
+	variables.art = [
+		" ███████████  █████ █████  █████████  █████ ███████████ ██████████  █████████",
+		"░░███░░░░░███░░███ ░░███  ███░░░░░███░░███ ░█░░░███░░░█░░███░░░░░█ ███░░░░░███",
+		" ░███    ░███ ░░███ ███  ░███    ░░░  ░███ ░   ░███  ░  ░███  █ ░ ░███    ░░░",
+		" ░██████████   ░░█████   ░░█████████  ░███     ░███     ░██████   ░░█████████",
+		" ░███░░░░░███   ███░███   ░░░░░░░░███ ░███     ░███     ░███░░█    ░░░░░░░░███",
+		" ░███    ░███  ███ ░░███  ███    ░███ ░███     ░███     ░███ ░   █ ███    ░███",
+		" ███████████  █████ █████░░█████████  █████    █████    ██████████░░█████████",
+		"░░░░░░░░░░░  ░░░░░ ░░░░░  ░░░░░░░░░  ░░░░░    ░░░░░    ░░░░░░░░░░  ░░░░░░░░░"
+	]
+
+	/** The rows of the name, without color. */
+	array function lines() {
+		return variables.art
+	}
+
+	/** How many columns the art takes. */
+	numeric function width() {
+		return variables.art.map( ( row ) => row.len() ).max()
+	}
+
+	/** False when BXSITES_BANNER is off. */
+	boolean function enabled() {
+		return !listFindNoCase( "off,false,0,no", getSystemSetting( "BXSITES_BANNER", "" ) )
+	}
+
+	/**
+	 * The banner as lines, a blank line first and last.
+	 *
+	 * @subTitle A line under the art; empty for none
+	 * @color False for no color codes
+	 * @columns The terminal width; narrower than the art gets one plain line
+	 */
+	array function render( string subTitle = "", boolean color = true, numeric columns = 80 ) {
+		if ( arguments.columns < width() ) {
+			return [ "bxSites" & ( len( arguments.subTitle ) ? "  " & arguments.subTitle : "" ) ]
+		}
+		var out = [ "" ]
+		for ( var row in variables.art ) {
+			out.append( arguments.color ? paint( row ) : row )
+		}
+		if ( len( arguments.subTitle ) ) {
+			out.append( "" )
+			out.append( arguments.color ? char( 27 ) & "[2m " & arguments.subTitle & char( 27 ) & "[0m" : " " & arguments.subTitle )
+		}
+		out.append( "" )
+		return out
+	}
+
+	/**
+	 * Prints the banner when it is wanted: enabled and stdout is a terminal.
+	 *
+	 * @subTitle A line under the art
+	 */
+	void function show( string subTitle = "" ) {
+		if ( !enabled() || isNull( createObject( "java", "java.lang.System" ).console() ) ) {
+			return
+		}
+		var color = !len( getSystemSetting( "NO_COLOR", "" ) ) && getSystemSetting( "TERM", "" ) != "dumb"
+		var columns = getSystemSetting( "COLUMNS", "" )
+		for ( var line in render( arguments.subTitle, color, isNumeric( columns ) && columns > 0 ? int( columns ) : 80 ) ) {
+			println( line )
+		}
+	}
+
+	/** One row, each non-space character on the cyan to green gradient. */
+	private string function paint( required string row ) {
+		var esc = char( 27 )
+		var size = arguments.row.len()
+		var out = ""
+		for ( var x = 1; x <= size; x++ ) {
+			var ch = arguments.row.mid( x, 1 )
+			if ( ch == " " ) {
+				out &= ch
+				continue
+			}
+			var t = ( x - 1 ) / max( 1, size - 1 )
+			out &= esc & "[38;2;0;" & round( 219 + 36 * t ) & ";" & round( 255 - 135 * t ) & "m" & ch
+		}
+		return out & esc & "[0m"
+	}
+
+}

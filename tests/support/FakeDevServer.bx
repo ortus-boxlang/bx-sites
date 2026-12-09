@@ -1,0 +1,39 @@
+/**
+ * Stands in for DevServer in ServeKeysSpec: records what the key row asks of it.
+ */
+class {
+
+	variables.calls = []
+	variables.state = { verbose : false, profiling : true, lastError : "", pageCount : 12, durationMs : 340, kind : "full", at : getTickCount() }
+
+	function calls() {
+		return variables.calls
+	}
+
+	function setState( required struct overrides ) {
+		variables.state.append( arguments.overrides )
+	}
+
+	struct function getStatus() {
+		return duplicate( variables.state )
+	}
+
+	void function requestFullRebuild() {
+		variables.calls.append( "requestFullRebuild" )
+	}
+
+	void function setVerbose( required boolean verbose ) {
+		variables.state.verbose = arguments.verbose
+		variables.calls.append( "setVerbose:" & arguments.verbose )
+	}
+
+	void function setProfiling( required boolean enabled ) {
+		variables.state.profiling = arguments.enabled
+		variables.calls.append( "setProfiling:" & arguments.enabled )
+	}
+
+	void function setOutputHooks( required any before, required any after ) {
+		variables.calls.append( "setOutputHooks" )
+	}
+
+}

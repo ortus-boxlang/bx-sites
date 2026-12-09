@@ -132,28 +132,77 @@ bxSites serve [--port=8080] [--host=127.0.0.1]
 
 Gira in primo piano finché non viene interrotto (Ctrl+C). Un watcher di file
 nativo di BoxLang - non un ciclo di polling - reagisce subito a una modifica
-salvata. Una raffica di salvataggi si riduce a una sola ricompilazione. Ogni
-ricompilazione rieffettua il rendering di tutto il sito, ma una pagina il cui
-Markdown non è cambiato riusa l'ultima conversione, quindi vengono
-riconvertite solo le pagine che hai modificato.
+salvata. Una raffica di salvataggi si riduce a una sola ricompilazione. I file
+temporanei dell'editor (`.swp`, `name~`, `4913`, file nascosti) vengono
+ignorati.
 
-Ogni ricompilazione indica il file che l'ha causata. Per una pagina:
+`serve` ricompila solo ciò che una modifica può riguardare:
+
+| Modifichi | `serve` fa |
+| --- | --- |
+| Il corpo di una pagina Markdown | Ricompila solo quella pagina, di solito in molto meno di un secondo |
+| Il corpo di un articolo del blog | Ricompila l'articolo e la sua voce di ricerca; le pagine di elenco del blog, gli archivi e i feed si aggiornano alla prossima ricompilazione completa (`serve` stampa un avviso) |
+| Il front matter di una pagina (titolo, ordine, tag, hidden, layout, icona, ...) | Ricompilazione completa, perché può cambiare navigazione, pagine vicine, tag ed elenchi |
+| Una pagina viene aggiunta, rinominata o rimossa | Ricompilazione completa |
+| Una pagina con blocchi `::: course` o di link a pagine, o un sito con plugin o ricerca Pagefind | Ricompilazione completa |
+| Un file di tema, `.theme/` o `.overrides/`, la configurazione del sito o qualsiasi file che non sia una pagina Markdown (immagini, CSS, JS, dati, `functions.bxs`, include) | Ricompilazione completa |
+| Più di cinque pagine insieme (cambio di branch, sostituzione di massa) | Ricompilazione completa |
+
+Una modifica a una pagina stampa quanto ha impiegato:
 
 ```text
-Change detected: /docs/versions/1.x/guides/setup.md; rebuilding site...
+Page changed: /docs/versions/1.x/guides/setup.md; rebuilt in 85ms
 ```
 
-Una modifica che può riguardare ogni pagina - un file di tema o di `.theme/`,
-la configurazione del sito o qualsiasi file che non sia una pagina Markdown -
-viene segnalata come modifica maggiore, con il motivo, e scarta le conversioni
-in cache prima di ricompilare:
+Tutto ciò che richiede una ricompilazione completa viene segnalato come
+modifica maggiore, con il motivo e il file che l'ha causata:
 
 ```text
 Major change detected (non-page file changed): /docs/assets/site.css - full rebuild issued...
 ```
 
-Il motivo è `theme file changed`, `site config changed` o `non-page file
-changed`. Vengono elencati fino a cinque file, poi `(+N more)`.
+Il motivo è uno tra `theme file changed`, `theme asset changed`, `site config
+changed`, `non-page file changed`, `front matter changed`, `not a page of the
+main tree`, `page was removed`, `plugins are configured`, `the Pagefind index
+needs a full build`, `the page uses course or page-link blocks`, `previous
+build failed`, `<N> pages changed` o `single-page rebuild failed:
+<messaggio>`. Vengono elencati fino a cinque file, poi `(+N more)`. Anche una
+ricompilazione completa riusa il Markdown convertito e le card social delle
+pagine non modificate, a meno che la modifica riguardi il tema, la
+configurazione o un altro file che non è una pagina, che prima scarta quelle
+cache.
+
+In un sito con alberi tradotti, la modifica di una pagina aggiorna solo
+l'albero principale e lo segnala; gli alberi tradotti la recepiscono alla
+prossima ricompilazione completa.
+
+### Tasti durante serve
+
+In un terminale, `serve` disegna una riga di tasti sull'ultima riga e agisce
+nel momento in cui premi un tasto, senza Invio (su Windows, premi Invio dopo il
+tasto). La riga è colorata, sta sotto una riga vuota e viene ridisegnata dopo ogni output per restare in fondo.
+
+```text
+ [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
+```
+
+| Tasto | Azione |
+| --- | --- |
+| `r` | Ricompilazione completa con tutte le cache svuotate, senza riavviare il server |
+| `o` | Apre il sito nel browser |
+| `c` | Pulisce lo schermo |
+| `e` | Mostra di nuovo l'ultimo errore di compilazione |
+| `s` | Stampa il numero di pagine e quanto ha impiegato l'ultima compilazione |
+| `v` | Attiva o disattiva gli stack trace sugli errori di compilazione (l'opzione `--verbose`, dal vivo) |
+| `p` | Attiva o disattiva avanzamento e tempi per fase della compilazione |
+| `u` | Stampa l'URL del sito |
+| `h` | Elenca i tasti |
+| `q` | Ferma il server (funziona anche Ctrl+C) |
+
+La riga non viene disegnata e nessun tasto viene letto quando `serve` non è
+collegato a un terminale, ad esempio in CI o con l'output reindirizzato.
+
+In un terminale, `serve` stampa anche il banner di bxSites prima della prima riga di output. Con `BXSITES_BANNER=off` viene nascosto; `NO_COLOR` mantiene banner e riga dei tasti ma toglie il colore.
 
 Una compilazione che fallisce non ferma mai `serve`, nemmeno la prima. Il
 terminale mostra `✖ Build failed: <messaggio>` e `serve` continua a girare e

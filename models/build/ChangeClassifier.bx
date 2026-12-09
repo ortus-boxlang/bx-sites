@@ -1,0 +1,82 @@
+/**
+ * Decides what one file-watcher event means for `serve`.
+ *
+ * - `ignore`: editor scratch files, hidden files and directories. They never
+ *   change the site, so they trigger nothing (an editor's `.swp`, `~`
+ *   backup or `4913` probe used to cost a full rebuild).
+ * - `page`: a Markdown file under the content root. `serve` tries to rebuild
+ *   just that page (BuildPipeline.rebuildPage()) and falls back to a full
+ *   build when the page turns out not to qualify.
+ * - `full`: anything else (theme, layouts, config neighbours, assets, data,
+ *   functions, includes). These can change many pages, so the whole site
+ *   rebuilds. `clearCache` says whether the per-page conversion cache must
+ *   be dropped too.
+ *
+ * Pure: it looks at the path (and whether it is a directory), nothing else.
+ */
+class {
+
+	variables.noiseExtensions = [ "swp", "swx", "swo", "tmp", "temp", "bak", "orig", "rej", "crswap", "part", "crdownload" ]
+	variables.projectDotFolders = [ ".theme", ".themes", ".overrides" ]
+
+	/**
+	 * @path Absolute path from the watcher event
+	 * @docsDir Absolute content root being watched
+	 * @themeDir Absolute built-in theme directory being watched, or "" when none
+	 *
+	 * @return { kind: "ignore"|"page"|"full", reason, clearCache }
+	 */
+	struct function classify( required string path, required string docsDir, string themeDir = "" ) {
+		var path = replace( arguments.path, "\", "/", "all" )
+		var docsDir = reReplace( replace( arguments.docsDir, "\", "/", "all" ), "/+$", "" )
+		var themeDir = reReplace( replace( arguments.themeDir, "\", "/", "all" ), "/+$", "" )
+		var name = listLast( path, "/" )
+
+		if ( !len( path ) || isNoise( name ) || directoryExists( path ) ) {
+			return { kind : "ignore", reason : "editor or hidden file", clearCache : false }
+		}
+
+		var segments = listToArray( path, "/" )
+		var inProjectDotFolder = false
+		for ( var segment in segments ) {
+			if ( variables.projectDotFolders.containsNoCase( segment ) ) {
+				inProjectDotFolder = true
+			} else if ( segment.startsWith( "." ) && segment != "." && segment != ".." ) {
+				return { kind : "ignore", reason : "editor or hidden file", clearCache : false }
+			}
+		}
+
+		if ( inProjectDotFolder ) {
+			return { kind : "full", reason : "theme file changed", clearCache : true }
+		}
+		if ( len( docsDir ) && path.startsWith( docsDir & "/" ) && reFindNoCase( "\.md$", path ) ) {
+			return { kind : "page", reason : "", clearCache : false }
+		}
+		if ( len( themeDir ) && path.startsWith( themeDir & "/" ) ) {
+			// The built-in theme's shared assets (resources/assets/) only reach
+			// pages that include them: the per-page conversion cache stays valid.
+			return path.contains( "/resources/assets/" )
+				? { kind : "full", reason : "theme asset changed", clearCache : false }
+				: { kind : "full", reason : "theme file changed", clearCache : true }
+		}
+		return { kind : "full", reason : "non-page file changed", clearCache : true }
+	}
+
+	/**
+	 * True for a file an editor or OS creates beside the real one: hidden
+	 * (`.DS_Store`, `.swp`), `name~`, `#name#`, `.#name`, `*.swp|tmp|bak|...`,
+	 * and Vim's all-digits write probe (`4913`).
+	 */
+	private boolean function isNoise( required string name ) {
+		var name = arguments.name
+		if ( !len( name ) || name.startsWith( "." ) || name.endsWith( "~" ) ) {
+			return true
+		}
+		if ( reFind( "^\d+$", name ) || ( len( name ) > 2 && left( name, 1 ) == char( 35 ) && right( name, 1 ) == char( 35 ) ) ) {
+			return true
+		}
+		var ext = listLen( name, "." ) > 1 ? listLast( name, "." ) : ""
+		return len( ext ) && variables.noiseExtensions.containsNoCase( ext )
+	}
+
+}

@@ -23,6 +23,9 @@ class {
 		var port = isNumeric( arguments.options.port ?: "" ) ? val( arguments.options.port ) : 8080
 		var host = len( trim( arguments.options.host ?: "" ) ) ? arguments.options.host : "127.0.0.1"
 
+		// The banner comes before any other output (terminal only; BXSITES_BANNER=off hides it)
+		new "models.cli.Banner@bxsites"().show( "dev server with live reload" )
+
 		var devServer = new "models.build.DevServer@bxsites"()
 		devServer.setVerbose( arguments.options.verbose ?: false )
 		var started = devServer.start( projectRoot, port, host )
@@ -31,11 +34,16 @@ class {
 		println( "Serving #projectRoot# at #started.url# (Ctrl+C to stop)" )
 		println( "Watching for changes in docs, configuration, and theme files..." )
 
+		// Single-key commands (r rebuild, o open, q quit, ...), only when stdin is a terminal.
+		var keys = new "models.cli.ServeKeys@bxsites"( devServer, started.url )
+		keys.start()
+
 		try {
-			while ( true ) {
-				sleep( 1000 )
+			while ( !keys.quitRequested() ) {
+				sleep( 200 )
 			}
 		} finally {
+			keys.stop()
 			devServer.stop()
 		}
 

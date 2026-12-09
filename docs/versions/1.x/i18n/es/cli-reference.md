@@ -133,28 +133,76 @@ ejemplo `bxSites serve --port 9191 --host 127.0.0.1`.
 Se ejecuta en primer plano hasta que se interrumpe (Ctrl+C). Un observador
 de archivos nativo de BoxLang - no un bucle de sondeo - reacciona de
 inmediato a un cambio guardado. Una ráfaga de guardados se reduce a una sola
-reconstrucción. Cada reconstrucción vuelve a renderizar todo el sitio, pero
-una página cuyo Markdown no cambió reutiliza su última conversión, así que
-solo se reconvierten las páginas que editaste.
+reconstrucción. Los archivos temporales del editor (`.swp`, `name~`, `4913`,
+archivos ocultos) se ignoran.
 
-Cada reconstrucción nombra el archivo que la provocó. Un cambio en una página
-imprime:
+`serve` solo reconstruye lo que un cambio puede afectar:
+
+| Cambias | `serve` hace |
+| --- | --- |
+| El cuerpo de una página Markdown | Reconstruye solo esa página, normalmente en mucho menos de un segundo |
+| El cuerpo de una entrada del blog | Reconstruye la entrada y su entrada de búsqueda; las páginas de listado del blog, los archivos y los feeds se actualizan en la siguiente reconstrucción completa (`serve` imprime un aviso) |
+| El front matter de una página (título, orden, etiquetas, hidden, layout, icono, ...) | Reconstrucción completa, porque puede cambiar la navegación, las páginas vecinas, las etiquetas y los listados |
+| Se añade, renombra o elimina una página | Reconstrucción completa |
+| Una página con bloques `::: course` o de enlaces a páginas, o un sitio con plugins o búsqueda Pagefind | Reconstrucción completa |
+| Un archivo de tema, `.theme/` o `.overrides/`, la configuración del sitio o cualquier archivo que no sea una página Markdown (imágenes, CSS, JS, datos, `functions.bxs`, includes) | Reconstrucción completa |
+| Más de cinco páginas a la vez (cambio de rama, reemplazo masivo) | Reconstrucción completa |
+
+Un cambio de página imprime cuánto tardó:
 
 ```text
-Change detected: /docs/versions/1.x/guides/setup.md; rebuilding site...
+Page changed: /docs/versions/1.x/guides/setup.md; rebuilt in 85ms
 ```
 
-Un cambio que puede afectar a todas las páginas - un archivo de tema o de
-`.theme/`, la configuración del sitio o cualquier archivo que no sea una
-página Markdown - se anuncia como cambio mayor, con su motivo, y descarta las
-conversiones en caché antes de reconstruir:
+Todo lo que requiere una reconstrucción completa se anuncia como cambio mayor,
+con su motivo y el archivo que lo provocó:
 
 ```text
 Major change detected (non-page file changed): /docs/assets/site.css - full rebuild issued...
 ```
 
-El motivo es `theme file changed`, `site config changed` o `non-page file
-changed`. Se listan hasta cinco archivos, luego `(+N more)`.
+El motivo es uno de `theme file changed`, `theme asset changed`, `site config
+changed`, `non-page file changed`, `front matter changed`, `not a page of the
+main tree`, `page was removed`, `plugins are configured`, `the Pagefind index
+needs a full build`, `the page uses course or page-link blocks`, `previous
+build failed`, `<N> pages changed` o `single-page rebuild failed: <mensaje>`.
+Se listan hasta cinco archivos, luego `(+N more)`. Una reconstrucción completa
+sigue reutilizando el Markdown convertido y las tarjetas sociales de las
+páginas que no cambiaron, salvo que el cambio sea del tema, de la
+configuración o de otro archivo que no es una página, que descarta antes esas
+cachés.
+
+En un sitio con árboles traducidos, un cambio de página actualiza solo el
+árbol principal y lo indica; los árboles traducidos lo recogen en la
+siguiente reconstrucción completa.
+
+### Teclas mientras sirve
+
+En una terminal, `serve` dibuja una fila de teclas en la última línea y actúa
+en el momento en que pulsas una, sin Enter (en Windows, pulsa Enter después de
+la tecla). La fila es de colores, va bajo una línea en blanco y se redibuja tras cualquier salida para mantenerse abajo.
+
+```text
+ [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
+```
+
+| Tecla | Hace |
+| --- | --- |
+| `r` | Reconstrucción completa con todas las cachés vaciadas, sin reiniciar el servidor |
+| `o` | Abre el sitio en el navegador |
+| `c` | Limpia la pantalla |
+| `e` | Muestra de nuevo el último error de compilación |
+| `s` | Imprime el número de páginas y cuánto tardó la última compilación |
+| `v` | Alterna los stack traces en los errores de compilación (la opción `--verbose`, en vivo) |
+| `p` | Alterna el progreso y los tiempos por fase de la compilación |
+| `u` | Imprime la URL del sitio |
+| `h` | Lista las teclas |
+| `q` | Detiene el servidor (Ctrl+C también sirve) |
+
+La fila no se dibuja y no se leen teclas cuando `serve` no está conectado a
+una terminal, por ejemplo en CI o con la salida redirigida.
+
+En una terminal, `serve` también imprime el banner de bxSites antes de su primera línea de salida. Con `BXSITES_BANNER=off` se oculta; `NO_COLOR` conserva el banner y la fila de teclas pero quita el color.
 
 Una compilación que falla nunca detiene `serve`, ni siquiera la primera. La
 terminal muestra `✖ Build failed: <mensaje>` y `serve` sigue en ejecución y
