@@ -1734,17 +1734,17 @@ class {
 		if ( snap.isEmpty() || snap.root != normalizeRoot( arguments.projectRoot ) ) {
 			return { rebuilt : false, reason : "no earlier build to update" }
 		}
-		var wanted = replace( arguments.changedPath, "\\", "/", "all" )
+		var wanted = replace( arguments.changedPath, "\", "/", "all" )
 		var index = 0
 		for ( var i = 1; i <= snap.pages.len(); i++ ) {
-			if ( replace( snap.pages[ i ].sourcePath, "\\", "/", "all" ) == wanted ) {
+			if ( replace( snap.pages[ i ].sourcePath, "\", "/", "all" ) == wanted ) {
 				index = i
 				break
 			}
 		}
 		if ( !index ) {
 			for ( var j = 1; j <= snap.blogInputs.len(); j++ ) {
-				if ( replace( snap.blogInputs[ j ].sourcePath, "\\", "/", "all" ) == wanted ) {
+				if ( replace( snap.blogInputs[ j ].sourcePath, "\", "/", "all" ) == wanted ) {
 					return rebuildBlogPost( snap, j )
 				}
 			}
