@@ -295,6 +295,69 @@ class extends="testbox.system.BaseSpec" {
 				expect( crumbs[ 1 ].title ).toBe( "About" );
 			} );
 
+			describe( "dynamic children { glob, sort, badgeLatest }", function() {
+
+				function releasePages() {
+					return [
+						page( relativePath = "releases/index.md", title = "Release History" ),
+						page( relativePath = "releases/v1.0.0.md", title = "v1.0.0" ),
+						page( relativePath = "releases/v1.10.0.md", title = "v1.10.0" ),
+						page( relativePath = "releases/v1.2.0.md", title = "v1.2.0" ),
+						page( relativePath = "releases/v2.0.0-beta.1.md", title = "v2.0.0-beta.1" ),
+						page( relativePath = "guides/v9.9.9.md", title = "Not a release" ),
+						page( relativePath = "releases/v1.1.0.md", title = "v1.1.0", hidden = true )
+					];
+				}
+
+				function releaseNav( struct children = {} ) {
+					var spec = { glob : "releases/v*.md", sort : "semver-desc", badgeLatest : "Latest" };
+					spec.append( arguments.children );
+					return navBuilder.build( releasePages(), [ { title : "Release History", path : "releases/index.md", children : spec } ] );
+				}
+
+				it( "expands the glob into child nodes, skipping index, hidden pages and other folders", function() {
+					var kids = releaseNav()[ 1 ].children;
+					expect( kids.map( k => k.title ) ).toBe( [ "v2.0.0-beta.1", "v1.10.0", "v1.2.0", "v1.0.0" ] );
+				} );
+
+				it( "sorts semver-desc numerically, so 1.10.0 is newer than 1.2.0", function() {
+					var kids = releaseNav()[ 1 ].children;
+					expect( kids[ 2 ].title ).toBe( "v1.10.0" );
+					expect( kids[ 3 ].title ).toBe( "v1.2.0" );
+				} );
+
+				it( "sorts semver-asc oldest first", function() {
+					var kids = releaseNav( { sort : "semver-asc" } )[ 1 ].children;
+					expect( kids[ 1 ].title ).toBe( "v1.0.0" );
+				} );
+
+				it( "badges only the highest stable version, never a pre-release", function() {
+					var kids = releaseNav()[ 1 ].children;
+					expect( kids.filter( k => len( k.badge ) ).map( k => k.title ) ).toBe( [ "v1.10.0" ] );
+					expect( kids.filter( k => len( k.badge ) )[ 1 ].badge ).toBe( "Latest" );
+				} );
+
+				it( "adds no badge when badgeLatest is omitted", function() {
+					var kids = releaseNav( { badgeLatest : "" } )[ 1 ].children;
+					expect( kids.filter( k => len( k.badge ) ).len() ).toBe( 0 );
+				} );
+
+				it( "supports a static badge on any entry", function() {
+					var nav = navBuilder.build( [ page( relativePath = "a.md", title = "A" ) ], [ { path : "a.md", badge : "New" } ] );
+					expect( nav[ 1 ].badge ).toBe( "New" );
+				} );
+
+				it( "throws BxSites.InvalidConfig for a missing glob or an unknown sort", function() {
+					expect( function() {
+						navBuilder.build( [], [ { title : "X", children : { sort : "title" } } ] );
+					} ).toThrow( "BxSites.InvalidConfig" );
+					expect( function() {
+						navBuilder.build( [], [ { title : "X", children : { glob : "*.md", sort : "random" } } ] );
+					} ).toThrow( "BxSites.InvalidConfig" );
+				} );
+
+			} );
+
 		} );
 	}
 

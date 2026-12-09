@@ -228,7 +228,13 @@ class {
 		var rootDocsDir = hasDefaultVersion ? ( docsDir & "/versions/" & defaultVersionName ) : docsDir
 		var rootVersionLabel = hasDefaultVersion ? defaultVersionName : "Latest"
 		var rootDocsRelativePrefix = hasDefaultVersion ? ( "versions/" & defaultVersionName & "/" ) : ""
-		var versions = buildVersionsList( versionNames, urls.basePath, defaultVersionName )
+		// `versions.next` (default true) - whether the plain docs/ tree also
+		// builds at /next/ once `versions.default` has taken over the root.
+		// false drops /next/ entirely (no tree, no switcher entry, no
+		// sitemap/robots handling) for a project whose docs/versions/<name>/
+		// folder is the only authored tree until its next major version.
+		var buildNext = hasDefaultVersion && ( config.versions.next ?: true )
+		var versions = buildVersionsList( versionNames, urls.basePath, defaultVersionName, buildNext )
 
 		// Discover all locale names within the root documentation directory.
 		var localeNames = variables.localesDiscoverer.discover( rootDocsDir )
@@ -253,7 +259,7 @@ class {
 		if ( custom404Page.len() ) {
 			mainPages = mainPages.filter( p => compareNoCase( p.relativePath, "404.md" ) != 0 )
 		}
-		if ( hasDefaultVersion ) {
+		if ( buildNext ) {
 			custom404Page = []
 		}
 		// Loaded (frontmatter parsed, not yet markdown-converted) up front,
@@ -306,7 +312,7 @@ class {
 		// no locale sub-trees of its own in v1 though (docs/i18n/<code>/
 		// keeps translating this same physical folder, same as always, but
 		// only the default-locale build is published under /next/ for now).
-		if ( hasDefaultVersion ) {
+		if ( buildNext ) {
 			progress( "Building next documentation tree" )
 			var nextOutputDir = siteDir & "/next"
 			var nextBasePath = urls.basePath & "next/"
@@ -829,7 +835,7 @@ class {
 		// still fully browsable/linkable, just deliberately kept out of
 		// sitemap.xml/robots.txt so it doesn't compete with the real,
 		// released docs in search results.
-		var sitemapPages = hasDefaultVersion
+		var sitemapPages = buildNext
 			? allPages.filter( p => !p.urlPath.startsWith( "next/" ) )
 			: allPages
 
@@ -837,7 +843,7 @@ class {
 			fileWrite( siteDir & "/sitemap.xml", variables.sitemapGenerator.build( sitemapPages, urls.absolute ) )
 		}
 
-		fileWrite( siteDir & "/robots.txt", variables.robotsTxtGenerator.resolve( docsDir, urls.absolute, config.robots, hasDefaultVersion ? [ "/next/" ] : [] ) )
+		fileWrite( siteDir & "/robots.txt", variables.robotsTxtGenerator.resolve( docsDir, urls.absolute, config.robots, buildNext ? [ "/next/" ] : [] ) )
 		fileWrite( siteDir & "/llms.txt", variables.llmsTxtGenerator.build( allPages, config, urls.absolute, urls.basePath ) )
 		profile( "site metadata", buildStartedAt )
 
@@ -1384,8 +1390,9 @@ class {
 	 * @versionNames VersionsDiscoverer.discover()'s own output, newest first
 	 * @basePath The site's own root basePath
 	 * @defaultVersionName `config.versions.default`, trimmed - "" (the default) keeps today's "Latest"-at-root behavior
+	 * @includeNext false (`versions.next: false`) leaves the "Next" entry out of the switcher
 	 */
-	private array function buildVersionsList( required array versionNames, required string basePath, string defaultVersionName = "" ) {
+	private array function buildVersionsList( required array versionNames, required string basePath, string defaultVersionName = "", boolean includeNext = true ) {
 		var hasDefault = len( arguments.defaultVersionName ) > 0
 
 		if ( !hasDefault ) {
@@ -1405,7 +1412,9 @@ class {
 			}
 			versions.append( { label : versionName, url : arguments.basePath & "versions/" & versionName & "/", kind : "released" } )
 		}
-		versions.append( { label : "Next", url : arguments.basePath & "next/", kind : "next" } )
+		if ( arguments.includeNext ) {
+			versions.append( { label : "Next", url : arguments.basePath & "next/", kind : "next" } )
+		}
 		return versions
 	}
 

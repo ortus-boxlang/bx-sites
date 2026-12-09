@@ -2641,6 +2641,24 @@ class extends="testbox.system.BaseSpec" {
 				expect( robots ).toInclude( "Disallow: /next/" );
 			} );
 
+			it( "builds no /next/ tree, switcher entry or robots Disallow when versions.next is false", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/bxsites.json",
+					'{"name":"Test Site","theme":{"name":"bootstrap"},"baseURL":"https://docs.example.com/","versions":{"default":"1.x","next":false}}'
+				);
+				fileWrite( root & "/docs/index.md", "Unbuilt docs home" );
+				directoryCreate( root & "/docs/versions/1.x", true, true );
+				fileWrite( root & "/docs/versions/1.x/index.md", "1.x home" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "<p>1.x home</p>" );
+				expect( directoryExists( root & "/site/next" ) ).toBeFalse();
+				expect( fileRead( root & "/site/robots.txt" ) ).notToInclude( "/next/" );
+				expect( fileRead( root & "/site/sitemap.xml" ) ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
+			} );
+
 			it( "throws BxSites.UnknownDefaultVersion when versions.default doesn't match any docs/versions/* folder", function() {
 				var root = newProject();
 				fileWrite(

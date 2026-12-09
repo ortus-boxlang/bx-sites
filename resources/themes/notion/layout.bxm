@@ -19,7 +19,7 @@
 		for ( var node in arguments.nodes ) {
 			var isActive = len( node.url ) && ( node.url == variables.page.urlPath || ( len( variables.page.course.id ) && node.url == variables.page.course.indexUrl ) )
 			var linkClass = "ntn-nav__link" & ( isActive ? " ntn-nav__link--active" : "" )
-			var labelHtml = ( len( node.iconHtml ?: "" ) ? node.iconHtml & " " : "" ) & encodeForHTML( node.title )
+			var labelHtml = ( len( node.iconHtml ?: "" ) ? node.iconHtml & " " : "" ) & encodeForHTML( node.title ) & ( len( node.badge ?: "" ) ? " <span class=""nav-badge"">" & encodeForHTML( node.badge ) & "</span>" : "" )
 			var linkOrSpan = len( node.url )
 				? "<a class=""" & linkClass & """ href=""" & bxsitesNavHref( node.url, variables.basePath ) & """>" & labelHtml & "</a>"
 				: "<span class=""ntn-nav__heading"">" & labelHtml & "</span>"

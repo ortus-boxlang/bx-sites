@@ -68,7 +68,7 @@ class {
 			"variables"    : {},
 			"i18n"         : { "defaultLocale" : { "code" : "en", "label" : "English" }, "locales" : [] },
 			"blog"         : { "postsPerPage" : 10, "feed" : true, "feedLimit" : 25 },
-			"versions"     : { "default" : "" },
+			"versions"     : { "default" : "", "next" : true },
 			"cloud"        : { "siteId" : "", "apiUrl" : "", "contentBlocks" : false, "contentBlocksOnError" : "fail", "comments" : false },
 			"docbox"       : {
 				"projectTitle"   : "",
@@ -758,6 +758,13 @@ class {
 			throw(
 				type    = "BxSites.InvalidConfig",
 				message = "#variables.configFileName# [versions.default], when present, must be a string"
+			)
+		}
+
+		if ( !isBoolean( arguments.versions.next ?: true ) ) {
+			throw(
+				type    = "BxSites.InvalidConfig",
+				message = "#variables.configFileName# [versions.next], when present, must be true or false"
 			)
 		}
 	}
