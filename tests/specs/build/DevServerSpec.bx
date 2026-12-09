@@ -153,6 +153,57 @@ class extends="testbox.system.BaseSpec" {
 				devServer.stopWatching();
 			} );
 
+			describe( "key commands support", function() {
+
+				it( "requestFullRebuild() rebuilds everything on the next tick, even with no file change", function() {
+					var root = newProject();
+					devServer.start( root, 0, "127.0.0.1" );
+					devServer.startWatching();
+					fileWrite( root & "/site/sentinel.html", "SENTINEL" );
+
+					devServer.requestFullRebuild();
+					var deadline = getTickCount() + 8000;
+					while ( devServer.getBuildVersion() < 2 && getTickCount() < deadline ) {
+						sleep( 100 );
+					}
+
+					expect( devServer.getBuildVersion() ).toBeGTE( 2 );
+					expect( fileExists( root & "/site/sentinel.html" ) ).toBeFalse();
+
+					devServer.stopWatching();
+				} );
+
+				it( "getStatus() reports the last build's page count and kind", function() {
+					var root = newProject();
+					devServer.start( root, 0, "127.0.0.1" );
+
+					var status = devServer.getStatus();
+
+					expect( status.kind ).toBe( "full" );
+					expect( status.pageCount ).toBeGTE( 1 );
+					expect( status.lastError ).toBe( "" );
+				} );
+
+				it( "runs the output hooks around a change's console output", function() {
+					var root = newProject();
+					var calls = [];
+					devServer.setOutputHooks( () => { calls.append( "before" ) }, () => { calls.append( "after" ) } );
+					devServer.start( root, 0, "127.0.0.1" );
+					devServer.startWatching();
+
+					devServer.requestFullRebuild();
+					var deadline = getTickCount() + 8000;
+					while ( calls.len() < 2 && getTickCount() < deadline ) {
+						sleep( 100 );
+					}
+
+					expect( calls ).toBe( [ "before", "after" ] );
+
+					devServer.stopWatching();
+				} );
+
+			} );
+
 			describe( "single-page fast path", function() {
 
 				private function twoPageProject() {

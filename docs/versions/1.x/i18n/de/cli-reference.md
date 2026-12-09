@@ -176,6 +176,33 @@ Bei einer Site mit übersetzten Bäumen aktualisiert eine Seitenänderung nur de
 Hauptbaum und weist darauf hin; die übersetzten Bäume übernehmen sie beim
 nächsten vollständigen Rebuild.
 
+### Tasten während serve
+
+In einem Terminal zeichnet `serve` eine Tastenzeile in die letzte Zeile und
+führt eine Taste sofort aus, ohne Enter (unter Windows nach der Taste Enter
+drücken). Die Zeile wird nach jeder Ausgabe neu gezeichnet und bleibt unten.
+
+```text
+ [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
+```
+
+| Taste | Wirkung |
+| --- | --- |
+| `r` | Vollständiger Rebuild mit geleerten Caches, ohne den Server neu zu starten |
+| `o` | Öffnet die Site im Browser |
+| `c` | Leert den Bildschirm |
+| `e` | Zeigt den letzten Build-Fehler erneut |
+| `s` | Gibt Seitenanzahl und Dauer des letzten Builds aus |
+| `v` | Schaltet Stack Traces bei Build-Fehlern um (das Flag `--verbose`, live) |
+| `p` | Schaltet Build-Fortschritt und Zeiten pro Phase um |
+| `u` | Gibt die Site-URL aus |
+| `h` | Listet die Tasten auf |
+| `q` | Beendet den Server (Strg+C geht auch) |
+
+Die Zeile wird nicht gezeichnet und es werden keine Tasten gelesen, wenn
+`serve` an kein Terminal angeschlossen ist, etwa in CI oder bei umgeleiteter
+Ausgabe.
+
 Ein fehlgeschlagener Build beendet `serve` nie, auch nicht der erste. Das
 Terminal zeigt `✖ Build failed: <Meldung>`, und `serve` läuft und überwacht
 weiter; der Browser zeigt auf der geöffneten Seite ein rotes

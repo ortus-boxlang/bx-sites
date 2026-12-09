@@ -66,12 +66,62 @@ class {
 	variables.lastConfigMtime = 0
 	variables.lastError     = ""
 	variables.verbose       = false
+	// Called around any console output a change produces, so the CLI can erase and redraw its key row (ServeKeys.bx)
+	variables.beforeOutput  = () => {}
+	variables.afterOutput   = () => {}
+	variables.stats         = { pageCount : 0, durationMs : 0, kind : "", at : 0 }
 
 	/**
 	 * @verbose true to print the stack trace for every build failure, not only unexpected ones (`serve --verbose`)
 	 */
 	void function setVerbose( required boolean verbose ) {
 		variables.verbose = arguments.verbose
+	}
+
+	/**
+	 * Hooks the CLI's key row (ServeKeys.bx) into change output: `before` runs
+	 * just before a change prints anything, `after` once it has finished.
+	 *
+	 * @before Closure to run before output
+	 * @after Closure to run after output
+	 */
+	void function setOutputHooks( required any before, required any after ) {
+		variables.beforeOutput = arguments.before
+		variables.afterOutput = arguments.after
+	}
+
+	/**
+	 * Asks for a full rebuild with every cache cleared, as if a major file had
+	 * changed. Handled on the next scheduler tick, so it never overlaps a
+	 * rebuild already in flight.
+	 */
+	void function requestFullRebuild() {
+		variables.fullRebuild = true
+		variables.needsCacheClear = true
+		variables.fullRebuildReason = "rebuild requested"
+		variables.dirty = true
+	}
+
+	/**
+	 * @return { verbose, profiling, lastError, pageCount, durationMs, kind ("full"/"page"/""), at (epoch ms of the last build) }
+	 */
+	struct function getStatus() {
+		return {
+			verbose    : variables.verbose,
+			profiling  : variables.buildPipeline.getProfiling(),
+			lastError  : variables.lastError,
+			pageCount  : variables.stats.pageCount,
+			durationMs : variables.stats.durationMs,
+			kind       : variables.stats.kind,
+			at         : variables.stats.at
+		}
+	}
+
+	/**
+	 * @enabled Whether the build prints its per-phase progress and timings
+	 */
+	void function setProfiling( required boolean enabled ) {
+		variables.buildPipeline.setProfiling( arguments.enabled )
 	}
 
 	/**
@@ -303,6 +353,19 @@ class {
 		if ( !variables.dirty ) {
 			return
 		}
+		variables.beforeOutput()
+		try {
+			processChanges()
+		} finally {
+			variables.afterOutput()
+		}
+	}
+
+	/**
+	 * What onSchedulerTick() does once something changed: the single-page
+	 * fast path when it applies, otherwise a full rebuild.
+	 */
+	private void function processChanges() {
 		variables.dirty = false
 		var shouldClearCache = variables.needsCacheClear
 		variables.needsCacheClear = false
@@ -341,6 +404,9 @@ class {
 					}
 					variables.fileFingerprint = currentFingerprint()
 					variables.buildVersion++
+					variables.stats.durationMs = getTickCount() - started
+					variables.stats.kind = "page"
+					variables.stats.at = getTickCount()
 					println( "Page changed: " & describeChanged( changedPages ) & "; rebuilt in " & formatElapsed( getTickCount() - started ) )
 					var notes = fastResults.map( r => r.note ).filter( n => len( n ) ).unique()
 					if ( notes.len() ) {
@@ -354,7 +420,7 @@ class {
 			reason = len( variables.lastError ) ? "previous build failed" : "no page change to apply"
 		}
 
-		println( "Major change detected (" & reason & "): " & describeChanged( changed ) & " - full rebuild issued..." )
+		println( "Major change detected (" & reason & ")" & ( changed.len() ? ": " & describeChanged( changed ) : "" ) & " - full rebuild issued..." )
 		if ( rebuild() ) {
 			println( "✔ Site rebuilt; live-reload clients will refresh." )
 		}
@@ -409,7 +475,8 @@ class {
 	 */
 	private boolean function rebuild() {
 		try {
-			variables.buildPipeline.build( variables.projectRoot, true )
+			var built = variables.buildPipeline.build( variables.projectRoot, true )
+			variables.stats = { pageCount : built.report.pageCount, durationMs : built.report.durationMs, kind : "full", at : getTickCount() }
 			variables.lastError = ""
 		} catch ( any e ) {
 			variables.lastError = describeError( e )

@@ -176,6 +176,32 @@ In un sito con alberi tradotti, la modifica di una pagina aggiorna solo
 l'albero principale e lo segnala; gli alberi tradotti la recepiscono alla
 prossima ricompilazione completa.
 
+### Tasti durante serve
+
+In un terminale, `serve` disegna una riga di tasti sull'ultima riga e agisce
+nel momento in cui premi un tasto, senza Invio (su Windows, premi Invio dopo il
+tasto). La riga viene ridisegnata dopo ogni output e resta in fondo.
+
+```text
+ [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
+```
+
+| Tasto | Azione |
+| --- | --- |
+| `r` | Ricompilazione completa con tutte le cache svuotate, senza riavviare il server |
+| `o` | Apre il sito nel browser |
+| `c` | Pulisce lo schermo |
+| `e` | Mostra di nuovo l'ultimo errore di compilazione |
+| `s` | Stampa il numero di pagine e quanto ha impiegato l'ultima compilazione |
+| `v` | Attiva o disattiva gli stack trace sugli errori di compilazione (l'opzione `--verbose`, dal vivo) |
+| `p` | Attiva o disattiva avanzamento e tempi per fase della compilazione |
+| `u` | Stampa l'URL del sito |
+| `h` | Elenca i tasti |
+| `q` | Ferma il server (funziona anche Ctrl+C) |
+
+La riga non viene disegnata e nessun tasto viene letto quando `serve` non è
+collegato a un terminale, ad esempio in CI o con l'output reindirizzato.
+
 Una compilazione che fallisce non ferma mai `serve`, nemmeno la prima. Il
 terminale mostra `✖ Build failed: <messaggio>` e `serve` continua a girare e
 a osservare; il browser mostra un banner rosso "Build failed" sulla pagina

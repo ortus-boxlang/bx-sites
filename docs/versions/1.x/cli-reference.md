@@ -182,6 +182,32 @@ discards those caches first.
 On a site with translated trees, a page change updates the main tree only and
 says so; the translated trees pick it up on the next full rebuild.
 
+### Keys while serving
+
+In a terminal, `serve` draws a row of keys on the last line and acts on a key
+the moment you press it, no Enter needed (on Windows, press Enter after the
+key). The row redraws after any output so it stays at the bottom.
+
+```text
+ [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
+```
+
+| Key | Does |
+| --- | --- |
+| `r` | Full rebuild with every cache cleared, without restarting the server |
+| `o` | Opens the site in your browser |
+| `c` | Clears the screen |
+| `e` | Shows the last build error again |
+| `s` | Prints the page count and how long the last build took |
+| `v` | Toggles stack traces on build errors (the `--verbose` flag, live) |
+| `p` | Toggles per-phase build progress and timings |
+| `u` | Prints the site URL |
+| `h` | Lists the keys |
+| `q` | Stops the server (Ctrl+C works too) |
+
+The row is not drawn, and no keys are read, when `serve` is not attached to a
+terminal, such as in CI or when its output is piped.
+
 A build that fails never stops `serve`, not even the first one. The terminal
 shows `✖ Build failed: <message>` and `serve` keeps running and watching;
 the browser shows a red "Build failed" banner on the page that is open (or an

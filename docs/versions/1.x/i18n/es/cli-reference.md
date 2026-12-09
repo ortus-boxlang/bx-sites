@@ -176,6 +176,32 @@ En un sitio con árboles traducidos, un cambio de página actualiza solo el
 árbol principal y lo indica; los árboles traducidos lo recogen en la
 siguiente reconstrucción completa.
 
+### Teclas mientras sirve
+
+En una terminal, `serve` dibuja una fila de teclas en la última línea y actúa
+en el momento en que pulsas una, sin Enter (en Windows, pulsa Enter después de
+la tecla). La fila se redibuja tras cualquier salida y se mantiene abajo.
+
+```text
+ [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
+```
+
+| Tecla | Hace |
+| --- | --- |
+| `r` | Reconstrucción completa con todas las cachés vaciadas, sin reiniciar el servidor |
+| `o` | Abre el sitio en el navegador |
+| `c` | Limpia la pantalla |
+| `e` | Muestra de nuevo el último error de compilación |
+| `s` | Imprime el número de páginas y cuánto tardó la última compilación |
+| `v` | Alterna los stack traces en los errores de compilación (la opción `--verbose`, en vivo) |
+| `p` | Alterna el progreso y los tiempos por fase de la compilación |
+| `u` | Imprime la URL del sitio |
+| `h` | Lista las teclas |
+| `q` | Detiene el servidor (Ctrl+C también sirve) |
+
+La fila no se dibuja y no se leen teclas cuando `serve` no está conectado a
+una terminal, por ejemplo en CI o con la salida redirigida.
+
 Una compilación que falla nunca detiene `serve`, ni siquiera la primera. La
 terminal muestra `✖ Build failed: <mensaje>` y `serve` sigue en ejecución y
 observando; el navegador muestra un banner rojo "Build failed" en la página

@@ -1,0 +1,280 @@
+/**
+ * The live key row under `bxSites serve`: single-key commands while the
+ * server runs (`r` rebuild, `o` open, `q` quit, ...), drawn as a highlighted
+ * bar on the last line of the terminal and redrawn after any output.
+ *
+ * Look: MiniConsole (the console toolkit that ships with BoxLang) supplies the
+ * ANSI codes. Input: on Unix the terminal is put in raw mode with `stty`, the
+ * same technique MiniConsole uses inside its own readLine() (that part is
+ * private there, so it is repeated here), so a key acts without Enter; characters
+ * are read with BoxLang's BoxInputStreamReader. Elsewhere (Windows) keys still
+ * work but need Enter. When stdin is not a terminal (CI, a pipe) nothing is
+ * drawn and nothing is read, so logs stay clean.
+ *
+ * Every command goes through handle(), which takes the key and an injected
+ * writer, so it can be driven and checked without a terminal.
+ */
+class {
+
+	variables.keyList = [
+		{ key : "r", label : "rebuild" },
+		{ key : "o", label : "open" },
+		{ key : "c", label : "clear" },
+		{ key : "e", label : "errors" },
+		{ key : "s", label : "stats" },
+		{ key : "v", label : "verbose", toggle : "verbose" },
+		{ key : "p", label : "timings", toggle : "profiling" },
+		{ key : "u", label : "url" },
+		{ key : "h", label : "help" },
+		{ key : "q", label : "quit" }
+	]
+
+	variables.help = {
+		r : "full rebuild with every cache cleared",
+		o : "open the site in your browser",
+		c : "clear the screen",
+		e : "show the last build error again",
+		s : "page count and how long the last build took",
+		v : "toggle stack traces on build errors",
+		p : "toggle per-phase build progress and timings",
+		u : "print the site URL",
+		h : "show this list",
+		q : "stop the server"
+	}
+
+	variables.quit = false
+	variables.rawMode = false
+	variables.savedStty = ""
+	variables.drawn = false
+
+	/**
+	 * @devServer The running DevServer this row controls
+	 * @url The site URL `serve` printed
+	 * @write Optional closure taking a string to print without a newline (tests); defaults to the console
+	 */
+	function init( required any devServer, required string url, any write = "" ) {
+		variables.devServer = arguments.devServer
+		variables.url = arguments.url
+		variables.write = isClosure( arguments.write ) ? arguments.write : ( text ) => { print( text ) }
+		variables.codes = createObject( "java", "ortus.boxlang.runtime.cli.MiniConsole$CODES" )
+		variables.console = createObject( "java", "ortus.boxlang.runtime.cli.MiniConsole" )
+		variables.windows = findNoCase( "windows", createObject( "java", "java.lang.System" ).getProperty( "os.name" ) ) > 0
+		return this
+	}
+
+	/** True once `q` was pressed. */
+	boolean function quitRequested() {
+		return variables.quit
+	}
+
+	/**
+	 * Whether stdin/stdout are a real terminal.
+	 */
+	boolean function isInteractive() {
+		return !isNull( createObject( "java", "java.lang.System" ).console() )
+	}
+
+	/**
+	 * The key row as one string: each key a reversed-video block, then its
+	 * label; toggles show their current state.
+	 */
+	string function render() {
+		var status = variables.devServer.getStatus()
+		var reverse = variables.codes.REVERSE.toString() & variables.codes.BOLD.toString()
+		var dim = variables.codes.DIM.toString()
+		var reset = variables.console.reset()
+		var parts = []
+		for ( var entry in variables.keyList ) {
+			var label = entry.label
+			if ( entry.keyExists( "toggle" ) ) {
+				label &= " " & ( status[ entry.toggle ] ? "on" : "off" )
+			}
+			parts.append( reverse & " " & entry.key & " " & reset & " " & label )
+		}
+		var suffix = variables.windows ? "  " & dim & "(press Enter after the key)" & reset : ""
+		return " " & parts.toList( "  " ) & suffix
+	}
+
+	/** Draws the row on the current line, leaving the cursor at its end. */
+	void function draw() {
+		variables.write( render() )
+		variables.drawn = true
+	}
+
+	/** Erases the row so a message can print where it was. */
+	void function erase() {
+		if ( variables.drawn ) {
+			variables.write( char( 13 ) & variables.codes.CLEAR_LINE.toString() )
+			variables.drawn = false
+		}
+	}
+
+	/**
+	 * Runs one key. Unknown keys do nothing.
+	 *
+	 * @key A single character
+	 *
+	 * @return The action name ("rebuild", "quit", ...) or "" for an ignored key
+	 */
+	string function handle( required string key ) {
+		var key = lCase( arguments.key )
+		if ( !variables.help.keyExists( key ) ) {
+			return ""
+		}
+		erase()
+		var action = ""
+		switch ( key ) {
+			case "r":
+				action = "rebuild"
+				variables.devServer.requestFullRebuild()
+				break
+			case "o":
+				action = "open"
+				say( openBrowser() ? "Opening " & variables.url : "Could not open a browser. Visit " & variables.url )
+				break
+			case "c":
+				action = "clear"
+				variables.write( variables.codes.CLEAR_SCREEN.toString() & variables.codes.CURSOR_HOME.toString() )
+				say( "Serving at " & variables.url )
+				break
+			case "e":
+				action = "errors"
+				var failure = variables.devServer.getStatus().lastError
+				say( len( failure ) ? "✖ Build failed: " & failure : "No build errors." )
+				break
+			case "s":
+				action = "stats"
+				say( statsLine() )
+				break
+			case "v":
+				action = "verbose"
+				var verbose = !variables.devServer.getStatus().verbose
+				variables.devServer.setVerbose( verbose )
+				say( "Verbose " & ( verbose ? "on: build errors include the stack trace" : "off" ) )
+				break
+			case "p":
+				action = "timings"
+				var profiling = !variables.devServer.getStatus().profiling
+				variables.devServer.setProfiling( profiling )
+				say( "Timings " & ( profiling ? "on: builds print per-phase progress" : "off" ) )
+				break
+			case "u":
+				action = "url"
+				say( variables.url )
+				break
+			case "h":
+				action = "help"
+				for ( var entry in variables.keyList ) {
+					say( "  " & entry.key & "  " & variables.help[ entry.key ] )
+				}
+				break
+			case "q":
+				action = "quit"
+				variables.quit = true
+				say( "Stopping..." )
+				return action
+		}
+		draw()
+		return action
+	}
+
+	/**
+	 * Starts the row: raw terminal on Unix, a reader thread, and the output
+	 * hooks that keep the row on the last line. Does nothing when stdin is
+	 * not a terminal.
+	 */
+	void function start() {
+		if ( !isInteractive() ) {
+			return
+		}
+		enableRawMode()
+		variables.devServer.setOutputHooks( () => erase(), () => draw() )
+		draw()
+		runAsync( () => readLoop() )
+	}
+
+	/** Restores the terminal. Safe to call more than once. */
+	void function stop() {
+		erase()
+		disableRawMode()
+	}
+
+	/**
+	 * The JVM shutdown hook (Ctrl+C) lands here: put the terminal back so the
+	 * shell is not left without echo.
+	 */
+	void function run() {
+		disableRawMode()
+	}
+
+	private void function readLoop() {
+		var reader = createObject( "java", "ortus.boxlang.runtime.cli.BoxInputStreamReader" ).init( createObject( "java", "java.lang.System" ).in )
+		while ( !variables.quit ) {
+			var code = reader.readChar()
+			if ( code < 0 ) {
+				break
+			}
+			handle( char( code ) )
+		}
+	}
+
+	private void function say( required string message ) {
+		variables.write( arguments.message & char( 10 ) )
+	}
+
+	private string function statsLine() {
+		var status = variables.devServer.getStatus()
+		if ( !len( status.kind ) ) {
+			return "No build has finished yet."
+		}
+		var ago = round( ( getTickCount() - status.at ) / 1000 )
+		return "Pages: " & status.pageCount & "  |  last " & ( status.kind == "page" ? "page change" : "full build" ) & ": " & formatMs( status.durationMs ) & ", " & ago & "s ago"
+	}
+
+	private string function formatMs( required numeric ms ) {
+		return arguments.ms < 1000 ? arguments.ms & "ms" : ( round( arguments.ms / 100 ) / 10 ) & "s"
+	}
+
+	private boolean function openBrowser() {
+		try {
+			var os = lCase( createObject( "java", "java.lang.System" ).getProperty( "os.name" ) )
+			var command = os.contains( "mac" ) ? [ "open", variables.url ] : ( os.contains( "windows" ) ? [ "cmd", "/c", "start", variables.url ] : [ "xdg-open", variables.url ] )
+			createObject( "java", "java.lang.ProcessBuilder" ).init( command ).start()
+			return true
+		} catch ( any e ) {
+			return false
+		}
+	}
+
+	private void function enableRawMode() {
+		if ( variables.windows || variables.rawMode ) {
+			return
+		}
+		try {
+			var process = createObject( "java", "java.lang.ProcessBuilder" ).init( [ "sh", "-c", "stty -g < /dev/tty" ] ).start()
+			variables.savedStty = trim( createObject( "java", "java.lang.String" ).init( process.getInputStream().readAllBytes() ) )
+			process.waitFor()
+			if ( !len( variables.savedStty ) ) {
+				return
+			}
+			createObject( "java", "java.lang.ProcessBuilder" ).init( [ "sh", "-c", "stty -echo -icanon min 1 time 0 < /dev/tty" ] ).start().waitFor()
+			variables.rawMode = true
+			createObject( "java", "java.lang.Runtime" ).getRuntime().addShutdownHook(
+				createObject( "java", "java.lang.Thread" ).init( createDynamicProxy( this, [ "java.lang.Runnable" ] ) )
+			)
+		} catch ( any e ) {
+			variables.rawMode = false
+		}
+	}
+
+	private void function disableRawMode() {
+		if ( variables.rawMode ) {
+			variables.rawMode = false
+			try {
+				createObject( "java", "java.lang.ProcessBuilder" ).init( [ "sh", "-c", "stty " & variables.savedStty & " < /dev/tty" ] ).start().waitFor()
+			} catch ( any e ) {
+			}
+		}
+	}
+
+}
