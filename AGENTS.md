@@ -191,8 +191,8 @@ rm -rf "${BOXLANG_HOME}/classes/$(pwd | tr '/' '_')"
   JUnit results.
 - `.github/workflows/pages.yml` builds the ten built-in themes in a matrix,
   verifies each `site/` before publishing, and assembles the theme gallery.
-  The workflow detects whether `main` exists before splitting ownership of the
-  published root and `/next/` content between `main` and `development`.
+  Both `main` and `development` deploy the whole site, so a docs change on
+  `development` is published without waiting for a release.
 - Keep workflow changes aligned with the module's actual packaging and build
   behavior; do not rely on a green CLI exit code alone for site builds.
 

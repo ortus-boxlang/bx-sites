@@ -2,45 +2,25 @@ name: Publish Docs
 
 # Builds this repository's own dogfooded docs (docs/ + bxsites.yaml at the
 # repo root - see readme.md) with bx-sites itself, and publishes site/ to
-# GitHub Pages. Two branches deploy, each owning a different part of the
-# published site:
-#  - `main` (the frozen release line, cut from `development` once a version
-#    ships - patch releases like 1.0.1/1.0.2 land directly on `main`)
-#    deploys the site root: whatever `bxsites.yaml`'s own `versions.default`
-#    points at (see docs/guides/versioning.md), in every built-in theme
-#    (the theme gallery below).
-#  - `development` (this project's active branch, working toward the next
-#    minor/major version) deploys only /next/ - the plain docs/ tree, i.e.
-#    whatever's currently being written toward that next release.
-# Before `main` exists (this repo's current state, still pre-1.0.0), there
-# is nobody to own the root except `development` - so `development` still
-# deploys the *entire* site, root included, exactly as it always has.
-# `assemble-and-deploy` below detects at runtime whether `main` actually
-# exists (a live `git ls-remote` check, not a hardcoded assumption) and
-# only starts pruning `development`'s own deploy down to /next/-only once
-# it does - this self-activates the moment `main` is really cut, with no
-# further pages.yml edit needed at that point. Get this backwards (start
-# pruning `development` down to /next/-only before `main` exists to take
-# over the root) and the root gets deployed by *nobody* - a real incident
-# this workflow caused once already, immediately after the split first
-# shipped: the very next `development` push stopped deploying root content
-# even though `main` still didn't exist, and bxsites.io 404'd.
+# GitHub Pages. For now BOTH `development` and `main` deploy the whole site:
+# a push to either rebuilds and redeploys everything, so a docs change on
+# `development` is live without waiting for a release. The docs are a single
+# docs/versions/1.x/ tree published at the root (`versions.default: "1.x"`,
+# `versions.next: false`), so there is no /next/ tree and nothing to split
+# between the two branches. Whichever branch pushed last owns what is live;
+# runs are serialized (see `concurrency` below) so two deploys never race.
+# A better strategy (for example `main` owning the root and `development`
+# only previewing) can replace this once there is a reason to split them.
 #
-# `bxSites build` always builds the *entire* site in one pass - root,
-# /next/, every other docs/versions/* folder, all ten themes - there's no
-# CLI flag to build just one part. So every triggering branch runs the
-# exact same build; only the deploy step differs, pruning the assembled
-# site/ tree right before publishing based on which branch triggered the
-# run and whether main exists yet (see `assemble-and-deploy` below) -
-# `keep_files: true` means whatever gets pruned away locally simply stays
-# untouched on the live site, so a `development` push can't clobber
-# `main`'s root and vice versa, once both are actually deploying.
+# `bxSites build` always builds the *entire* site in one pass - the root, every
+# other docs/versions/* folder, all ten themes - there's no CLI flag to build
+# just one part. The deploy replaces what is on gh-pages (`keep_files: false`),
+# so a page that was removed or moved stops being served.
 #
 # Each publish is itself a showcase of all ten built-in themes (the theme
 # gallery) - bootstrap at the root, every other theme under theme/<name>/,
 # with a switcher (docs/assets/theme-switcher.js) to jump between them from
-# any page. Every variant carries its own /next/ too (theme/<name>/next/),
-# since /next/ is just another part of the same per-theme build output.
+# any page.
 #
 # The ten themes build as ten separate matrix jobs, each on its own runner -
 # real OS-level parallelism, no shared disk/BOXLANG_HOME/working tree
@@ -77,13 +57,13 @@ on:
 permissions:
   contents: write
 
-# Keyed by ref_name so main's own runs and development's own runs never
-# queue behind each other (they deploy different, non-overlapping parts of
-# the site) - and so a manual workflow_dispatch run from any other branch
-# (build-only - see the deploy step's own `if:` condition) never queues
-# behind either.
+# One group for every ref: main and development both deploy the whole site to
+# the same gh-pages branch, so their runs queue instead of racing each other's
+# push. A manual workflow_dispatch run from any other branch is build-only
+# (see the deploy step's own `if:` condition) but queues here too, which is
+# harmless.
 concurrency:
-  group: "pages-${{ github.ref_name }}"
+  group: "pages"
   cancel-in-progress: false
 
 jobs:
@@ -217,67 +197,16 @@ jobs:
             mv "${dir}" "site/theme/${name}"
           done
 
-      - name: Detect whether main exists yet
-        id: detect-main
-        run: |
-          # The root/next/ split below only makes sense once main is real
-          # and actually deploying the root itself - before that, main
-          # doesn't exist to own the root, so development must keep
-          # deploying the whole site (exactly like it always did) or the
-          # root ends up 404, published by nobody. Checked against the
-          # real remote (no local checkout of main needed) so this
-          # activates on its own the moment main is actually cut - no
-          # follow-up pages.yml edit needed at that point.
-          if git ls-remote --exit-code --heads https://github.com/${{ github.repository }}.git main > /dev/null 2>&1; then
-            echo "exists=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "exists=false" >> "${GITHUB_OUTPUT}"
-          fi
-
-      - name: On main, prune every next/ (development owns that, this run doesn't touch it)
-        if: github.ref_name == 'main'
-        run: |
-          rm -rf site/next
-          rm -rf site/theme/*/next
-
-      - name: On development, keep only next/ once main exists to own the root (deploys everything until then)
-        id: prune-development
-        if: github.ref_name == 'development' && steps.detect-main.outputs.exists == 'true'
-        run: |
-          # Rebuilds site/ to contain *only* the next/ paths (root's own
-          # next/, plus each theme/<name>/next/) at the exact same
-          # relative locations they'll deploy to - keep_files:true then
-          # leaves every non-next/ path already on gh-pages (main's own
-          # root output) completely untouched.
-          mkdir -p /tmp/next-only/theme
-          [[ -d site/next ]] && mv site/next /tmp/next-only/next
-          for dir in site/theme/*/; do
-            name="$(basename "${dir}")"
-            if [[ -d "${dir}next" ]]; then
-              mkdir -p "/tmp/next-only/theme/${name}"
-              mv "${dir}next" "/tmp/next-only/theme/${name}/next"
-            fi
-          done
-          rm -rf site
-          mv /tmp/next-only site
-          # versions.next is false once the docs publish a single docs/versions/<n>/
-          # tree, so there is no next/ to deploy from development - say so
-          # instead of publishing an empty site/.
-          if [[ -z "$(ls -A site)" ]]; then
-            echo "empty=true" >> "${GITHUB_OUTPUT}"
-          fi
-
-      - name: Deploy the pruned site/ tree to GitHub Pages
-        if: ( github.ref_name == 'development' || github.ref_name == 'main' ) && steps.prune-development.outputs.empty != 'true'
+      - name: Deploy site/ to GitHub Pages
+        if: github.ref_name == 'development' || github.ref_name == 'main'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./site
-          keep_files: true
+          keep_files: false
           # Writes CNAME at the true gh-pages root - keeps the custom
           # domain durable across a gh-pages wipe, rather than depending
           # solely on the one-time manual Settings -> Pages -> Custom
           # domain click having created it already. Idempotent (the same
-          # file, written identically by either branch's own deploy), so
-          # safe to keep on both rather than picking one branch to own it.
+          # file, written identically by either branch's own deploy).
           cname: bxsites.io
