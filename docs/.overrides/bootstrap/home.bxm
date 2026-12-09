@@ -540,6 +540,7 @@ your first site.</pre>
 			[ "id" : "openapi", "icon" : "api", "label" : "API docs", "title" : "OpenAPI, DocBox and ColdBox reference docs", "text" : "Embed an OpenAPI spec as an interactive widget, or generate a reference from real BoxLang, CFML, ColdBox or Java source.", "img" : "tour/openapi.jpg", "w" : 1164, "h" : 780, "alt" : "An interactive OpenAPI reference for a bookshelf API", "href" : "guides/openapi/" ],
 			[ "id" : "blog", "icon" : "import", "label" : "Blog", "title" : "A blog with authors, categories, feeds and social cards", "text" : "Write posts in Markdown. Archives, pagination, an RSS feed and generated social images are built in.", "img" : "tour/blog.jpg", "w" : 1650, "h" : 960, "alt" : "The blog index with a generated social card as the featured image", "href" : "guides/blog/" ],
 			[ "id" : "courses", "icon" : "training", "label" : "Courses", "title" : "Numbered tutorial courses with progress tracking", "text" : "Describe a course in one manifest and readers get an index, lesson navigation and where they left off.", "img" : "tour/course.jpg", "w" : 1650, "h" : 960, "alt" : "A tutorial course index with lessons and a progress counter", "href" : "guides/courses/" ],
+			[ "id" : "serve", "icon" : "server", "label" : "Live dev server", "title" : "A live preview that rebuilds only what you changed", "text" : "bxSites serve rebuilds just the page you edited, in milliseconds, and refreshes your browser. A colored key row gives you rebuild, open, stats and more without leaving the terminal.", "video" : "tour/serve-demo", "poster" : "tour/serve-banner.png", "img" : "tour/serve-banner.png", "w" : 2416, "h" : 1148, "alt" : "bxSites serve showing the BXSITES banner and the colored key row", "href" : "cli-reference/##serve" ],
 			[ "id" : "ai", "icon" : "robot", "label" : "AI ready", "title" : "Sites your AI assistant can read and query", "text" : "Every build also writes the files agents look for, and an optional MCP server lets them search your content.", "chips" : [ "llms.txt", "mcp-manifest.json", "search-index.json", "AGENTS.md", "sitemap.xml" ], "href" : "guides/mcp/" ],
 			[ "id" : "deploy", "icon" : "deploy", "label" : "Deploy", "title" : "One command to ship it", "text" : "Build once, then publish to the host you already use.", "code" : "bxSites deploy --target=s3", "chips" : [ "s3", "azure", "gcs", "firebase", "ftp", "sftp", "rsync", "cloudflare-pages", "github-pages" ], "href" : "guides/deployment/" ]
 		]
@@ -563,7 +564,9 @@ your first site.</pre>
 								<h3>#encodeForHTML( stop.title )#</h3>
 								<p>#encodeForHTML( stop.text )# <a class="tour-more" href="#variables.basePath##stop.href#">Learn more &rarr;</a></p>
 							</div>
-							<bx:if stop.keyExists( "img" )>
+							<bx:if stop.keyExists( "video" )>
+								<div class="tour-shot"><video width="#stop.w#" height="#stop.h#" poster="#variables.basePath#assets/home/#stop.poster#" autoplay muted loop playsinline preload="none" aria-label="#encodeForHTMLAttribute( stop.alt )#"><source src="#variables.basePath#assets/home/#stop.video#.webm" type="video/webm"><source src="#variables.basePath#assets/home/#stop.video#.mp4" type="video/mp4"></video></div>
+							<bx:elseif stop.keyExists( "img" )>
 								<div class="tour-shot"><img src="#variables.basePath#assets/home/#stop.img#" width="#stop.w#" height="#stop.h#" #idx GT 1 ? 'loading="lazy" ' : ''#decoding="async" alt="#encodeForHTMLAttribute( stop.alt )#"></div>
 							</bx:if>
 							<bx:if stop.keyExists( "code" )>

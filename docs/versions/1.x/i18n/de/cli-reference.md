@@ -176,11 +176,24 @@ Bei einer Site mit übersetzten Bäumen aktualisiert eine Seitenänderung nur de
 Hauptbaum und weist darauf hin; die übersetzten Bäume übernehmen sie beim
 nächsten vollständigen Rebuild.
 
+<figure>
+<img src="../assets/home/tour/serve-edit.png" width="2416" height="1148" loading="lazy" style="width:100%;height:auto;border-radius:12px" alt="Eine Seite in 24 ms neu gebaut, danach ein vollständiger Build für eine neue CSS-Datei">
+<figcaption>Eine Seitenänderung wird in Millisekunden gebaut; eine Nicht-Seiten-Datei nennt den Grund und baut alles neu.</figcaption>
+</figure>
+
 ### Tasten während serve
 
 In einem Terminal zeichnet `serve` eine Tastenzeile in die letzte Zeile und
 führt eine Taste sofort aus, ohne Enter (unter Windows nach der Taste Enter
 drücken). Die Zeile ist farbig, steht unter einer Leerzeile und wird nach jeder Ausgabe neu gezeichnet, sodass sie unten bleibt.
+
+<figure>
+<video width="2416" height="1148" poster="../../assets/home/tour/serve-banner.png" controls muted loop playsinline preload="none" style="width:100%;height:auto;border-radius:12px" aria-label="bxSites serve mit dem BXSITES-Banner und der farbigen Tastenzeile">
+<source src="../../assets/home/tour/serve-demo.webm" type="video/webm">
+<source src="../../assets/home/tour/serve-demo.mp4" type="video/mp4">
+</video>
+<figcaption>Das Banner und die Tastenzeile, danach eine Seitenänderung, Statistik und ein vollständiger Build.</figcaption>
+</figure>
 
 ```text
  [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
