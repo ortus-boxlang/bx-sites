@@ -251,6 +251,24 @@ class extends="testbox.system.BaseSpec" {
 					devServer.stopWatching();
 				} );
 
+				it( "catches a change the watcher never reported, by sweeping the content tree", function() {
+					var root = twoPageProject();
+					devServer.start( root, 0, "127.0.0.1" );
+					devServer.startWatching();
+					devServer.stopWatching();
+					makePublic( devServer, "takeSnapshot" );
+					makePublic( devServer, "sweepForMissedChanges" );
+					makePublic( devServer, "processChanges" );
+
+					// a new folder with a new asset, as if its event was lost
+					directoryCreate( root & "/docs/late", true, true );
+					fileWrite( root & "/docs/late/site.css", "body {}" );
+					devServer.sweepForMissedChanges();
+					devServer.processChanges();
+
+					expect( devServer.getBuildVersion() ).toBeGTE( 2 );
+				} );
+
 				it( "ignores an editor scratch file: no rebuild, no version bump", function() {
 					var root = twoPageProject();
 					devServer.start( root, 0, "127.0.0.1" );

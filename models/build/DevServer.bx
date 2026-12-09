@@ -54,6 +54,8 @@ class {
 	variables.watching      = false
 	variables.hasWatcher    = false
 	variables.dirty         = false
+	variables.sweepTicks    = 0
+	variables.fileSnapshot  = {}
 	variables.needsCacheClear = false
 	variables.changedPaths  = []
 	variables.fullRebuildReason = ""
@@ -234,6 +236,7 @@ class {
 		variables.watchedThemeDir = len( builtInThemeDir ) ? variables.pathRelativizer.normalize( builtInThemeDir ) : ""
 		variables.dirty = false
 		variables.needsCacheClear = false
+		variables.fileSnapshot = takeSnapshot()
 
 		var watcherName = "bxsites-serve-" & hash( variables.projectRoot )
 		variables.hasWatcher = watchPaths.len() > 0
@@ -350,6 +353,15 @@ class {
 			}
 		}
 
+		// A safety net for events the OS watcher never delivers (a folder created and
+		// filled in the same instant on some platforms, a network drive): every few
+		// seconds, compare the content tree with the last snapshot.
+		variables.sweepTicks++
+		if ( !variables.dirty && variables.sweepTicks >= 15 ) {
+			variables.sweepTicks = 0
+			sweepForMissedChanges()
+		}
+
 		if ( !variables.dirty ) {
 			return
 		}
@@ -358,6 +370,48 @@ class {
 			processChanges()
 		} finally {
 			variables.afterOutput()
+			variables.fileSnapshot = takeSnapshot()
+		}
+	}
+
+	/**
+	 * Files under the watched content root with their modified time.
+	 *
+	 * @return { path: lastModified }
+	 */
+	private struct function takeSnapshot() {
+		var snapshot = {}
+		if ( !len( variables.watchedDocsDir ) || !directoryExists( variables.watchedDocsDir ) ) {
+			return snapshot
+		}
+		for ( var path in directoryList( variables.watchedDocsDir, true, "path" ) ) {
+			var file = createObject( "java", "java.io.File" ).init( path )
+			if ( file.isFile() ) {
+				snapshot[ variables.pathRelativizer.normalize( path ) ] = file.lastModified()
+			}
+		}
+		return snapshot
+	}
+
+	/**
+	 * Feeds every file that was added, changed or removed since the last
+	 * snapshot through the same classifier as a watcher event, so a missed
+	 * event still gets its rebuild (and noise such as editor scratch files is
+	 * ignored the same way).
+	 */
+	private void function sweepForMissedChanges() {
+		var current = takeSnapshot()
+		var previous = variables.fileSnapshot
+		variables.fileSnapshot = current
+		for ( var path in current ) {
+			if ( !previous.keyExists( path ) || previous[ path ] != current[ path ] ) {
+				onWatchEvent( { path : path } )
+			}
+		}
+		for ( var path in previous ) {
+			if ( !current.keyExists( path ) ) {
+				onWatchEvent( { path : path } )
+			}
 		}
 	}
 
