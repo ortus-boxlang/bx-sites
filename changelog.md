@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+* First release
 * Docs versioning: `versions.next` (default `true`). Set it to `false` and a project with `versions.default` stops building the plain `docs/` tree at `/next/`, drops the "Next" entry from the version switcher, and leaves `/next/` out of `robots.txt` and the sitemap. For a project whose `docs/versions/<name>/` folder is the only authored tree until its next major version.
 * Nav: an entry in `nav.json` can take `children` as an object, `{ "glob": "releases/v*.md", "sort": "semver-desc", "badgeLatest": "Latest" }`, to list every matching page. `sort` is `title` (default), `semver-desc` or `semver-asc`, read from the file name; `badgeLatest` puts a label on the highest stable version (never a pre-release). Any nav entry also takes a static `badge`. All ten themes render it as a small pill.
 * The docs site has a Releases section with the Release Policy and a Release History page holding the complete changelog, with a page per release and the newest stable release badged "Latest".
@@ -36,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-* The docs site now publishes a single `docs/versions/1.x/` tree at the root (`versions.default: "1.x"`, `versions.next: false`) instead of a 1.0.x snapshot plus a `/next/` tree, so a minor release no longer needs a new copy of the docs. Blog moves to just under Home, the Tutorial Course lists its lessons as a sub-menu, and "Consulting & Professional Services" is now "Professional Services".
+* The docs site publishes a single `docs/versions/1.x/` tree at the root (`versions.default: "1.x"`, `versions.next: false`) with no `/next/` tree, so a minor release edits one tree instead of cutting a copy. Blog sits just under Home, the Tutorial Course lists its lessons as a sub-menu, and "Consulting & Professional Services" is now "Professional Services".
 
 * A stable release (a push to `main`) now also publishes the Maven plugin to Maven Central and the Gradle plugin to the Gradle Plugin Portal, under the same version as the module. Pushing a `maven-plugin-v*` or `gradle-plugin-v*` tag still publishes one on its own.
 * Home page ecosystem grid: BoxLang+ is replaced by BxAudio.
@@ -97,10 +98,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or more rows and the Markdown renderer entity-escapes a `<tr>`'s
   attribute values. Those pages now use a plain pipe table, which picks up
   bx-sites' own table filter.
-
-## [v1.0.0] - 2026-11-30
-
-### Added
-
-* First release
-

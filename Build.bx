@@ -50,7 +50,7 @@ class{
 		// Prep incoming arguments
 		var options = cliGetArgs().options;
 		variables.moduleSlug = "bx-sites";
-		variables.version = options.version ?: "1.1.0"
+		variables.version = options.version ?: "1.0.0"
 		variables.buildId = options.buildId ?: createUUID()
 		variables.branch = options.branch ?: "development"
 
