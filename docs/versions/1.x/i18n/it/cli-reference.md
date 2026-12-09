@@ -141,7 +141,7 @@ ignorati.
 | Modifichi | `serve` fa |
 | --- | --- |
 | Il corpo di una pagina Markdown | Ricompila solo quella pagina, di solito in molto meno di un secondo |
-| Il corpo di un articolo del blog | Ricompila l'articolo e aggiorna indice del blog, archivi, feed e voci di ricerca |
+| Il corpo di un articolo del blog | Ricompila l'articolo e la sua voce di ricerca; le pagine di elenco del blog, gli archivi e i feed si aggiornano alla prossima ricompilazione completa (`serve` stampa un avviso) |
 | Il front matter di una pagina (titolo, ordine, tag, hidden, layout, icona, ...) | Ricompilazione completa, perché può cambiare navigazione, pagine vicine, tag ed elenchi |
 | Una pagina viene aggiunta, rinominata o rimossa | Ricompilazione completa |
 | Una pagina con blocchi `::: course` o di link a pagine, o un sito con plugin o ricerca Pagefind | Ricompilazione completa |
@@ -180,7 +180,7 @@ prossima ricompilazione completa.
 
 In un terminale, `serve` disegna una riga di tasti sull'ultima riga e agisce
 nel momento in cui premi un tasto, senza Invio (su Windows, premi Invio dopo il
-tasto). La riga viene ridisegnata dopo ogni output e resta in fondo.
+tasto). La riga è colorata, sta sotto una riga vuota e viene ridisegnata dopo ogni output per restare in fondo.
 
 ```text
  [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
@@ -201,6 +201,8 @@ tasto). La riga viene ridisegnata dopo ogni output e resta in fondo.
 
 La riga non viene disegnata e nessun tasto viene letto quando `serve` non è
 collegato a un terminale, ad esempio in CI o con l'output reindirizzato.
+
+In un terminale, `serve` stampa anche il banner di bxSites prima della prima riga di output. Con `BXSITES_BANNER=off` viene nascosto; `NO_COLOR` mantiene banner e riga dei tasti ma toglie il colore.
 
 Una compilazione che fallisce non ferma mai `serve`, nemmeno la prima. Il
 terminale mostra `✖ Build failed: <messaggio>` e `serve` continua a girare e

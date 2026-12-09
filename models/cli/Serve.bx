@@ -23,6 +23,9 @@ class {
 		var port = isNumeric( arguments.options.port ?: "" ) ? val( arguments.options.port ) : 8080
 		var host = len( trim( arguments.options.host ?: "" ) ) ? arguments.options.host : "127.0.0.1"
 
+		// The banner comes before any other output (terminal only; BXSITES_BANNER=off hides it)
+		new "models.cli.Banner@bxsites"().show( "dev server with live reload" )
+
 		var devServer = new "models.build.DevServer@bxsites"()
 		devServer.setVerbose( arguments.options.verbose ?: false )
 		var started = devServer.start( projectRoot, port, host )

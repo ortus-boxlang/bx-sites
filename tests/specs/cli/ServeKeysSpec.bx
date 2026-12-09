@@ -18,9 +18,20 @@ class extends="testbox.system.BaseSpec" {
 				for ( var label in [ "rebuild", "open", "clear", "errors", "stats", "verbose", "timings", "url", "help", "quit" ] ) {
 					expect( row ).toInclude( label );
 				}
-				// reverse video on, then reset, around each key letter
-				expect( row ).toInclude( char( 27 ) & "[7m" );
+				// a colored background block (truecolor), then reset, around each key letter
+				expect( row ).toInclude( char( 27 ) & "[48;2;" );
 				expect( row ).toInclude( char( 27 ) & "[0m" );
+			} );
+
+			it( "colors the keys along a gradient and quit in red", function() {
+				var row = keys.render();
+				expect( row ).toInclude( char( 27 ) & "[48;2;0;219;255m" );
+				expect( row ).toInclude( char( 27 ) & "[48;2;255;92;92m" );
+			} );
+
+			it( "draws a blank line above the row", function() {
+				keys.draw();
+				expect( output() ).toStartWith( char( 10 ) );
 			} );
 
 			it( "shows the current state of the toggles", function() {
@@ -89,7 +100,8 @@ class extends="testbox.system.BaseSpec" {
 				written.clear();
 				keys.handle( "u" );
 				var text = output();
-				expect( text ).toInclude( char( 13 ) & char( 27 ) & "[2K" );
+				// clears the row, goes up one line and clears the blank line above it
+				expect( text ).toInclude( char( 13 ) & char( 27 ) & "[2K" & char( 27 ) & "[1A" & char( 13 ) & char( 27 ) & "[2K" );
 				expect( text ).toMatch( "http://127\.0\.0\.1:8080/" );
 				expect( written.last() ).toInclude( "rebuild" );
 			} );

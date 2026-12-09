@@ -149,7 +149,7 @@ saves collapses into one rebuild. Editor scratch files (`.swp`, `name~`,
 | You change | `serve` does |
 | --- | --- |
 | The body of a Markdown page | Rebuilds that page only, usually in well under a second |
-| The body of a blog post | Rebuilds that post, then refreshes the blog index, archive pages, feeds and search entries |
+| The body of a blog post | Rebuilds that post and its search entry; the blog listing pages, archives and feeds refresh on the next full rebuild (`serve` prints a note) |
 | A page's front matter (title, order, tags, hidden, layout, icon, ...) | Full rebuild, because it can change the nav, neighbouring pages, tags and listings |
 | A page is added, renamed or removed | Full rebuild |
 | A page with `::: course` or page-link blocks, or a site that uses plugins or Pagefind search | Full rebuild |
@@ -186,7 +186,7 @@ says so; the translated trees pick it up on the next full rebuild.
 
 In a terminal, `serve` draws a row of keys on the last line and acts on a key
 the moment you press it, no Enter needed (on Windows, press Enter after the
-key). The row redraws after any output so it stays at the bottom.
+key). The row is colored, sits below a blank line, and redraws after any output so it stays at the bottom.
 
 ```text
  [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
@@ -207,6 +207,10 @@ key). The row redraws after any output so it stays at the bottom.
 
 The row is not drawn, and no keys are read, when `serve` is not attached to a
 terminal, such as in CI or when its output is piped.
+
+In a terminal, `serve` also prints the bxSites banner before its first line of
+output. Set `BXSITES_BANNER=off` to hide it; `NO_COLOR` keeps the banner and the
+key row but drops the color.
 
 A build that fails never stops `serve`, not even the first one. The terminal
 shows `✖ Build failed: <message>` and `serve` keeps running and watching;

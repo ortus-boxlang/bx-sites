@@ -141,7 +141,7 @@ archivos ocultos) se ignoran.
 | Cambias | `serve` hace |
 | --- | --- |
 | El cuerpo de una página Markdown | Reconstruye solo esa página, normalmente en mucho menos de un segundo |
-| El cuerpo de una entrada del blog | Reconstruye la entrada y actualiza el índice del blog, los archivos, los feeds y las entradas de búsqueda |
+| El cuerpo de una entrada del blog | Reconstruye la entrada y su entrada de búsqueda; las páginas de listado del blog, los archivos y los feeds se actualizan en la siguiente reconstrucción completa (`serve` imprime un aviso) |
 | El front matter de una página (título, orden, etiquetas, hidden, layout, icono, ...) | Reconstrucción completa, porque puede cambiar la navegación, las páginas vecinas, las etiquetas y los listados |
 | Se añade, renombra o elimina una página | Reconstrucción completa |
 | Una página con bloques `::: course` o de enlaces a páginas, o un sitio con plugins o búsqueda Pagefind | Reconstrucción completa |
@@ -180,7 +180,7 @@ siguiente reconstrucción completa.
 
 En una terminal, `serve` dibuja una fila de teclas en la última línea y actúa
 en el momento en que pulsas una, sin Enter (en Windows, pulsa Enter después de
-la tecla). La fila se redibuja tras cualquier salida y se mantiene abajo.
+la tecla). La fila es de colores, va bajo una línea en blanco y se redibuja tras cualquier salida para mantenerse abajo.
 
 ```text
  [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
@@ -201,6 +201,8 @@ la tecla). La fila se redibuja tras cualquier salida y se mantiene abajo.
 
 La fila no se dibuja y no se leen teclas cuando `serve` no está conectado a
 una terminal, por ejemplo en CI o con la salida redirigida.
+
+En una terminal, `serve` también imprime el banner de bxSites antes de su primera línea de salida. Con `BXSITES_BANNER=off` se oculta; `NO_COLOR` conserva el banner y la fila de teclas pero quita el color.
 
 Una compilación que falla nunca detiene `serve`, ni siquiera la primera. La
 terminal muestra `✖ Build failed: <mensaje>` y `serve` sigue en ejecución y

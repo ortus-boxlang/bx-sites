@@ -1830,10 +1830,10 @@ class {
 	}
 
 	/**
-	 * rebuildPage()'s blog branch: re-renders the edited post, then refreshes
-	 * what summarises it (blog index and archive pages, feeds, search and MCP
-	 * indexes) - a controlled refresh, since a listing shows each post's
-	 * excerpt. Same eligibility rule as a docs page: body edits only.
+	 * rebuildPage()'s blog branch: re-renders the edited post and refreshes
+	 * its search and MCP entries. The listing, archive and stats pages and the
+	 * feeds are left for the next full rebuild (the returned note says so).
+	 * Same eligibility rule as a docs page: body edits only.
 	 *
 	 * @snap variables.lastBuild
 	 * @index Position of the post in snap.blogInputs
@@ -1872,35 +1872,23 @@ class {
 			variables.implicitLayouts.apply( one, snap.config.layouts ?: [] )
 			snap.blogInputs[ arguments.index ] = post
 
-			var result = variables.blogBuilder.build( snap.blogInputs, snap.blogAuthors, snap.config.blog.postsPerPage, snap.basePath, snap.imageManifest )
-			var written = ""
-			for ( var enriched in result.posts ) {
-				if ( enriched.sourcePath == post.sourcePath ) {
-					writeRenderedPage( enriched, snap.nav, snap.config, snap.themeDir, snap.siteDir, snap.basePath, snap.versions, snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.siteOrigin, snap.functions, snap.versionLabel, snap.data, "", "blog-page" )
-					variables.markdownPublisher.publish( [ enriched ], snap.siteDir )
-					written = snap.siteDir & "/" & enriched.urlPath
-				}
-			}
-			for ( var indexPage in result.indexPages ) {
-				writeRenderedPage( indexPage, snap.nav, snap.config, snap.themeDir, snap.siteDir, snap.basePath, snap.versions, snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.siteOrigin, snap.functions, snap.versionLabel, snap.data, "blog", "" )
-			}
-			if ( len( snap.absoluteUrl ) && snap.config.blog.feed ) {
-				fileWrite( snap.siteDir & "/blog/feed.xml", variables.blogFeedGenerator.build( result.posts, snap.config.name, snap.absoluteUrl, "", snap.config.blog.feedLimit ) )
-				for ( var category in result.categories ) {
-					fileWrite( snap.siteDir & "/blog/category/" & category.slug & "/feed.xml", variables.blogFeedGenerator.build( result.posts, snap.config.name, snap.absoluteUrl, category.name, snap.config.blog.feedLimit ) )
-				}
-			}
+			var enriched = variables.blogBuilder.enrichOne( snap.blogInputs, arguments.index, snap.blogAuthors, snap.basePath, snap.imageManifest )
+			writeRenderedPage( enriched, snap.nav, snap.config, snap.themeDir, snap.siteDir, snap.basePath, snap.versions, snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.siteOrigin, snap.functions, snap.versionLabel, snap.data, "", "blog-page" )
+			variables.markdownPublisher.publish( [ enriched ], snap.siteDir )
+			var written = snap.siteDir & "/" & enriched.urlPath
 
-			snap.blogResult = result
-			snap.blogPosts = result.posts
+			// Listing, archive and stats pages and the feeds are left for the next full rebuild.
+			// Keep the snapshot's enriched list current so search and MCP see the new text.
+			snap.blogPosts[ arguments.index ] = enriched
+			snap.blogResult.posts[ arguments.index ] = enriched
 			var indexed = duplicate( snap.pages )
-			indexed.append( result.posts, true )
+			indexed.append( snap.blogPosts, true )
 			if ( searchNeedsLocalIndex( snap.config ) ) {
 				writeSearchIndex( indexed, snap.siteDir, snap.plugins, snap.config )
 			}
 			writeMcpIndex( indexed, snap.siteDir, snap.config, snap.nav )
 
-			return { rebuilt : true, urlPath : post.urlPath, file : written, note : "blog index and feeds refreshed" }
+			return { rebuilt : true, urlPath : enriched.urlPath, file : written, note : "blog listing pages refresh on the next full rebuild" }
 		} catch ( any e ) {
 			return { rebuilt : false, reason : "single-page rebuild failed: " & ( e.message ?: "unknown error" ) }
 		}

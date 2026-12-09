@@ -97,6 +97,24 @@ class {
 	}
 
 	/**
+	 * Enriches one post of a list exactly as build() would, without touching the
+	 * other posts: only its neighbours are read (for the prev/next links), so a
+	 * 1000-post blog costs three posts' work. `serve` uses it to refresh a
+	 * single edited post.
+	 *
+	 * @posts The whole list, newest first, already markdown-converted
+	 * @index Position of the post to enrich
+	 * @authors BlogAuthorsLoader.load()'s own output
+	 * @basePath Root-relative base path ending with `/`
+	 * @imageManifest ImageVariantGenerator.buildManifest()'s own output
+	 */
+	struct function enrichOne( required array posts, required numeric index, required struct authors, required string basePath, struct imageManifest = {} ) {
+		var first = max( 1, arguments.index - 1 )
+		var window = arguments.posts.slice( first, min( arguments.posts.len(), arguments.index + 1 ) - first + 1 )
+		return enrichPosts( window, arguments.authors, arguments.basePath, arguments.imageManifest )[ arguments.index - first + 1 ]
+	}
+
+	/**
 	 * Resolves each post's own authors, computes its excerpt/display date/
 	 * word count/reading time, defaults its SEO description/og:image from
 	 * its own content when the frontmatter left them blank, assigns a

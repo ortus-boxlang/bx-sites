@@ -75,36 +75,56 @@ class {
 	}
 
 	/**
-	 * The key row as one string: each key a reversed-video block, then its
-	 * label; toggles show their current state.
+	 * The key row as one string: each key a colored block (the brand cyan to
+	 * green gradient, quit in red), then its label; toggles show their current
+	 * state. With NO_COLOR set the blocks fall back to reverse video.
 	 */
 	string function render() {
 		var status = variables.devServer.getStatus()
-		var reverse = variables.codes.REVERSE.toString() & variables.codes.BOLD.toString()
+		var esc = char( 27 )
+		var plain = len( getSystemSetting( "NO_COLOR", "" ) ) > 0
 		var dim = variables.codes.DIM.toString()
 		var reset = variables.console.reset()
 		var parts = []
-		for ( var entry in variables.keyList ) {
+		var total = variables.keyList.len()
+		for ( var i = 1; i <= total; i++ ) {
+			var entry = variables.keyList[ i ]
 			var label = entry.label
 			if ( entry.keyExists( "toggle" ) ) {
 				label &= " " & ( status[ entry.toggle ] ? "on" : "off" )
 			}
-			parts.append( reverse & " " & entry.key & " " & reset & " " & label )
+			var block = ""
+			if ( plain ) {
+				block = variables.codes.REVERSE.toString() & variables.codes.BOLD.toString()
+			} else {
+				var rgb = entry.key == "q" ? [ 255, 92, 92 ] : gradient( ( i - 1 ) / max( 1, total - 1 ) )
+				block = esc & "[48;2;" & rgb.toList( ";" ) & "m" & esc & "[38;2;0;0;0m" & variables.codes.BOLD.toString()
+			}
+			parts.append( block & " " & entry.key & " " & reset & " " & label )
 		}
 		var suffix = variables.windows ? "  " & dim & "(press Enter after the key)" & reset : ""
 		return " " & parts.toList( "  " ) & suffix
 	}
 
-	/** Draws the row on the current line, leaving the cursor at its end. */
+	/** [ r, g, b ] along the brand gradient, cyan (0) to green (1). */
+	private array function gradient( required numeric t ) {
+		return [ 0, round( 219 + 36 * arguments.t ), round( 255 - 135 * arguments.t ) ]
+	}
+
+	/**
+	 * Draws the row with one blank line above it, so the last output has room.
+	 * Expects the cursor at the start of an empty line; leaves it at the end of the row.
+	 */
 	void function draw() {
-		variables.write( render() )
+		variables.write( char( 10 ) & render() )
 		variables.drawn = true
 	}
 
-	/** Erases the row so a message can print where it was. */
+	/** Erases the row and the blank line above it, leaving the cursor where the blank line started. */
 	void function erase() {
 		if ( variables.drawn ) {
-			variables.write( char( 13 ) & variables.codes.CLEAR_LINE.toString() )
+			var clear = variables.codes.CLEAR_LINE.toString()
+			variables.write( char( 13 ) & clear & char( 27 ) & "[1A" & char( 13 ) & clear )
 			variables.drawn = false
 		}
 	}

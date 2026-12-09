@@ -141,7 +141,7 @@ Dateien) werden ignoriert.
 | Sie ändern | `serve` macht |
 | --- | --- |
 | Den Text einer Markdown-Seite | Baut nur diese Seite neu, meist in deutlich unter einer Sekunde |
-| Den Text eines Blogbeitrags | Baut den Beitrag neu und aktualisiert Blog-Index, Archivseiten, Feeds und Sucheinträge |
+| Den Text eines Blogbeitrags | Baut den Beitrag und seinen Sucheintrag neu; Blog-Listen, Archive und Feeds werden beim nächsten vollständigen Build aktualisiert (`serve` gibt einen Hinweis aus) |
 | Das Front Matter einer Seite (Titel, Reihenfolge, Tags, hidden, Layout, Icon, ...) | Vollständiger Rebuild, da es Navigation, Nachbarseiten, Tags und Listen verändern kann |
 | Eine Seite wird hinzugefügt, umbenannt oder entfernt | Vollständiger Rebuild |
 | Eine Seite mit `::: course`- oder Seitenlink-Blöcken, oder eine Site mit Plugins oder Pagefind-Suche | Vollständiger Rebuild |
@@ -180,7 +180,7 @@ nächsten vollständigen Rebuild.
 
 In einem Terminal zeichnet `serve` eine Tastenzeile in die letzte Zeile und
 führt eine Taste sofort aus, ohne Enter (unter Windows nach der Taste Enter
-drücken). Die Zeile wird nach jeder Ausgabe neu gezeichnet und bleibt unten.
+drücken). Die Zeile ist farbig, steht unter einer Leerzeile und wird nach jeder Ausgabe neu gezeichnet, sodass sie unten bleibt.
 
 ```text
  [ r ] rebuild  [ o ] open  [ c ] clear  [ e ] errors  [ s ] stats  [ v ] verbose off  [ p ] timings on  [ u ] url  [ h ] help  [ q ] quit
@@ -202,6 +202,8 @@ drücken). Die Zeile wird nach jeder Ausgabe neu gezeichnet und bleibt unten.
 Die Zeile wird nicht gezeichnet und es werden keine Tasten gelesen, wenn
 `serve` an kein Terminal angeschlossen ist, etwa in CI oder bei umgeleiteter
 Ausgabe.
+
+In einem Terminal gibt `serve` vor der ersten Ausgabezeile außerdem das bxSites-Banner aus. Mit `BXSITES_BANNER=off` wird es ausgeblendet; `NO_COLOR` behält Banner und Tastenzeile, entfernt aber die Farbe.
 
 Ein fehlgeschlagener Build beendet `serve` nie, auch nicht der erste. Das
 Terminal zeigt `✖ Build failed: <Meldung>`, und `serve` läuft und überwacht

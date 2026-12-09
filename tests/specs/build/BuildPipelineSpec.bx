@@ -3298,20 +3298,22 @@ class extends="testbox.system.BaseSpec" {
 					expect( result.reason ).toBe( "page was removed" );
 				} );
 
-				it( "re-renders an edited blog post and refreshes the blog index, leaving other posts alone", function() {
+				it( "re-renders only an edited blog post, leaving other posts and the listing pages for the next full build", function() {
 					var root = fastProject();
 					directoryCreate( root & "/docs/blog/posts", true, true );
 					fileWrite( root & "/docs/blog/posts/first.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "First post original" );
 					fileWrite( root & "/docs/blog/posts/second.md", "---" & char( 10 ) & "date: 2026-01-02" & char( 10 ) & "---" & char( 10 ) & "Second post body" );
 					pipeline.build( root, true );
 					fileWrite( root & "/site/blog/second/index.html", "SENTINEL" );
+					var indexBefore = fileRead( root & "/site/blog/index.html" );
 
 					fileWrite( root & "/docs/blog/posts/first.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "First post EDITED" );
 					var result = pipeline.rebuildPage( root, root & "/docs/blog/posts/first.md" );
 
 					expect( result.rebuilt ).toBeTrue();
 					expect( fileRead( root & "/site/blog/first/index.html" ) ).toInclude( "First post EDITED" );
-					expect( fileRead( root & "/site/blog/index.html" ) ).toInclude( "First post EDITED" );
+					expect( result.note ).toBe( "blog listing pages refresh on the next full rebuild" );
+					expect( fileRead( root & "/site/blog/index.html" ) ).toBe( indexBefore );
 					expect( fileRead( root & "/site/blog/second/index.html" ) ).toBe( "SENTINEL" );
 				} );
 
