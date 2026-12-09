@@ -55,6 +55,8 @@ class {
 	variables.hasWatcher    = false
 	variables.dirty         = false
 	variables.needsCacheClear = false
+	variables.changedPaths  = []
+	variables.fullRebuildReason = ""
 	variables.watchedDocsDir = ""
 	variables.watchedThemeDir = ""
 	variables.configPath    = ""
@@ -236,6 +238,9 @@ class {
 	private void function onWatchEvent( required struct event ) {
 		var path = variables.pathRelativizer.normalize( arguments.event.path ?: "" )
 		var isPageEdit = len( path ) && path.startsWith( variables.watchedDocsDir ) && path.reFindNoCase( "\.md$" )
+		if ( len( path ) ) {
+			variables.changedPaths.append( path )
+		}
 		if ( !isPageEdit && len( variables.watchedThemeDir ) && path.startsWith( variables.watchedThemeDir ) ) {
 			// The built-in theme's shared assets live under resources/assets/,
 			// sibling to resources/themes/ - a change there only affects pages
@@ -245,9 +250,11 @@ class {
 			var inSharedAssets = path.contains( "/resources/assets/" )
 			if ( !inSharedAssets ) {
 				variables.needsCacheClear = true
+				variables.fullRebuildReason = "theme file changed"
 			}
 		} else if ( !isPageEdit ) {
 			variables.needsCacheClear = true
+			variables.fullRebuildReason = "non-page file changed"
 		}
 		variables.dirty = true
 	}
@@ -288,6 +295,8 @@ class {
 			var configMtime = createObject( "java", "java.io.File" ).init( variables.configPath ).lastModified()
 			if ( configMtime != variables.lastConfigMtime ) {
 				variables.lastConfigMtime = configMtime
+				variables.changedPaths.append( variables.configPath )
+				variables.fullRebuildReason = "site config changed"
 				variables.needsCacheClear = true
 				variables.dirty = true
 			}
@@ -302,7 +311,18 @@ class {
 		if ( shouldClearCache ) {
 			variables.buildPipeline.clearDevCache()
 		}
-		println( "Change detected; rebuilding site..." )
+		var changed = variables.changedPaths.unique()
+		variables.changedPaths = []
+		var shown = changed.slice( 1, min( 5, changed.len() ) ).map( c => c.replace( variables.projectRoot, "" ) ).toList( ", " )
+		if ( changed.len() > 5 ) {
+			shown &= " (+" & ( changed.len() - 5 ) & " more)"
+		}
+		if ( shouldClearCache ) {
+			println( "Major change detected (" & variables.fullRebuildReason & "): " & shown & " - full rebuild issued..." )
+		} else {
+			println( "Change detected: " & shown & "; rebuilding site..." )
+		}
+		variables.fullRebuildReason = ""
 		if ( rebuild() ) {
 			println( "✔ Site rebuilt; live-reload clients will refresh." )
 		}
