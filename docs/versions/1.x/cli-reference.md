@@ -152,7 +152,7 @@ saves collapses into one rebuild. Editor scratch files (`.swp`, `name~`,
 | The body of a blog post | Rebuilds that post and its search entry; the blog listing pages, archives and feeds refresh on the next full rebuild (`serve` prints a note) |
 | A page's front matter (title, order, tags, hidden, layout, icon, ...) | Full rebuild, because it can change the nav, neighbouring pages, tags and listings |
 | A page is added, renamed or removed | Full rebuild |
-| A page with `::: course` or page-link blocks, a site with Pagefind search, or a plugin that has an `onBuildComplete` or `onSitemap` hook | Full rebuild |
+| A page with `::: course` or page-link blocks, or a site with Pagefind search | Full rebuild |
 | A theme, `.theme/` or `.overrides/` file, the site config, or any file that is not a Markdown page (images, CSS, JS, data, `functions.bxs`, includes) | Full rebuild |
 | More than five pages at once (a branch switch, a bulk replace) | Full rebuild |
 
@@ -171,7 +171,7 @@ Major change detected (non-page file changed): /docs/assets/site.css - full rebu
 
 The reason is one of `theme file changed`, `theme asset changed`, `site config
 changed`, `non-page file changed`, `front matter changed (<fields>)`, `not a page of the
-main tree`, `page was removed`, `plugin <name> runs <hook> over the whole site`, `the Pagefind index
+main tree`, `page was removed`, `the Pagefind index
 needs a full build`, `the page uses course or page-link blocks`, `previous
 build failed`, `<N> pages changed`, or `single-page rebuild failed: <message>`.
 Up to five files are listed, then `(+N more)`. A full rebuild still reuses the
