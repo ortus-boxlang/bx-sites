@@ -125,6 +125,8 @@ tree). `onConfig`/`onNav`/`onBuildComplete` are also applied by the
 standalone `search-index` verb where relevant (`onConfig`, since it can
 change `markdown`/other settings the index build depends on).
 
+While `bxSites serve` is running, `onBuildComplete` and `onSitemap` fire only on full rebuilds. A single-page rebuild (a Markdown body edit) runs the per-page hooks for that page but skips these two, so restart `serve` or make a change that triggers a full rebuild to see their effect.
+
 `onSearchIndex`/`onSitemap` exist specifically for content that lives
 outside `docs/` altogether - a dynamically-served page a
 [CLI provider](cli-providers.md) addon adds, for instance - and so would

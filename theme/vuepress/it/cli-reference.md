@@ -144,7 +144,7 @@ ignorati.
 | Il corpo di un articolo del blog | Ricompila l'articolo e la sua voce di ricerca; le pagine di elenco del blog, gli archivi e i feed si aggiornano alla prossima ricompilazione completa (`serve` stampa un avviso) |
 | Il front matter di una pagina (titolo, ordine, tag, hidden, layout, icona, ...) | Ricompilazione completa, perché può cambiare navigazione, pagine vicine, tag ed elenchi |
 | Una pagina viene aggiunta, rinominata o rimossa | Ricompilazione completa |
-| Una pagina con blocchi `::: course` o di link a pagine, un sito con ricerca Pagefind o un plugin con un hook `onBuildComplete` o `onSitemap` | Ricompilazione completa |
+| Una pagina con blocchi `::: course` o di link a pagine, o un sito con ricerca Pagefind | Ricompilazione completa |
 | Un file di tema, `.theme/` o `.overrides/`, la configurazione del sito o qualsiasi file che non sia una pagina Markdown (immagini, CSS, JS, dati, `functions.bxs`, include) | Ricompilazione completa |
 | Più di cinque pagine insieme (cambio di branch, sostituzione di massa) | Ricompilazione completa |
 
@@ -163,7 +163,7 @@ Major change detected (non-page file changed): /docs/assets/site.css - full rebu
 
 Il motivo è uno tra `theme file changed`, `theme asset changed`, `site config
 changed`, `non-page file changed`, `front matter changed (<fields>)`, `not a page of the
-main tree`, `page was removed`, `plugin <name> runs <hook> over the whole site`, `the Pagefind index
+main tree`, `page was removed`, `the Pagefind index
 needs a full build`, `the page uses course or page-link blocks`, `previous
 build failed`, `<N> pages changed` o `single-page rebuild failed:
 <messaggio>`. Vengono elencati fino a cinque file, poi `(+N more)`. Anche una
