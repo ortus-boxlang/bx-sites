@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `bxSites serve` no longer rebuilds the whole site for every edit when a plugin is configured. Plugins with per-page hooks (`onPageMarkdown`, `onPageHtml`) now take the single-page fast path; only a plugin with an `onBuildComplete` or `onSitemap` hook still forces a full rebuild, and the message names it. A "front matter changed" rebuild now lists which fields changed, for example `front matter changed (date, draft)`.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added

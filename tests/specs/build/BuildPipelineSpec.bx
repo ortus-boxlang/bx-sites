@@ -3264,7 +3264,31 @@ class extends="testbox.system.BaseSpec" {
 					var result = pipeline.rebuildPage( root, root & "/docs/guide.md" );
 
 					expect( result.rebuilt ).toBeFalse();
-					expect( result.reason ).toBe( "front matter changed" );
+					expect( result.reason ).toBe( "front matter changed (title)" );
+				} );
+
+				it( "runs a plugin's per-page hook on the rebuilt page instead of declining", function() {
+					var root = fastProject();
+					pipeline.setPlugins( [ { name : "stamp", instance : { onPageHtml : function( required string html, required struct page, required struct config ) { return arguments.html & "<!--stamped-->"; } } } ] );
+					pipeline.build( root, true );
+					fileWrite( root & "/docs/guide.md", fileRead( root & "/docs/guide.md" ) & char( 10 ) & "Edited guide body" );
+
+					var result = pipeline.rebuildPage( root, root & "/docs/guide.md" );
+
+					expect( result.rebuilt ).toBeTrue();
+					expect( fileRead( root & "/site/guide/index.html" ) ).toInclude( "<!--stamped-->" );
+				} );
+
+				it( "declines when a plugin works on the whole site, naming the plugin and the hook", function() {
+					var root = fastProject();
+					pipeline.setPlugins( [ { name : "cleaner", instance : { onBuildComplete : function( required string siteDir, required struct config ) {} } } ] );
+					pipeline.build( root, true );
+					fileWrite( root & "/docs/guide.md", fileRead( root & "/docs/guide.md" ) & char( 10 ) & "Edited guide body" );
+
+					var result = pipeline.rebuildPage( root, root & "/docs/guide.md" );
+
+					expect( result.rebuilt ).toBeFalse();
+					expect( result.reason ).toBe( "plugin cleaner runs onBuildComplete over the whole site" );
 				} );
 
 				it( "declines a file that is not a page of the main tree", function() {
@@ -3327,7 +3351,7 @@ class extends="testbox.system.BaseSpec" {
 					var result = pipeline.rebuildPage( root, root & "/docs/blog/posts/first.md" );
 
 					expect( result.rebuilt ).toBeFalse();
-					expect( result.reason ).toBe( "front matter changed" );
+					expect( result.reason ).toBe( "front matter changed (date)" );
 				} );
 
 				it( "forgets the snapshot when a later build fails, so a stale one is never patched", function() {
