@@ -141,7 +141,7 @@ archivos ocultos) se ignoran.
 | Cambias | `serve` hace |
 | --- | --- |
 | El cuerpo de una página Markdown | Reconstruye solo esa página, normalmente en mucho menos de un segundo |
-| El cuerpo de una entrada del blog | Reconstruye la entrada y su entrada de búsqueda; las páginas de listado del blog, los archivos y los feeds se actualizan en la siguiente reconstrucción completa (`serve` imprime un aviso) |
+| El cuerpo de una entrada del blog | Reconstruye la entrada, su entrada de búsqueda y las páginas de listado que la muestran (índice del blog, sus páginas de categoría, año y autor, estadísticas); los feeds se actualizan en la siguiente reconstrucción completa (`serve` imprime un aviso) |
 | El front matter de una página (título, orden, etiquetas, hidden, layout, icono, ...) | Reconstrucción completa, porque puede cambiar la navegación, las páginas vecinas, las etiquetas y los listados |
 | Se añade, renombra o elimina una página | Reconstrucción completa |
 | Una página con bloques `::: course` o de enlaces a páginas, o un sitio con búsqueda Pagefind | Reconstrucción completa |

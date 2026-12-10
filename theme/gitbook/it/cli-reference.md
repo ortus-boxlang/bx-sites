@@ -141,7 +141,7 @@ ignorati.
 | Modifichi | `serve` fa |
 | --- | --- |
 | Il corpo di una pagina Markdown | Ricompila solo quella pagina, di solito in molto meno di un secondo |
-| Il corpo di un articolo del blog | Ricompila l'articolo e la sua voce di ricerca; le pagine di elenco del blog, gli archivi e i feed si aggiornano alla prossima ricompilazione completa (`serve` stampa un avviso) |
+| Il corpo di un articolo del blog | Ricompila l'articolo, la sua voce di ricerca e le pagine di elenco che lo mostrano (indice del blog, pagine di categoria, anno e autore, statistiche); i feed si aggiornano alla prossima ricompilazione completa (`serve` stampa un avviso) |
 | Il front matter di una pagina (titolo, ordine, tag, hidden, layout, icona, ...) | Ricompilazione completa, perché può cambiare navigazione, pagine vicine, tag ed elenchi |
 | Una pagina viene aggiunta, rinominata o rimossa | Ricompilazione completa |
 | Una pagina con blocchi `::: course` o di link a pagine, o un sito con ricerca Pagefind | Ricompilazione completa |

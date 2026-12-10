@@ -149,7 +149,7 @@ saves collapses into one rebuild. Editor scratch files (`.swp`, `name~`,
 | You change | `serve` does |
 | --- | --- |
 | The body of a Markdown page | Rebuilds that page only, usually in well under a second |
-| The body of a blog post | Rebuilds that post and its search entry; the blog listing pages, archives and feeds refresh on the next full rebuild (`serve` prints a note) |
+| The body of a blog post | Rebuilds that post, its search entry and the listing pages that show it (blog index, its category, year and author pages, stats); the feeds refresh on the next full rebuild (`serve` prints a note) |
 | A page's front matter (title, order, tags, hidden, layout, icon, ...) | Full rebuild, because it can change the nav, neighbouring pages, tags and listings |
 | A page is added, renamed or removed | Full rebuild |
 | A page with `::: course` or page-link blocks, or a site with Pagefind search | Full rebuild |
