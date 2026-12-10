@@ -1,6 +1,6 @@
 {
     "name":"BX Sites",
-    "version":"1.0.0",
+    "version":"1.1.0",
     "location":"https://downloads.ortussolutions.com/ortussolutions/boxlang-modules/bx-sites/@build.version@/bx-sites-@build.version@.zip",
     "author":"Ortus Solutions",
     "homepage":"https://github.com/ortus-boxlang/bx-sites",
