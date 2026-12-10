@@ -141,7 +141,7 @@ Dateien) werden ignoriert.
 | Sie ändern | `serve` macht |
 | --- | --- |
 | Den Text einer Markdown-Seite | Baut nur diese Seite neu, meist in deutlich unter einer Sekunde |
-| Den Text eines Blogbeitrags | Baut den Beitrag und seinen Sucheintrag neu; Blog-Listen, Archive und Feeds werden beim nächsten vollständigen Build aktualisiert (`serve` gibt einen Hinweis aus) |
+| Den Text eines Blogbeitrags | Baut den Beitrag, seinen Sucheintrag und die Listenseiten neu, die ihn zeigen (Blog-Index, Kategorie-, Jahres- und Autorenseite, Statistik); die Feeds werden beim nächsten vollständigen Build aktualisiert (`serve` gibt einen Hinweis aus) |
 | Das Front Matter einer Seite (Titel, Reihenfolge, Tags, hidden, Layout, Icon, ...) | Vollständiger Rebuild, da es Navigation, Nachbarseiten, Tags und Listen verändern kann |
 | Eine Seite wird hinzugefügt, umbenannt oder entfernt | Vollständiger Rebuild |
 | Eine Seite mit `::: course`- oder Seitenlink-Blöcken, eine Site mit Pagefind-Suche oder ein Plugin mit `onBuildComplete`- oder `onSitemap`-Hook | Vollständiger Rebuild |

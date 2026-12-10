@@ -52,14 +52,37 @@ class {
 	 */
 	struct function build( required array posts, required struct authors, required numeric postsPerPage, required string basePath, struct imageManifest = {} ) {
 		var enrichedPosts = enrichPosts( arguments.posts, arguments.authors, arguments.basePath, arguments.imageManifest )
-		var categories = categoryCounts( enrichedPosts )
-		var years = distinctYears( enrichedPosts )
-		var authorIds = distinctAuthorIds( enrichedPosts )
+		var built = buildIndexPages( enrichedPosts, arguments.authors, arguments.postsPerPage, arguments.basePath, arguments.imageManifest )
+		return { posts : enrichedPosts, indexPages : built.indexPages, categories : built.categories }
+	}
+
+	/**
+	 * Every listing page of the blog (main list and its pagination, category,
+	 * archive year, author and stats pages) from posts that are already
+	 * enriched. build() calls it after enriching; `serve` calls it alone after
+	 * a post edit, so the cards and counts stay current without enriching the
+	 * whole blog again.
+	 *
+	 * @posts Enriched posts, newest first (build()'s own `posts`)
+	 * @authors BlogAuthorsLoader.load()'s own output
+	 * @postsPerPage bxsites.json's `blog.postsPerPage`
+	 * @basePath Root-relative base path ending with `/`
+	 * @imageManifest ImageVariantGenerator.buildManifest()'s own output
+	 * @focusUrlPath "" (the default) builds every listing page. A post's `urlPath` builds only the pages that show that post (its page of the main list, of each of its category and year lists, and its authors' pages) plus the stats page, which is what a one-post edit can change
+	 *
+	 * @return { indexPages: array of synthetic page structs, categories: array of { name, slug, count } }
+	 */
+	struct function buildIndexPages( required array posts, required struct authors, required numeric postsPerPage, required string basePath, struct imageManifest = {}, string focusUrlPath = "" ) {
+		var categories = categoryCounts( arguments.posts )
+		var byYear = postsByYear( arguments.posts )
+		var years = distinctYears( byYear )
+		var authorIds = distinctAuthorIds( arguments.posts )
 
 		var indexPages = []
 
-		var mainListPages = buildListPages( enrichedPosts, "blog", "Blog", arguments.postsPerPage, arguments.basePath, arguments.imageManifest )
-		var browseLinksHtml = renderArchiveLinksHtml( years, enrichedPosts, arguments.basePath ) & renderCategoryLinksHtml( categories, arguments.basePath ) & renderStatsLinkHtml( arguments.basePath )
+		var focus = arguments.focusUrlPath
+		var mainListPages = buildListPages( arguments.posts, "blog", "Blog", arguments.postsPerPage, arguments.basePath, arguments.imageManifest, focus )
+		var browseLinksHtml = renderArchiveLinksHtml( years, byYear, arguments.basePath ) & renderCategoryLinksHtml( categories, arguments.basePath ) & renderStatsLinkHtml( arguments.basePath )
 		if ( len( browseLinksHtml ) ) {
 			for ( var page in mainListPages ) {
 				page.contentHtml &= browseLinksHtml
@@ -68,17 +91,20 @@ class {
 		indexPages.append( mainListPages, true )
 
 		for ( var category in categories ) {
-			var categoryPosts = enrichedPosts.filter( post => hasCategoryNoCase( post.categories ?: [], category.name ) )
-			indexPages.append( buildListPages( categoryPosts, "blog/category/" & category.slug, category.name, arguments.postsPerPage, arguments.basePath, arguments.imageManifest ), true )
+			var categoryPosts = arguments.posts.filter( post => hasCategoryNoCase( post.categories ?: [], category.name ) )
+			indexPages.append( buildListPages( categoryPosts, "blog/category/" & category.slug, category.name, arguments.postsPerPage, arguments.basePath, arguments.imageManifest, focus ), true )
 		}
 
 		for ( var yr in years ) {
-			var yearPosts = enrichedPosts.filter( post => year( post.date ) == yr )
-			indexPages.append( buildListPages( yearPosts, "blog/archive/" & yr, "#yr#", arguments.postsPerPage, arguments.basePath, arguments.imageManifest ), true )
+			var yearPosts = byYear[ yr ]
+			indexPages.append( buildListPages( yearPosts, "blog/archive/" & yr, "#yr#", arguments.postsPerPage, arguments.basePath, arguments.imageManifest, focus ), true )
 		}
 
 		for ( var authorId in authorIds ) {
-			var authorPosts = enrichedPosts.filter( post => postHasAuthorId( post, authorId ) )
+			var authorPosts = arguments.posts.filter( post => postHasAuthorId( post, authorId ) )
+			if ( len( focus ) && !authorPosts.some( post => post.urlPath == focus ) ) {
+				continue
+			}
 			var author = arguments.authors[ authorId ]
 			indexPages.append( {
 				title       : author.name,
@@ -91,9 +117,9 @@ class {
 			} )
 		}
 
-		indexPages.append( buildStatsPage( enrichedPosts, categories, years, authorIds, arguments.authors, arguments.basePath ) )
+		indexPages.append( buildStatsPage( arguments.posts, categories, years, authorIds, arguments.authors, arguments.basePath ) )
 
-		return { posts : enrichedPosts, indexPages : indexPages, categories : categories }
+		return { indexPages : indexPages, categories : categories }
 	}
 
 	/**
@@ -185,12 +211,17 @@ class {
 	 * @perPage bxsites.json's `blog.postsPerPage`
 	 * @basePath Root-relative base path ending with `/`
 	 * @imageManifest ImageVariantGenerator.buildManifest()'s own output - see build()'s own docblock
+	 * @focusUrlPath "" renders every page; a post's `urlPath` renders only the page showing that post (none when the list lacks it)
 	 */
-	private array function buildListPages( required array items, required string baseDir, required string title, required numeric perPage, required string basePath, struct imageManifest = {} ) {
+	private array function buildListPages( required array items, required string baseDir, required string title, required numeric perPage, required string basePath, struct imageManifest = {}, string focusUrlPath = "" ) {
 		var chunks = paginate( arguments.items, arguments.perPage )
 		var pages = []
+		var focus = arguments.focusUrlPath
 
 		for ( var chunk in chunks ) {
+			if ( len( focus ) && !chunk.items.some( post => post.urlPath == focus ) ) {
+				continue
+			}
 			pages.append( {
 				title       : chunk.pageNumber == 1 ? arguments.title : ( arguments.title & " (Page " & chunk.pageNumber & ")" ),
 				description : arguments.title == "Blog" ? "Blog posts" : ( "Blog posts in " & arguments.title ),
@@ -673,21 +704,33 @@ class {
 	 * newest first - backs the automatic `blog/archive/<year>/` pages, the
 	 * same by-convention shape as category pages (build()'s own loop).
 	 *
-	 * @posts Enriched posts
+	 * @byYear postsByYear()'s own output
 	 */
-	private array function distinctYears( required array posts ) {
-		var seen = {}
-		var years = []
-		for ( var post in arguments.posts ) {
-			var yr = year( post.date )
-			if ( seen.keyExists( yr ) ) {
-				continue
-			}
-			seen[ yr ] = true
-			years.append( yr )
-		}
+	private array function distinctYears( required struct byYear ) {
+		var years = arguments.byYear.keyArray().map( key => key castAs numeric )
 		years.sort( ( a, b ) => b - a )
 		return years
+	}
+
+	/**
+	 * Groups posts by the year of their date, keeping each group's order.
+	 * year() is slow enough to matter on a big blog, so it runs once per post
+	 * here and every year lookup after that is a struct read.
+	 *
+	 * @posts Enriched posts, newest first
+	 *
+	 * @return { "<year>": array of posts }
+	 */
+	private struct function postsByYear( required array posts ) {
+		var byYear = {}
+		for ( var post in arguments.posts ) {
+			var yr = year( post.date )
+			if ( !byYear.keyExists( yr ) ) {
+				byYear[ yr ] = []
+			}
+			byYear[ yr ].append( post )
+		}
+		return byYear
 	}
 
 	/**
@@ -700,17 +743,17 @@ class {
 	 * one page.
 	 *
 	 * @years distinctYears()'s own output - build()'s already-computed value, not recomputed here
-	 * @posts Enriched posts
+	 * @byYear postsByYear()'s own output
 	 * @basePath Root-relative base path ending with `/`
 	 */
-	private string function renderArchiveLinksHtml( required array years, required array posts, required string basePath ) {
+	private string function renderArchiveLinksHtml( required array years, required struct byYear, required string basePath ) {
 		if ( arguments.years.len() < 2 ) {
 			return ""
 		}
 
 		var html = sb{ '<div class="blog-archive-links"><h2>' & variables.iconResolver.resolve( "phosphor-duotone:archive" ) & ' Archive</h2><ul>' }
 		for ( var yr in arguments.years ) {
-			var count = arguments.posts.filter( post => year( post.date ) == yr ).len()
+			var count = arguments.byYear[ yr ].len()
 			html &= '<li><a href="' & arguments.basePath & "blog/archive/" & yr & '/index.html">' & yr & "</a> (" & count & ")</li>"
 		}
 		html &= "</ul></div>"
