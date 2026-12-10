@@ -144,7 +144,7 @@ archivos ocultos) se ignoran.
 | El cuerpo de una entrada del blog | Reconstruye la entrada y su entrada de búsqueda; las páginas de listado del blog, los archivos y los feeds se actualizan en la siguiente reconstrucción completa (`serve` imprime un aviso) |
 | El front matter de una página (título, orden, etiquetas, hidden, layout, icono, ...) | Reconstrucción completa, porque puede cambiar la navegación, las páginas vecinas, las etiquetas y los listados |
 | Se añade, renombra o elimina una página | Reconstrucción completa |
-| Una página con bloques `::: course` o de enlaces a páginas, o un sitio con plugins o búsqueda Pagefind | Reconstrucción completa |
+| Una página con bloques `::: course` o de enlaces a páginas, un sitio con búsqueda Pagefind o un plugin con un hook `onBuildComplete` u `onSitemap` | Reconstrucción completa |
 | Un archivo de tema, `.theme/` o `.overrides/`, la configuración del sitio o cualquier archivo que no sea una página Markdown (imágenes, CSS, JS, datos, `functions.bxs`, includes) | Reconstrucción completa |
 | Más de cinco páginas a la vez (cambio de rama, reemplazo masivo) | Reconstrucción completa |
 
@@ -162,8 +162,8 @@ Major change detected (non-page file changed): /docs/assets/site.css - full rebu
 ```
 
 El motivo es uno de `theme file changed`, `theme asset changed`, `site config
-changed`, `non-page file changed`, `front matter changed`, `not a page of the
-main tree`, `page was removed`, `plugins are configured`, `the Pagefind index
+changed`, `non-page file changed`, `front matter changed (<fields>)`, `not a page of the
+main tree`, `page was removed`, `plugin <name> runs <hook> over the whole site`, `the Pagefind index
 needs a full build`, `the page uses course or page-link blocks`, `previous
 build failed`, `<N> pages changed` o `single-page rebuild failed: <mensaje>`.
 Se listan hasta cinco archivos, luego `(+N more)`. Una reconstrucción completa

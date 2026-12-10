@@ -145,130 +145,12 @@ Release History</h1>
 
 
 
-	<details class="bxsites-toc-mobile vp-toc--mobile"><summary class="vp-toc--mobile__summary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> Auf dieser Seite</summary><ul><li class="vp-toc__item vp-toc__item--2"><a href="#unreleased">&#x5b;Unreleased&#x5d;</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#added">Added</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#changed">Changed</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#fixed">Fixed</a></li></ul></details>
-
 				<div class="vp-content-body">
 				<p>Every notable change to BxSites, newest first. Pick a version in the sidebar for just that release's notes. The format follows <a href="https://keepachangelog.com/en/1.0.0/">Keep a Changelog</a> and versions follow <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
-<h2 id="unreleased"><a href="#unreleased" id="unreleased" name="unreleased" class="anchor"></a>[Unreleased]</h2>
-<h3 id="added"><a href="#added" id="added" name="added" class="anchor"></a>Added</h3>
-<ul>
-<li>First release</li>
-<li><code>bxSites serve</code> rebuilds only what a change can affect. Editing the body of a Markdown page rebuilds just that page, usually in well under a second (a 1000-post blog edit that took 10 seconds now takes about 0.1 second; a docs page takes about 100 ms). A blog post body edit rebuilds that post and its search entry; the blog listing pages, archives and feeds refresh on the next full rebuild, and <code>serve</code> says so. Front matter, a new, renamed or removed page, a theme, config or any non-page file still rebuilds the whole site. Every full rebuild prints <code>Major change detected (&lt;reason&gt;): &lt;file&gt; - full rebuild issued...</code> and a page rebuild prints <code>Page changed: &lt;file&gt;; rebuilt in &lt;time&gt;</code>; up to five files are listed, then <code>(+N more)</code>. Editor scratch files (<code>.swp</code>, <code>name~</code>, <code>4913</code>, hidden files) no longer trigger a rebuild. See the fast-versus-full table in the CLI reference.</li>
-<li><code>bxSites serve</code> shows a row of keys on the last line of the terminal and acts on a key as you press it: <code>r</code> full rebuild, <code>o</code> open the site, <code>c</code> clear, <code>e</code> last build error, <code>s</code> stats, <code>v</code> toggle verbose, <code>p</code> toggle timings, <code>u</code> URL, <code>h</code> help, <code>q</code> quit. The row is colored, sits below a blank line, and redraws after output; it is skipped when <code>serve</code> is not attached to a terminal. On Windows, press Enter after the key. In a terminal, <code>serve</code> also prints the bxSites banner first (<code>BXSITES_BANNER=off</code> hides it, <code>NO_COLOR</code> drops the color).</li>
-<li><code>bxSites serve</code> now also checks the content folder every few seconds for changes the file watcher never reported, such as a file added in a folder created while <code>serve</code> was running, and rebuilds for them like for any other change.</li>
-<li><code>bxSites serve</code> keeps rendered social cards between rebuilds. Generating the og:image cards was about 4 seconds per tree on every rebuild and is now done once per page; a warm full rebuild of this documentation site dropped from about 14 s to about 6 s.</li>
-<li>Docs versioning: <code>versions.next</code> (default <code>true</code>). Set it to <code>false</code> and a project with <code>versions.default</code> stops building the plain <code>docs/</code> tree at <code>/next/</code>, drops the &quot;Next&quot; entry from the version switcher, and leaves <code>/next/</code> out of <code>robots.txt</code> and the sitemap. For a project whose <code>docs/versions/&lt;name&gt;/</code> folder is the only authored tree until its next major version.</li>
-<li>Nav: an entry in <code>nav.json</code> can take <code>children</code> as an object, <code>{ &quot;glob&quot;: &quot;releases/v*.md&quot;, &quot;sort&quot;: &quot;semver-desc&quot;, &quot;badgeLatest&quot;: &quot;Latest&quot; }</code>, to list every matching page. <code>sort</code> is <code>title</code> (default), <code>semver-desc</code> or <code>semver-asc</code>, read from the file name; <code>badgeLatest</code> puts a label on the highest stable version (never a pre-release). Any nav entry also takes a static <code>badge</code>. All ten themes render it as a small pill.</li>
-<li>The docs site has a Releases section with the Release Policy and a Release History page holding the complete changelog, with a page per release and the newest stable release badged &quot;Latest&quot;.</li>
-<li>Home page SEO: a real title (&quot;bxSites: The AI-first static site generator for Markdown&quot;) and a 160 character description set through the new <code>seoTitle</code> and <code>description</code> frontmatter (translated for de, es, it), a canonical URL without <code>index.html</code>, <code>og:url</code>, <code>og:locale</code>, absolute <code>og:image</code> plus alt text, a full Twitter card, and WebSite and SoftwareApplication JSON-LD. Before, the title was &quot;Home - BxSites&quot; and the OG image URL was relative.</li>
-<li>The Agent Skills guide documents installing the whole pack with <code>coldbox ai skills install ortus-boxlang/bx-sites-skills</code>.</li>
-<li>Every <code>mcp-index.json</code> entry now carries a <code>markdown</code> field: the page's rendered content converted to Markdown (ATX headings, fenced code with language, lists, tables, tab labels, admonitions as blockquotes, images with alt text), alongside the unchanged plain-text <code>body</code>. The guide also documents that each tree's entry <code>url</code> is relative to that tree's own root (manifest <code>path</code> + <code>url</code> is the page file).</li>
-<li><code>imageGallery: true</code> now makes every content image click-to-enlarge (not only <code>::: image-gallery</code> items); arrows cycle through all images on the page, <code>class=&quot;no-zoom&quot;</code> opts out</li>
-<li><code>docbox</code> verb - generates a BoxLang/CFML API reference into the content
-directory from DocBox's own JSON output, with the class metadata DocBox's
-JSON strategy drops (declared properties, implemented interfaces,
-class annotations, per-function <code>@return</code> text) merged back in. Needs the
-<code>bx-docbox</code> module.</li>
-<li><code>coldbox</code> verb - documents a ColdBox application from its conventions on
-disk without booting it: routes (including <code>resources()</code> expansion and
-module entry points), handlers with their actions and the routes that
-reach them, models with their WireBox injections and the binder's own
-mappings, modules, interceptors, and scheduled tasks.</li>
-<li><code>docbox</code> and <code>coldbox</code> configuration blocks, with validation.</li>
-<li><code>bxSitesDocBoxDoc</code> (Gradle) and <code>bxsites:docbox</code> (Maven) wrap the
-<code>docbox</code> verb for JVM projects whose sources include BoxLang/CFML
-classes. There is deliberately no ColdBox equivalent: a ColdBox
-application is built through CommandBox, not a Java build tool.</li>
-</ul>
-<h3 id="changed"><a href="#changed" id="changed" name="changed" class="anchor"></a>Changed</h3>
-<ul>
-<li>
-<p>The docs site publishes a single <code>docs/versions/1.x/</code> tree at the root (<code>versions.default: &quot;1.x&quot;</code>, <code>versions.next: false</code>) with no <code>/next/</code> tree, so a minor release edits one tree instead of cutting a copy. Blog sits just under Home, the Tutorial Course lists its lessons as a sub-menu, and &quot;Consulting &amp; Professional Services&quot; is now &quot;Professional Services&quot;.</p>
-</li>
-<li>
-<p>A stable release (a push to <code>main</code>) now also publishes the Maven plugin to Maven Central and the Gradle plugin to the Gradle Plugin Portal, under the same version as the module. Pushing a <code>maven-plugin-v*</code> or <code>gradle-plugin-v*</code> tag still publishes one on its own.</p>
-</li>
-<li>
-<p>Home page ecosystem grid: BoxLang+ is replaced by BxAudio.</p>
-</li>
-<li>
-<p>Home page stat strip: each stat has an icon.</p>
-</li>
-<li>
-<p>The install command is now <code>bx-module install bx-sites</code> everywhere (docs, translations, versioned docs, CLI hints, <code>doctor</code>), replacing <code>install-bx-module</code>.</p>
-</li>
-<li>
-<p>Home page: the install command is click-to-copy, the Markdown card shows <code>src/</code>, the &quot;coming soon&quot; Cloud section and its links are removed, and Search plus Versions and languages join Themes, AI ready and Deploy in a tabbed tour.</p>
-</li>
-<li>
-<p>Home page, second pass: a calmer centered hero (rotating headline word, browser that cycles write, render, search and ship, and an animated pipeline with icons; motion pauses off screen and under reduced motion, no canvas), a ten stop tour with real screenshots of the rendered docs and an icon per stop, and install commands with copy buttons on the Agent Skills pack card (<code>npx skills add</code> and the ColdBox AI CLI).</p>
-</li>
-<li>
-<p><code>bxSites new</code> in a folder that already holds a project now asks <code>[y/N]</code> before replacing it (<code>--force</code> skips the prompt; with no terminal it exits <code>1</code> with a <code>--force</code> hint) instead of failing. It rewrites only what a new project writes (config, starter <code>index.md</code>, <code>.markdownlint.json</code>, agent instruction files), removes the old config whatever its format, and leaves every other page alone.</p>
-</li>
-<li>
-<p>A verb that fails for a reason it raised on purpose (<code>BxSites.*</code>: an existing project, a missing option, a page that already exists) now prints one <code>Error:</code> line and exits <code>1</code> instead of also dumping a Java stack trace. Unexpected errors still print the trace, and <code>--verbose</code> prints it for any error.</p>
-</li>
-<li>
-<p>Generated social cards (<code>generateOgImages</code>) are redesigned: a brand-tinted background with glow and rings, the site logo and name, a section chip, the page title, the page description and its URL, and the accent gradient bar. Accent colors come from <code>theme.options.accentColor</code> and <code>accentColorDark</code>, the logo from <code>theme.logo</code> when it is a raster image, and the new optional <code>ogCard</code> object tunes colors, logo, font and which parts are drawn. The three-argument <code>SocialCardGenerator.generate()</code> call still works.</p>
-</li>
-<li>
-<p>Requires <code>bx-yaml</code> 1.1.0 or later, which fixed YAML lists coming back wrapped in an extra array. bx-sites no longer repairs them itself (the repair flattened a list holding exactly one inner list), and a clear <code>BxSites.UnsupportedYamlModule</code> error replaces silent double wrapped lists when an older <code>bx-yaml</code> is installed.</p>
-</li>
-</ul>
-<h3 id="fixed"><a href="#fixed" id="fixed" name="fixed" class="anchor"></a>Fixed</h3>
-<ul>
-<li>A <code>Blog</code> entry placed in <code>nav.json</code> (<code>url: &quot;blog/index.html&quot;</code>) no longer shows in locale and version trees, where it linked to a blog that is only built for the main tree.</li>
-<li><code>bxSites serve</code> no longer misses an edit made right after another one. The file watcher delivered the first change and silently dropped every other change for the next 250 ms, so a second save inside that window (a quick fix after an error, an editor saving twice) never triggered a rebuild and the preview stayed stale until the next save. The watcher debounce is now off; a burst of saves still collapses into one rebuild, because rebuilds run on a short fixed tick. This was also the cause of an intermittent failure in the <code>DevServerSpec</code> watcher test on CI.</li>
-<li><code>page.toc</code> is now present on every page, as an empty list until the page's headings are built. A <code>{{ page.toc }}</code> or a magic function reading <code>page.toc</code> from Markdown used to fail with a missing key, because the heading list is only built after Markdown is converted. The guide now explains the three related names: <code>page.toc</code> (the headings list), <code>page.showToc</code> (the frontmatter <code>toc: true|false</code> switch, a boolean defaulting to <code>true</code>) and <code>page.frontmatter.toc</code> (the raw frontmatter value).</li>
-<li><code>::: include src=&quot;x.md&quot; :::</code> (the one-line form every other block accepts, with a closing <code>:::</code> on the same line) now splices the file in. Before, only the bare <code>::: include src=&quot;x.md&quot;</code> line worked and the one-line form silently rendered nothing, so an include written that way disappeared from the page.</li>
-<li>A one-line block inside a Markdown table cell (<code>| primary | ::: button &quot;Go&quot; href=&quot;x&quot; ::: |</code>) now renders. Before, the cell showed the literal <code>::: button ... :::</code> text, because a block was only recognised at the start of a line. Only blocks with no body of their own fit in a cell, the attributes cannot contain a <code>|</code>, and a <code>:::</code> inside backticks stays plain text.</li>
-<li><code>bxSites migrate</code> now rewrites <code>.gitbook/assets/</code> references written as raw HTML, not just Markdown <code>![]()</code> links: the <code>src</code> of <code>&lt;img&gt;</code> (alone or inside <code>&lt;figure&gt;</code>/<code>&lt;div&gt;</code>, single or double quotes) and the <code>href</code> of <code>&lt;a&gt;</code> file links now point at <code>assets/gitbook/...</code>, where the file is copied. Before, the file was copied but the page still pointed at the old path, so the image was broken. External URLs and values outside <code>.gitbook/assets/</code> are left as written.</li>
-<li><code>page.course</code> is now present on every page, as the guide says: an empty course (<code>id</code>, <code>courseTitle</code> and <code>indexUrl</code> blank, <code>lessonIndex</code>/<code>lessonTotal</code> 0) for a page outside every course. A magic function called from Markdown (<code>{{ $name() }}</code>) reading <code>page.course.id</code> on such a page used to fail with <code>The key [course] was not found in the struct</code>, because the course is only assigned after Markdown is converted. Called from Markdown the course is always this empty one, even on a lesson page; the real lesson data is in <code>page.bxm</code>. The guide now says so.</li>
-<li>A one-line directive whose closing <code>:::</code> touches the last attribute (<code>::: button &quot;Go&quot; href=&quot;x&quot;:::</code>) now closes itself, the same as with a space before it. Before, it was read as an open block and everything below it on the page silently disappeared.</li>
-<li>A directive that is never closed now prints a build warning naming the directive, its line and the page (<code>[bx-sites] Warning: ::: button opened on line 3 of [guides/buttons/] is never closed ...</code>), since everything after it is treated as its content and can vanish from the page.</li>
-<li>A blank frontmatter flag (<code>hidden:</code>, <code>toc:</code>, or <code>draft:</code> with nothing after it) no longer stops the build with <code>String [] cannot be cast to a boolean</code>. A blank or unusable value now means the default (<code>hidden</code> false, <code>toc</code> true, <code>draft</code> false); <code>true</code>/<code>false</code>, <code>yes</code>/<code>no</code> and <code>1</code>/<code>0</code> still work.</li>
-<li><code>bxSites serve</code> now shows build errors. A failed build prints <code>✖ Build failed: &lt;message&gt;</code> in the terminal and never stops the server, not even the first build: the browser shows a red &quot;Build failed&quot; banner on the open page (or an error page at <code>/</code> when the failed build left no pages), and fixing the file and saving rebuilds and reloads on its own. Expected errors print one line; <code>--verbose</code> adds the stack trace.</li>
-<li><code>bxSites new</code> now writes a starter <code>functions.bxs</code> into the source folder with a few basic magic functions: <code>&#x24;jsonAttr&#x60; &#x28;safe JSON for an HTML attribute, the helper the data-files and interactivity guides rely on&#x29; and the &#x60;&#x24;stars</code>, <code>&#x24;progress&#x60; and &#x60;&#x24;trend</code> visualizer helpers, so the examples in the docs work out of the box. An existing <code>functions.bxs</code> is kept (also when a project is replaced after the prompt); <code>new --force</code> replaces it too.</li>
-<li><code>bxSites new</code> now creates <code>docs/includes/</code> (<code>src/includes/</code> with <code>--source=src</code>) with a short <code>README.md</code>, so the folder <code>::: include src=&quot;...&quot;</code> resolves against exists from day one; <code>version:new</code> and <code>i18n:new</code> give each new tree its own <code>includes/</code> too. The <code>AGENTS.md</code> cheat sheet that <code>new</code> writes showed <code>::: include src=&quot;includes/notice.md&quot; :::</code>, which resolved to <code>includes/includes/notice.md</code> and failed with <code>IncludeNotFound</code>; it now shows the working <code>src=&quot;notice.md&quot;</code>.</li>
-<li><code>page:new --path=</code> accepts an absolute path that points inside the docs folder (Windows <code>C:\...\docs\guides\x.md</code> or POSIX), a project-relative <code>docs/guides/x.md</code>, and a backslash path such as <code>\includes\third.md</code>, instead of gluing the path onto the docs folder (<code>docs/C:/...</code>) or failing on a mixed-separator path. Missing folders are always created. A path outside the docs folder, a leading <code>/</code> that doesn't point inside it, or any <code>..</code> is refused with a clear message.</li>
-<li>Bootstrap theme home page in dark mode: the &quot;Get Started&quot; button took the light page text color on the bright green gradient (about 1.2:1). It now uses the dark text (14:1), and the muted-2 text color passes 4.5:1 in both modes</li>
-<li><code>build</code>/<code>serve</code> crashed on Windows with a <code>PatternSyntaxException</code> in any
-project with a blog post or with responsive images enabled -
-<code>BlogDiscoverer</code>, <code>ContentLinter</code> and <code>ImageVariantGenerator</code> derived a
-file's docs-relative path by handing an absolute directory straight to
-<code>reReplace()</code> as its <em>pattern</em>; a Windows path's backslashes (<code>\U</code>, <code>\d</code>,
-...) are regex escapes, not literal separators. Fixed via a shared
-<code>PathRelativizer</code>, the same safe substring-based approach <code>DocsLoader</code>
-already used. <code>serve</code>'s live-reload watcher had the same root cause in a
-milder form - a mixed-separator prefix check that silently always missed
-on Windows, degrading every edit to a full cache-clearing rebuild instead
-of the fast single-page path.</li>
-<li>The Gradle/Maven plugins' subprocess launcher never found <code>java.home</code>'s
-own <code>java</code> launcher on Windows (only <code>java.exe</code> exists there), so every
-Windows invocation of <code>build</code>/<code>serve</code>/every other verb silently fell back
-to a bare <code>java</code> PATH lookup instead of guaranteed relaunching on the
-same JVM.</li>
-<li>The OpenAPI output example guide (and its four translations) linked to
-<code>../assets/openapi/example.yaml</code>, one directory level too shallow for the
-page's own built (clean-URL) location - broken since the guide was
-added.</li>
-<li><code>coldbox</code> told a reader to install <code>bx-docbox</code> whenever class metadata was
-missing, including when the module was installed and the DocBox run had
-simply failed. The failure is now reported with its real cause, on the
-pages and in the verb's output, and the install advice is kept for the
-case that actually calls for it.</li>
-<li>Spring controller-scan pages emitted a raw table whose rows carried their
-own Alpine <code>x-show</code> attributes; those never worked, because
-<code>TableWrapProcessor</code> injects its own into every row of a table with ten
-or more rows and the Markdown renderer entity-escapes a <code>&lt;tr&gt;</code>'s
-attribute values. Those pages now use a plain pipe table, which picks up
-bx-sites' own table filter.</li>
-</ul>
 
 			</div>
 
-	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/versions/1.x/releases/index.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Diese Seite bearbeiten</a><a href="/theme/vuepress/de/releases/index.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Markdown herunterladen</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Zuletzt aktualisiert Dec 10, 2026, 11&#x3a;22&#x3a;29 AM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Release%20History&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fvuepress%2Fde%2Freleases%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+	<div class="page-meta"><a href="https://github.com/ortus-boxlang/bx-sites/edit/main/docs/versions/1.x/releases/index.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Diese Seite bearbeiten</a><a href="/theme/vuepress/de/releases/index.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Markdown herunterladen</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Zuletzt aktualisiert Dec 10, 2026, 3&#x3a;37&#x3a;18 PM</span><a href="https://github.com/ortus-boxlang/bx-sites/issues/new?title=Issue%20with%3A%20Release%20History&amp;body=Found%20on%3A%20https%3A%2F%2Fbxsites.io%2Ftheme%2Fvuepress%2Fde%2Freleases%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 
 			</article>
 
@@ -300,10 +182,6 @@ bx-sites' own table filter.</li>
 
 
 		</main>
-
-		<aside class="vp-toc-sidebar">
-			<nav class="vp-toc bxsites-toc" aria-label="Auf dieser Seite"><div class="vp-toc__title bxsites-toc__title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> Auf dieser Seite</div><ul><li class="vp-toc__item vp-toc__item--2"><a href="#unreleased">&#x5b;Unreleased&#x5d;</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#added">Added</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#changed">Changed</a></li><li class="vp-toc__item vp-toc__item--3"><a href="#fixed">Fixed</a></li></ul></nav>
-		</aside>
 
 	</div>
 
