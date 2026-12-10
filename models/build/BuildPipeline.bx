@@ -254,7 +254,7 @@ class {
 		var mainPages = variables.docsLoader.load( rootDocsDir, config.exclude )
 		var pageSignatures = {}
 		for ( var loadedPage in mainPages ) {
-			pageSignatures[ loadedPage.sourcePath ] = static.pageSignature( loadedPage )
+			pageSignatures[ loadedPage.sourcePath ] = static.pageFields( loadedPage )
 		}
 		profile( "setup and main docs load", buildStartedAt )
 		// A `404.md` at the root of whichever tree renders at the site root
@@ -283,7 +283,7 @@ class {
 		var blogPosts = variables.blogDiscoverer.load( docsDir, arguments.includeDrafts )
 		var blogSignatures = {}
 		for ( var loadedPost in blogPosts ) {
-			blogSignatures[ loadedPost.sourcePath ] = static.pageSignature( loadedPost )
+			blogSignatures[ loadedPost.sourcePath ] = static.pageFields( loadedPost )
 		}
 		// See variables.blogPostUrlsByPath's own docblock - must be set
 		// before renderDocTree()/convertMarkdown() below ever run, since a
@@ -1753,8 +1753,9 @@ class {
 		if ( !fileExists( snap.pages[ index ].sourcePath ) ) {
 			return { rebuilt : false, reason : "page was removed" }
 		}
-		if ( snap.plugins.len() ) {
-			return { rebuilt : false, reason : "plugins are configured" }
+		var pluginReason = static.pluginBlocker( snap.plugins )
+		if ( len( pluginReason ) ) {
+			return { rebuilt : false, reason : pluginReason }
 		}
 		if ( snap.config.search && variables.searchProviderRegistry.usesPagefind( snap.config.searchProvider.provider ) ) {
 			return { rebuilt : false, reason : "the Pagefind index needs a full build" }
@@ -1762,8 +1763,9 @@ class {
 
 		try {
 			var fresh = variables.docsLoader.loadOne( snap.rootDocsDir, snap.pages[ index ].sourcePath )
-			if ( static.pageSignature( fresh ) != ( snap.signatures[ snap.pages[ index ].sourcePath ] ?: "" ) ) {
-				return { rebuilt : false, reason : "front matter changed" }
+			var changedFields = static.changedFields( snap.signatures[ snap.pages[ index ].sourcePath ] ?: {}, static.pageFields( fresh ) )
+			if ( changedFields.len() ) {
+				return { rebuilt : false, reason : "front matter changed (" & changedFields.toList( ", " ) & ")" }
 			}
 
 			var page = duplicate( snap.pages[ index ] )
@@ -1844,8 +1846,9 @@ class {
 		if ( !fileExists( original.sourcePath ) ) {
 			return { rebuilt : false, reason : "post was removed" }
 		}
-		if ( snap.plugins.len() ) {
-			return { rebuilt : false, reason : "plugins are configured" }
+		var pluginReason = static.pluginBlocker( snap.plugins )
+		if ( len( pluginReason ) ) {
+			return { rebuilt : false, reason : pluginReason }
 		}
 		if ( snap.config.search && variables.searchProviderRegistry.usesPagefind( snap.config.searchProvider.provider ) ) {
 			return { rebuilt : false, reason : "the Pagefind index needs a full build" }
@@ -1853,8 +1856,9 @@ class {
 
 		try {
 			var fresh = variables.blogDiscoverer.loadOne( snap.docsDir, original.sourcePath )
-			if ( static.pageSignature( fresh ) != ( snap.blogSignatures[ original.sourcePath ] ?: "" ) ) {
-				return { rebuilt : false, reason : "front matter changed" }
+			var changedFields = static.changedFields( snap.blogSignatures[ original.sourcePath ] ?: {}, static.pageFields( fresh ) )
+			if ( changedFields.len() ) {
+				return { rebuilt : false, reason : "front matter changed (" & changedFields.toList( ", " ) & ")" }
 			}
 
 			var post = duplicate( original )
@@ -1895,19 +1899,73 @@ class {
 	}
 
 	/**
-	 * A fingerprint of everything a page's loader read except its body, so
-	 * two loads of one file compare equal exactly when only the body moved.
+	 * A fingerprint per field of everything a page's loader read except its
+	 * body, so two loads of one file compare equal exactly when only the body
+	 * moved, and a difference says which field moved.
 	 *
-	 * @page A page struct straight from DocsLoader
+	 * @page A page struct straight from DocsLoader or BlogDiscoverer
+	 *
+	 * @return { fieldName: hash of that field's value }
 	 */
-	static string function pageSignature( required struct page ) {
-		var copy = duplicate( arguments.page )
-		copy.delete( "body" )
-		// The same file spells its path differently depending on how it was
-		// found (raw directory walk vs a normalized watcher path, backslashes
-		// on Windows) - never front matter.
-		copy.delete( "sourcePath" )
-		return hash( jsonSerialize( copy ) )
+	static struct function pageFields( required struct page ) {
+		var fields = {}
+		for ( var key in arguments.page ) {
+			// The body is what a fast rebuild exists to re-read. The same file
+			// spells its path differently depending on how it was found (raw
+			// directory walk vs a normalized watcher path, backslashes on
+			// Windows), and that is never front matter.
+			if ( key == "body" || key == "sourcePath" ) {
+				continue
+			}
+			if ( key == "frontmatter" && isStruct( arguments.page[ key ] ) ) {
+				// The raw front matter, field by field, so a custom field (`series:`) is named too.
+				for ( var raw in arguments.page[ key ] ) {
+					fields[ "frontmatter." & raw ] = hash( jsonSerialize( arguments.page[ key ][ raw ] ) )
+				}
+				continue
+			}
+			fields[ key ] = hash( jsonSerialize( arguments.page[ key ] ) )
+		}
+		return fields
+	}
+
+	/**
+	 * The fields that differ between two pageFields() results, sorted.
+	 */
+	static array function changedFields( required struct before, required struct after ) {
+		var changed = []
+		var all = {}
+		all.append( arguments.before )
+		all.append( arguments.after )
+		for ( var key in all ) {
+			if ( ( arguments.before[ key ] ?: "" ) != ( arguments.after[ key ] ?: "" ) ) {
+				changed.append( key )
+			}
+		}
+		// `frontmatter.title` is the same edit as `title`: name it once.
+		var named = changed.filter( ( key ) => !key.startsWith( "frontmatter." ) )
+		changed = changed.filter( ( key ) => !key.startsWith( "frontmatter." ) || !named.contains( key.mid( 13, key.len() ) ) )
+		return changed.sort( "textnocase" )
+	}
+
+	/**
+	 * Why the single-page fast path cannot be used with these plugins, or ""
+	 * when it can. The per-page hooks (`onPageMarkdown`, `onPageHtml`) run for
+	 * the rebuilt page, and the nav, config and search hooks' results are
+	 * already part of the snapshot. `onBuildComplete` and `onSitemap` work on
+	 * the whole site, so a plugin with either one needs a full build.
+	 *
+	 * @plugins PluginLoader.discover()'s own output
+	 */
+	static string function pluginBlocker( required array plugins ) {
+		for ( var plugin in arguments.plugins ) {
+			for ( var hook in [ "onBuildComplete", "onSitemap" ] ) {
+				if ( structKeyExists( plugin.instance, hook ) ) {
+					return "plugin " & plugin.name & " runs " & hook & " over the whole site"
+				}
+			}
+		}
+		return ""
 	}
 
 	/**
