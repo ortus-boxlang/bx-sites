@@ -36,6 +36,7 @@ class {
 
 	variables.frontmatterParser = new "models.build.FrontmatterParser@bxsites"()
 	variables.pathRelativizer = new "models.build.PathRelativizer@bxsites"()
+	variables.courseContext = new "models.build.CourseContext@bxsites"()
 
 	/**
 	 * Loads every post under `docs/blog/posts/`, at any subfolder depth
@@ -51,7 +52,7 @@ class {
 	 * @return Array of post structs, newest first: { relativePath, sourcePath, urlPath, slug, title, description, hidden, showToc, tags, frontmatter, icon, summary, ogImage, layout, body, date, authors, categories, draft, image }
 	 */
 	array function load( required string docsDir, boolean includeDrafts = false ) {
-		var postsDir = arguments.docsDir.reReplace( "[\/]+$", "" ) & "/blog/posts"
+		var postsDir = arguments.docsDir.reReplace( "[\\\/]+$", "" ) & "/blog/posts"
 
 		if ( !directoryExists( postsDir ) ) {
 			return []
@@ -72,6 +73,17 @@ class {
 		posts.sort( ( a, b ) => compare( b.date, a.date ) )
 
 		return posts
+	}
+
+	/**
+	 * Loads one post the same way load() would, for a caller that only
+	 * needs to re-read the file that changed (BuildPipeline.rebuildPage()).
+	 *
+	 * @docsDir Absolute path to the docs directory that holds `blog/posts/`
+	 * @filePath Absolute path to the post's `.md` file
+	 */
+	struct function loadOne( required string docsDir, required string filePath ) {
+		return loadFile( arguments.docsDir.reReplace( "[\\\/]+$", "" ) & "/blog/posts", arguments.filePath )
 	}
 
 	/**
@@ -111,13 +123,19 @@ class {
 			title        : len( trim( fm.title ?: "" ) ) ? fm.title : titleFromFileName( fileName ),
 			description  : trim( fm.description ?: "" ),
 			hidden       : false,
-			showToc      : ( fm.toc ?: true ) ? true : false,
+			showToc      : variables.frontmatterParser.toBoolean( fm.toc ?: "", true ),
 			tags         : toStringArray( fm.tags ?: "" ),
 			// See DocsLoader.bx's own loadFile() docblock comment - the raw
 			// frontmatter struct, reachable from markdown as
 			// `{{ page.frontmatter.<key> }}` for a custom post field
 			// (`series: "Getting Started"`, say) beyond the named ones here.
 			frontmatter  : fm,
+			// See DocsLoader.bx's own loadFile() - always present, empty until
+			// CourseBuilder.assignCourseContext() (BXSITES-55).
+			course       : variables.courseContext.empty(),
+			// See DocsLoader.bx's own loadFile(): the heading list, empty until
+			// BuildPipeline.assignTableOfContents() fills it (BXSITES-57).
+			toc          : [],
 			icon         : trim( fm.icon ?: "" ),
 			summary      : trim( fm.summary ?: "" ),
 			ogImage      : trim( fm.ogImage ?: "" ),
@@ -130,7 +148,7 @@ class {
 			date         : date,
 			authors      : toStringArray( fm.authors ?: "" ),
 			categories   : toStringArray( fm.categories ?: "" ),
-			draft        : ( fm.draft ?: false ) ? true : false,
+			draft        : variables.frontmatterParser.toBoolean( fm.draft ?: "", false ),
 			image        : trim( fm.image ?: "" )
 		}
 	}

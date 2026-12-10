@@ -10,7 +10,9 @@
  * again by that point).
  *
  * A self-closing line, not a `:::` ... `:::` pair - there's no body to
- * close, so `::: include ...` is complete on one line.
+ * close, so `::: include ...` is complete on one line. A trailing `:::`
+ * (`::: include src="x.md" :::`, the one-line form every other block
+ * accepts) is allowed too.
  *
  * `src` resolves one of two ways, disambiguated by its own literal form
  * (the same `./foo` vs. bare-specifier split Node's `require()` uses):
@@ -34,7 +36,12 @@
  */
 class {
 
-	variables.includePattern = createObject( "java", "java.util.regex.Pattern" ).compile( '^:::\s*include\s+src="([^"]*)"\s*$' )
+	// The trailing `:::` is optional: `::: include src="x.md"` and the one-line
+	// form every other block accepts, `::: include src="x.md" :::` (with or
+	// without the space before it), both splice the file in. Without it the
+	// one-line form was not recognised here and DirectiveBlockProcessor
+	// silently dropped it (BXSITES-38).
+	variables.includePattern = createObject( "java", "java.util.regex.Pattern" ).compile( '^:::\s*include\s+src="([^"]*)"\s*(?:(?<!:):::)?\s*$' )
 	variables.frontmatterParser = new "models.build.FrontmatterParser@bxsites"()
 
 	/**
@@ -109,7 +116,7 @@ class {
 	 * @return Its directory, e.g. "guides" - "" for a root-level page
 	 */
 	private string function directoryOf( required string relativePath ) {
-		var segments = listToArray( arguments.relativePath, "/", true )
+		var segments = listToArray( arguments.relativePath.replace( char( 92 ), "/", "all" ), "/", true )
 		segments.deleteAt( segments.len() )
 		return segments.toList( "/" )
 	}
@@ -120,7 +127,7 @@ class {
 	 * @return true when `src` is explicitly `./`- or `../`-prefixed (resolve against the including page's own directory) - false for a bare path (resolve against the tree's own includes/ instead)
 	 */
 	private boolean function isExplicitRelative( required string src ) {
-		return arguments.src.reFind( "^\.\.?[\/]" ) > 0
+		return arguments.src.reFind( "^\.\.?[\\\/]" ) > 0
 	}
 
 	/**
@@ -133,7 +140,8 @@ class {
 	 */
 	private string function resolvePath( required string baseDir, required string relativePath ) {
 		var stack = []
-		for ( var segment in listToArray( arguments.baseDir & "/" & arguments.relativePath, "/", true ) ) {
+		var normalizedPath = ( arguments.baseDir & "/" & arguments.relativePath ).replace( char( 92 ), "/", "all" )
+		for ( var segment in listToArray( normalizedPath, "/", true ) ) {
 			if ( segment == "." || !len( segment ) ) {
 				continue
 			} else if ( segment == ".." ) {

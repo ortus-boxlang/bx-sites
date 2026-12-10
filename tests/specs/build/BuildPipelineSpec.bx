@@ -18,6 +18,33 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} );
 
+			/**
+			 * Forward slashes only, so a path assertion holds on Windows too.
+			 */
+			private string function normalized( required string path ) {
+				return new "models.build.PathRelativizer@bxsites"().normalize( arguments.path );
+			}
+
+			/**
+			 * Every manifest tree's mcp-index.json `url`s are relative to that tree's own
+			 * root - never root-absolute, never carrying the tree's own `path` - so
+			 * `path` + "/" + `url` is the page's real file under site/.
+			 */
+			private function expectUrlsRelativeToTree( required string root, required array manifest ) {
+				for ( var tree in arguments.manifest ) {
+					var treeDir = len( tree.path ) ? arguments.root & "/site/" & tree.path : arguments.root & "/site";
+					var entries = jsonDeserialize( fileRead( treeDir & "/mcp-index.json" ) );
+					expect( entries.len() ).toBeGT( 0 );
+					for ( var entry in entries ) {
+						expect( entry.url ).notToStartWith( "/" );
+						if ( len( tree.path ) ) {
+							expect( entry.url ).notToStartWith( tree.path & "/" );
+						}
+						expect( fileExists( treeDir & "/" & entry.url ) ).toBeTrue();
+					}
+				}
+			}
+
 			private function newProject( string themeName = "bootstrap" ) {
 				var dir = createTempDirectory( prefix = "bxsites-buildpipeline-" );
 				tempDirs.append( dir );
@@ -55,7 +82,7 @@ class extends="testbox.system.BaseSpec" {
 				var result = pipeline.build( root );
 
 				expect( result.pageCount ).toBe( 1 );
-				expect( result.siteDir ).toBe( root & "/site" );
+				expect( normalized( result.siteDir ) ).toBe( normalized( root & "/site" ) );
 				expect( fileExists( root & "/site/index.html" ) ).toBeTrue();
 
 				var html = fileRead( root & "/site/index.html" );
@@ -73,7 +100,7 @@ class extends="testbox.system.BaseSpec" {
 				var result = pipeline.build( root );
 
 				expect( result.pageCount ).toBe( 1 );
-				expect( result.siteDir ).toBe( root & "/site" );
+				expect( normalized( result.siteDir ) ).toBe( normalized( root & "/site" ) );
 				expect( fileExists( root & "/site/index.html" ) ).toBeTrue();
 				expect( fileRead( root & "/site/index.html" ) ).toInclude( "<p>Welcome from src</p>" );
 			} );
@@ -169,6 +196,22 @@ class extends="testbox.system.BaseSpec" {
 				expect( homeHtml ).toInclude( "<summary>FAQ</summary>" );
 				// The page-link stub got enriched with its target's real title.
 				expect( homeHtml ).toInclude( '<span class="bxsites-page-link__title">Setup</span>' );
+			} );
+
+			it( "builds a freshly scaffolded project with an includes README: no page, nav or search entry for it, and the documented include resolves", function() {
+				var root = createTempDirectory( prefix = "bxsites-buildpipeline-includes-" );
+				tempDirs.append( root );
+				new "models.build.ProjectScaffolder@bxsites"().scaffold( root, "Fresh Site", "bootstrap" );
+				fileWrite( root & "/docs/includes/notice.md", "Partial from the includes folder." );
+				fileWrite( root & "/docs/index.md", '::: include src="notice.md"' );
+				new "models.build.LocaleScaffolder@bxsites"().scaffold( root & "/docs", "es" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "Partial from the includes folder." );
+				expect( directoryExists( root & "/site/includes" ) ).toBeFalse();
+				expect( directoryExists( root & "/site/es/includes" ) ).toBeFalse();
+				expect( fileRead( root & "/site/search-index.json" ) ).notToInclude( "Reusable Markdown partials" );
 			} );
 
 			it( "prefixes a ::: file block's own href with basePath, so it doesn't 404 under a non-root baseURL", function() {
@@ -291,6 +334,79 @@ class extends="testbox.system.BaseSpec" {
 
 				var html = fileRead( root & "/site/index.html" );
 				expect( html ).toInclude( "<p>Our product is Widget.</p>" );
+			} );
+
+			it( "builds a fresh project's docs examples untouched: $jsonAttr feeds an Alpine attribute from a data file, and the other starter functions render", function() {
+				var root = createTempDirectory( prefix = "bxsites-buildpipeline-functions-" );
+				tempDirs.append( root );
+				new "models.build.ProjectScaffolder@bxsites"().scaffold( root, "Fresh Site", "bootstrap" );
+				directoryCreate( root & "/docs/data", true, true );
+				fileWrite( root & "/docs/data/team.json", '[{"name":"Ann"}]' );
+				fileWrite(
+					root & "/docs/index.md",
+					'<div x-data="{ team: {{ $jsonAttr(data.team) }} }"></div>' & char( 10 ) & char( 10 ) &
+					"Rating: {{ $stars(4) }}" & char( 10 ) & char( 10 ) &
+					"Done: {{ $progress(40) }}"
+				);
+
+				pipeline.build( root );
+
+				var html = fileRead( root & "/site/index.html" );
+				// bx-esapi encodes the JSON for an HTML attribute (quotes, brackets, braces and colons
+				// become entities, which the browser decodes back before Alpine reads it).
+				expect( html ).toInclude( 'x-data="{ team: &##x5b;&##x7b;&quot;name&quot;&##x3a;&quot;Ann&quot;&##x7d;&##x5d; }"' );
+				expect( html ).toInclude( "★★★★☆" );
+				expect( html ).toInclude( "40%" );
+			} );
+
+			it( "a magic function called from Markdown can read page.course on a page outside every course (BXSITES-55)", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/docs/functions.bxs",
+					'function $courseName() { return "[" & page.course.courseTitle & "|" & page.course.lessonTotal & "]" }'
+				);
+				fileWrite( root & "/docs/index.md", "Course: {{ $courseName() }}" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "Course: [|0]" );
+			} );
+
+			it( "page.toc is readable from Markdown (empty), and is still the real heading list for the theme (BXSITES-57)", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/docs/functions.bxs",
+					'function $tocCount() { return "[toc=" & page.toc.len() & "]" }'
+				);
+				fileWrite( root & "/docs/index.md", "TocFromMarkdown {{ $tocCount() }}" & char( 10 ) & char( 10 ) & "####  First heading" & char( 10 ) & char( 10 ) & "#### Second heading" );
+
+				pipeline.build( root );
+				var html = fileRead( root & "/site/index.html" );
+
+				expect( html ).toInclude( "TocFromMarkdown [toc=0]" );
+				expect( html ).toInclude( "First heading" );
+				expect( html ).toInclude( "Second heading" );
+			} );
+
+			it( "a ::: button written in a Markdown table cell renders as a button inside that cell (BXSITES-52)", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/docs/index.md",
+					"| | small | large |" & char( 10 ) & "|:---:|:---:|:---:|" & char( 10 ) &
+					'| primary | ::: button "Primary small" style="primary" size="small" href="http://www.redsox.com" ::: | plain `::: button "Doc" :::` |' & char( 10 ) & char( 10 ) &
+					"AfterTheTable"
+				);
+
+				pipeline.build( root );
+				var html = fileRead( root & "/site/index.html" );
+
+				// This spec's pipeline uses a fake Markdown renderer (no table support), so the
+				// cell itself is checked against the real renderer in DirectiveBlockProcessorSpec;
+				// here the point is that the button survives every earlier pipeline step in place.
+				expect( html ).toInclude( '| primary | <a class="bxsites-button bxsites-button--primary bxsites-button--small" href="http://www.redsox.com">' );
+				expect( html ).toInclude( '</a> | plain `::: button "Doc" :::` |' );
+				expect( html ).toInclude( "AfterTheTable" );
+				expect( html ).notToInclude( "bxsites-raw-block" );
 			} );
 
 			it( "shadows a site-wide variables.data (if declared) with docs/data/*'s own struct - data is a reserved {{ }} name", function() {
@@ -423,21 +539,21 @@ class extends="testbox.system.BaseSpec" {
 
 				pipeline.build( root );
 
+				expect( pipeline.getLastHardlinkError() ).toBe( "" );
 				var mainCopy = root & "/site/assets/logo.svg";
 				var localeCopy = root & "/site/es/assets/logo.svg";
 				expect( fileExists( mainCopy ) ).toBeTrue();
 				expect( fileExists( localeCopy ) ).toBeTrue();
 				expect( fileRead( localeCopy ) ).toBe( fileRead( mainCopy ) );
 
-				// Not just equal content - the same inode. Two independent
-				// copies of the same bytes would still pass the assertions
-				// above; this is the one that actually proves the second
-				// tree was hardlinked rather than freshly copied.
+				// Not just equal content - the same file on disk (the same
+				// inode, or file index on Windows). Two independent copies of
+				// the same bytes would still pass the assertions above; this
+				// is the one that actually proves the second tree was
+				// hardlinked rather than freshly copied.
 				var Files = createObject( "java", "java.nio.file.Files" );
 				var Paths = createObject( "java", "java.nio.file.Paths" );
-				var mainInode = Files.getAttribute( Paths.get( mainCopy ), "unix:ino" );
-				var localeInode = Files.getAttribute( Paths.get( localeCopy ), "unix:ino" );
-				expect( mainInode ).toBe( localeInode );
+				expect( Files.isSameFile( Paths.get( mainCopy ), Paths.get( localeCopy ) ) ).toBeTrue();
 			} );
 
 			it( "still writes a locale tree's own og:image PNGs rather than hardlinking the main tree's own (per-page content, not identical across trees)", function() {
@@ -474,9 +590,7 @@ class extends="testbox.system.BaseSpec" {
 				// English og:image.
 				var Files = createObject( "java", "java.nio.file.Files" );
 				var Paths = createObject( "java", "java.nio.file.Paths" );
-				var mainInode = Files.getAttribute( Paths.get( mainOg ), "unix:ino" );
-				var localeInode = Files.getAttribute( Paths.get( localeOg ), "unix:ino" );
-				expect( mainInode ).notToBe( localeInode );
+				expect( Files.isSameFile( Paths.get( mainOg ), Paths.get( localeOg ) ) ).toBeFalse();
 			} );
 
 			it( "fingerprints the theme's own style.css with a content hash by default, and rewrites the rendered <link> to match", function() {
@@ -487,10 +601,10 @@ class extends="testbox.system.BaseSpec" {
 
 				expect( fileExists( root & "/site/assets/theme/style.css" ) ).toBeFalse();
 				var hashedPath = themeCssPath( root & "/site" );
-				expect( hashedPath ).toMatch( ".*/style\.[0-9a-f]{8}\.css$" );
+				expect( hashedPath ).toMatch( ".*[\\/]style\.[0-9a-f]{8}\.css$" );
 
 				var html = fileRead( root & "/site/index.html" );
-				var hashedFileName = listLast( hashedPath, "/" );
+				var hashedFileName = getFileFromPath( hashedPath );
 				expect( html ).toInclude( 'href="/assets/theme/' & hashedFileName & '"' );
 			} );
 
@@ -505,6 +619,51 @@ class extends="testbox.system.BaseSpec" {
 
 				var html = fileRead( root & "/site/index.html" );
 				expect( html ).toInclude( 'href="/assets/theme/style.css"' );
+			} );
+
+			it( "fingerprints a custom theme's own top-level JS file too, not just style.css", function() {
+				var root = newProject();
+				directoryCreate( root & "/docs/.theme/assets", true, true );
+				fileWrite( root & "/docs/.theme/layout.bxm", '<bx:output><script src="##themeAssetUrl( "main.js" )##"></script><bx:include template="##variables.themeDir##/##variables.bodyFile##"></bx:output>' );
+				fileWrite( root & "/docs/.theme/page.bxm", "<bx:output>##variables.page.contentHtml##</bx:output>" );
+				fileWrite( root & "/docs/.theme/assets/main.js", "console.log('hi');" );
+				fileWrite( root & "/docs/index.md", "Home" );
+
+				pipeline.build( root );
+
+				expect( fileExists( root & "/site/assets/theme/main.js" ) ).toBeFalse();
+				var matches = directoryList( root & "/site/assets/theme", false, "path", "main.*.js" );
+				expect( matches.len() ).toBe( 1 );
+
+				var html = fileRead( root & "/site/index.html" );
+				expect( html ).toInclude( 'src="/assets/theme/' & getFileFromPath( matches[ 1 ] ) & '"' );
+			} );
+
+			it( "leaves a theme asset inside a subdirectory unfingerprinted, even when fingerprinting is on", function() {
+				var root = newProject();
+				directoryCreate( root & "/docs/.theme/assets/vendor", true, true );
+				fileWrite( root & "/docs/.theme/layout.bxm", "<bx:output>theme</bx:output>" );
+				fileWrite( root & "/docs/.theme/page.bxm", "<bx:output>page</bx:output>" );
+				fileWrite( root & "/docs/.theme/assets/vendor/dep.css", "body{}" );
+				fileWrite( root & "/docs/index.md", "Home" );
+
+				pipeline.build( root );
+
+				expect( fileExists( root & "/site/assets/theme/vendor/dep.css" ) ).toBeTrue();
+			} );
+
+			it( "fingerprints this module's own shared scripts (e.g. copy-code.js), unconditionally copied for every theme", function() {
+				var root = newProject();
+				fileWrite( root & "/docs/index.md", "Home" );
+
+				pipeline.build( root );
+
+				expect( fileExists( root & "/site/assets/copy-code.js" ) ).toBeFalse();
+				var matches = directoryList( root & "/site/assets", false, "path", "copy-code.*.js" );
+				expect( matches.len() ).toBe( 1 );
+
+				var html = fileRead( root & "/site/index.html" );
+				expect( html ).toInclude( 'src="/assets/' & getFileFromPath( matches[ 1 ] ) & '"' );
 			} );
 
 			it( "builds the responsive-image manifest once from docs/assets/ and passes it to buildManifest() with the site's own assets.images config, via the setImageVariantGenerator() test seam", function() {
@@ -667,6 +826,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "builds search-index.json and copies the shared search.js widget when search is enabled (the default)", function() {
 				var root = newProject();
+				fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"bootstrap"},"assets":{"fingerprint":false}}' );
 				fileWrite( root & "/docs/index.md", "---" & char( 10 ) & "title: Home" & char( 10 ) & "---" & char( 10 ) & "Welcome home" );
 
 				pipeline.build( root );
@@ -761,7 +921,9 @@ class extends="testbox.system.BaseSpec" {
 				var html = fileRead( root & "/site/index.html" );
 				expect( html ).notToInclude( "bxsites-search-input" );
 				expect( html ).notToInclude( "minisearch" );
-				expect( html ).toInclude( "bxsites-search-algolia" );
+				// The container docsearch() mounts into must actually exist by id -
+				// the class name and the init script also contain this string.
+				expect( html ).toInclude( 'id="bxsites-search-algolia"' );
 				expect( html ).toInclude( "docsearch(" );
 				expect( html ).toInclude( "ABC123" );
 				// encodeForJavaScript() hex-escapes non-alphanumerics for safe JS-string
@@ -807,7 +969,7 @@ class extends="testbox.system.BaseSpec" {
 
 				var calls = fakePagefind.getCalls();
 				expect( calls.len() ).toBe( 1 );
-				expect( calls[ 1 ].siteDir ).toBe( root & "/site" );
+				expect( normalized( calls[ 1 ].siteDir ) ).toBe( normalized( root & "/site" ) );
 				expect( calls[ 1 ].bin ).toBe( "/opt/pagefind" );
 				expect( calls[ 1 ].options ).toBe( [ "--exclude-selectors", ".no-index" ] );
 			} );
@@ -1170,6 +1332,77 @@ class extends="testbox.system.BaseSpec" {
 				expect( esTree.default ).toBeFalse();
 			} );
 
+			it( "writes a markdown field on every mcp-index.json entry, converted from the rendered page", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/bxsites.json",
+					'{"name":"Test Site","theme":{"name":"bootstrap"},"mcp":true}'
+				);
+				fileWrite(
+					root & "/docs/index.md",
+					"---" & char( 10 ) & "title: Home" & char( 10 ) & "---" & char( 10 ) &
+					'<p>A paragraph with <strong>bold</strong> text.</p>' & char( 10 ) &
+					'<pre><code class="language-bash">bxSites build' & char( 10 ) & '</code></pre>'
+				);
+
+				pipeline.build( root );
+
+				var entry = jsonDeserialize( fileRead( root & "/site/mcp-index.json" ) )[ 1 ];
+				expect( entry.markdown ).toInclude( "A paragraph with **bold** text." );
+				expect( entry.markdown ).toInclude( "```bash" & char( 10 ) & "bxSites build" );
+				expect( entry.markdown ).notToInclude( "<p>" );
+				expect( entry.body ).notToInclude( "**" );
+			} );
+
+			it( "writes every mcp-index.json url relative to its own version tree, so manifest path + url is the page's file", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/bxsites.json",
+					'{"name":"Test Site","theme":{"name":"bootstrap"},"mcp":true,"versions":{"default":"1.0.x"}}'
+				);
+				fileWrite( root & "/docs/index.md", "Next home" );
+				directoryCreate( root & "/docs/guides", true, true );
+				fileWrite( root & "/docs/guides/setup.md", "---" & char( 10 ) & "title: Setup" & char( 10 ) & "---" & char( 10 ) & "Setup body" );
+				directoryCreate( root & "/docs/versions/1.0.x/guides", true, true );
+				fileWrite( root & "/docs/versions/1.0.x/index.md", "1.0.x home" );
+				fileWrite( root & "/docs/versions/1.0.x/guides/setup.md", "---" & char( 10 ) & "title: Setup" & char( 10 ) & "---" & char( 10 ) & "Old setup body" );
+				directoryCreate( root & "/docs/versions/2.0/guides", true, true );
+				fileWrite( root & "/docs/versions/2.0/index.md", "2.0 home" );
+				fileWrite( root & "/docs/versions/2.0/guides/setup.md", "---" & char( 10 ) & "title: Setup" & char( 10 ) & "---" & char( 10 ) & "Newer setup body" );
+
+				pipeline.build( root );
+
+				var manifest = jsonDeserialize( fileRead( root & "/site/mcp-manifest.json" ) );
+				expect( manifest.map( tree => tree.path ) ).toInclude( "versions/2.0" );
+				expectUrlsRelativeToTree( root, manifest );
+
+				var v2Urls = jsonDeserialize( fileRead( root & "/site/versions/2.0/mcp-index.json" ) ).map( entry => entry.url );
+				expect( v2Urls ).toInclude( "guides/setup/index.html" );
+			} );
+
+			it( "writes every mcp-index.json url relative to its own locale tree, so manifest path + url is the page's file", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/bxsites.json",
+					'{"name":"Test Site","theme":{"name":"bootstrap"},"mcp":true,"i18n":{"locales":[{"code":"es","label":"Español"}]}}'
+				);
+				fileWrite( root & "/docs/index.md", "Welcome home" );
+				directoryCreate( root & "/docs/guides", true, true );
+				fileWrite( root & "/docs/guides/setup.md", "---" & char( 10 ) & "title: Setup" & char( 10 ) & "---" & char( 10 ) & "Setup body" );
+				directoryCreate( root & "/docs/i18n/es/guides", true, true );
+				fileWrite( root & "/docs/i18n/es/index.md", "Bienvenido" );
+				fileWrite( root & "/docs/i18n/es/guides/setup.md", "---" & char( 10 ) & "title: Configuracion" & char( 10 ) & "---" & char( 10 ) & "Cuerpo" );
+
+				pipeline.build( root );
+
+				var manifest = jsonDeserialize( fileRead( root & "/site/mcp-manifest.json" ) );
+				expect( manifest.map( tree => tree.path ) ).toInclude( "es" );
+				expectUrlsRelativeToTree( root, manifest );
+
+				var esUrls = jsonDeserialize( fileRead( root & "/site/es/mcp-index.json" ) ).map( entry => entry.url );
+				expect( esUrls ).toInclude( "guides/setup/index.html" );
+			} );
+
 			it( "renders an in-page table of contents from the page's own headings", function() {
 				var root = newProject();
 				fileWrite( root & "/docs/index.md", '<h2 id="install">Install</h2>' & char( 10 ) & '<h3 id="prereqs">Prereqs</h3>' );
@@ -1405,7 +1638,7 @@ class extends="testbox.system.BaseSpec" {
 				var root = newProject();
 				fileWrite(
 					root & "/bxsites.json",
-					'{"name":"Test Site","theme":{"name":"bootstrap"},"search":false}'
+					'{"name":"Test Site","theme":{"name":"bootstrap"},"search":false,"assets":{"fingerprint":false}}'
 				);
 				fileWrite( root & "/docs/index.md", "Home" );
 
@@ -1418,6 +1651,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "copies the shared prompt-init.js widget unconditionally, same as conditional-content-init.js", function() {
 				var root = newProject();
+				fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"bootstrap"},"assets":{"fingerprint":false}}' );
 				fileWrite( root & "/docs/index.md", "Home" );
 
 				pipeline.build( root );
@@ -1429,6 +1663,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "copies the shared contact-form-init.js widget unconditionally, same as conditional-content-init.js", function() {
 				var root = newProject();
+				fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"bootstrap"},"assets":{"fingerprint":false}}' );
 				fileWrite( root & "/docs/index.md", "Home" );
 
 				pipeline.build( root );
@@ -1508,6 +1743,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "copies the shared highlight-boxlang.js grammar and loads it before hljs.highlightAll()", function() {
 				var root = newProject();
+				fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"bootstrap"},"assets":{"fingerprint":false}}' );
 				fileWrite( root & "/docs/index.md", "Home" );
 
 				pipeline.build( root );
@@ -1522,6 +1758,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "copies the shared admonition-collapse.js widget regardless of whether search is enabled", function() {
 				var root = newProject();
+				fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"bootstrap"},"assets":{"fingerprint":false}}' );
 				fileWrite( root & "/docs/index.md", "Home" );
 
 				pipeline.build( root );
@@ -1533,6 +1770,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "copies the shared nav-toggle.js widget regardless of whether [navCollapsible] is enabled", function() {
 				var root = newProject();
+				fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"bootstrap"},"assets":{"fingerprint":false}}' );
 				fileWrite( root & "/docs/index.md", "Home" );
 
 				pipeline.build( root );
@@ -1544,6 +1782,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "copies the shared toc-collapse.js widget regardless of [theme.options.tocPosition]", function() {
 				var root = newProject();
+				fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"bootstrap"},"assets":{"fingerprint":false}}' );
 				fileWrite( root & "/docs/index.md", "Home" );
 
 				pipeline.build( root );
@@ -1556,6 +1795,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "renders mermaid.js and its init script only when [mermaid] is enabled, across every built-in theme, vendored with no CDN reference", function() {
 				for ( var themeName in [ "bootstrap", "material", "tailwind", "docsy", "slate", "docusaurus", "justthedocs", "vuepress", "gitbook", "notion" ] ) {
 					var root = newProject( themeName );
+					fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"' & themeName & '"},"assets":{"fingerprint":false}}' );
 					fileWrite( root & "/docs/index.md", "Home" );
 					pipeline.build( root );
 
@@ -1567,7 +1807,7 @@ class extends="testbox.system.BaseSpec" {
 					var mermaidRoot = newProject( themeName );
 					fileWrite(
 						mermaidRoot & "/bxsites.json",
-						'{"name":"Test Site","theme":{"name":"' & themeName & '"},"mermaid":true}'
+						'{"name":"Test Site","theme":{"name":"' & themeName & '"},"mermaid":true,"assets":{"fingerprint":false}}'
 					);
 					fileWrite( mermaidRoot & "/docs/index.md", "Home" );
 					pipeline.build( mermaidRoot );
@@ -1584,6 +1824,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "renders the page-actions dropdown and its init script only when [pageActions] is enabled, across every built-in theme", function() {
 				for ( var themeName in [ "bootstrap", "material", "tailwind", "docsy", "slate", "docusaurus", "justthedocs", "vuepress", "gitbook", "notion" ] ) {
 					var root = newProject( themeName );
+					fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"' & themeName & '"},"assets":{"fingerprint":false}}' );
 					fileWrite( root & "/docs/index.md", "Home" );
 					pipeline.build( root );
 
@@ -1594,7 +1835,7 @@ class extends="testbox.system.BaseSpec" {
 					var onRoot = newProject( themeName );
 					fileWrite(
 						onRoot & "/bxsites.json",
-						'{"name":"Test Site","baseURL":"https://example.com/","theme":{"name":"' & themeName & '"},"pageActions":true,"repo":{"url":"https://github.com/acme/docs","editUri":"edit/main/docs/"}}'
+						'{"name":"Test Site","baseURL":"https://example.com/","theme":{"name":"' & themeName & '"},"pageActions":true,"repo":{"url":"https://github.com/acme/docs","editUri":"edit/main/docs/"},"assets":{"fingerprint":false}}'
 					);
 					fileWrite( onRoot & "/docs/index.md", "Home" );
 					pipeline.build( onRoot );
@@ -1606,12 +1847,12 @@ class extends="testbox.system.BaseSpec" {
 					expect( onHtml ).toInclude( 'data-bxsites-action="print"' );
 					expect( onHtml ).toInclude( "https://chatgpt.com/?q=" );
 					expect( onHtml ).toInclude( "https://claude.ai/new?q=" );
-					expect( onHtml ).toInclude( "github.com/acme/docs/issues/new?title=" );
+					expect( onHtml ).toInclude( "github.com/acme/docs/edit/main/docs/" );
 					expect( onHtml ).toInclude( "x.com/intent/tweet?url=" );
 					expect( onHtml ).toInclude( "linkedin.com/sharing/share-offsite/?url=" );
 					expect( onHtml ).toInclude( "facebook.com/sharer/sharer.php?u=" );
 					expect( onHtml ).toInclude( '<kbd class="bxsites-page-actions__kbd" aria-hidden="true">C</kbd>' );
-					expect( onHtml.reMatchNoCase( 'class="bxsites-page-actions__divider"' ).len() ).toBe( 3 );
+					expect( onHtml.reMatchNoCase( 'class="bxsites-page-actions__divider"' ).len() ).toBe( 4 );
 					expect( onHtml ).toInclude( "assets/page-actions-init.js" );
 					expect( fileExists( onRoot & "/site/assets/page-actions-init.js" ) ).toBeTrue();
 
@@ -1624,20 +1865,6 @@ class extends="testbox.system.BaseSpec" {
 					expect( copyLinkPos ).toBeGT( copyMarkdownPos );
 					expect( viewAsMarkdownPos ).toBeGT( copyLinkPos );
 				}
-			} );
-
-			it( "omits the [pageActions] dropdown's [repo.url]-dependent Report an issue item when [repo.url] is unset", function() {
-				var root = newProject();
-				fileWrite(
-					root & "/bxsites.json",
-					'{"name":"Test Site","baseURL":"https://example.com/","theme":{"name":"bootstrap"},"pageActions":true}'
-				);
-				fileWrite( root & "/docs/index.md", "Home" );
-				pipeline.build( root );
-
-				var html = fileRead( root & "/site/index.html" );
-				expect( html ).toInclude( "bxsites-page-actions" );
-				expect( html ).notToInclude( "issues/new?title=" );
 			} );
 
 			it( "gives the command-palette backdrop an explicit [hidden] CSS override, across every built-in theme", function() {
@@ -1694,6 +1921,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "copies the shared tabs.js and code-lines.js widgets unconditionally, loading code-lines.js after hljs.highlightAll()", function() {
 				var root = newProject();
+				fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"bootstrap"},"assets":{"fingerprint":false}}' );
 				fileWrite( root & "/docs/index.md", "Home" );
 
 				pipeline.build( root );
@@ -1749,6 +1977,7 @@ class extends="testbox.system.BaseSpec" {
 
 				for ( var themeName in [ "bootstrap", "material", "tailwind", "docsy", "slate", "docusaurus", "justthedocs", "vuepress", "gitbook", "notion" ] ) {
 					var root = newProject( themeName );
+					fileWrite( root & "/bxsites.json", '{"name":"Test Site","theme":{"name":"' & themeName & '"},"assets":{"fingerprint":false}}' );
 					fileWrite( root & "/docs/index.md", 'Euler: $e^{i\pi}+1=0$ here.' );
 					pipeline.build( root );
 
@@ -1760,7 +1989,7 @@ class extends="testbox.system.BaseSpec" {
 					var mathRoot = newProject( themeName );
 					fileWrite(
 						mathRoot & "/bxsites.json",
-						'{"name":"Test Site","theme":{"name":"' & themeName & '"},"math":true}'
+						'{"name":"Test Site","theme":{"name":"' & themeName & '"},"math":true,"assets":{"fingerprint":false}}'
 					);
 					fileWrite( mathRoot & "/docs/index.md", 'Euler: $e^{i\pi}+1=0$ here.' );
 					pipeline.build( mathRoot );
@@ -1954,6 +2183,28 @@ class extends="testbox.system.BaseSpec" {
 
 				var html = fileRead( root & "/site/index.html" );
 				expect( html ).toInclude( '<meta property="og:image" content="/assets/og/home.png">' );
+			} );
+
+			it( "renders the social card from [ogCard], the theme accent colors and the page's own description", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/bxsites.json",
+					'{"name":"Test Site","baseURL":"https://example.com/","theme":{"name":"bootstrap","options":{"accentColor":"##00ff78","accentColorDark":"##00dbff"}},"generateOgImages":true,"ogCard":{"section":false,"url":true}}'
+				);
+				fileWrite( root & "/docs/index.md", "---" & char( 10 ) & "title: Home" & char( 10 ) & "description: A short description" & char( 10 ) & "---" & char( 10 ) & "Welcome" );
+				directoryCreate( root & "/docs/guides", true, true );
+				fileWrite( root & "/docs/guides/setup.md", "Setup" );
+
+				pipeline.build( root );
+
+				var image = imageRead( root & "/site/assets/og/guides-setup.png" );
+				expect( image.getWidth() ).toBe( 1200 );
+				// the bottom bar runs from the theme accent (green) to accentDark (cyan)
+				var left = image.getBufferedImage().getRGB( 2, 625 );
+				var right = image.getBufferedImage().getRGB( 1197, 625 );
+				expect( bitAnd( bitSHRN( left, 8 ), 255 ) ).toBeGT( 200 );
+				expect( bitAnd( left, 255 ) ).toBeLT( 160 );
+				expect( bitAnd( right, 255 ) ).toBeGT( 200 );
 			} );
 
 			it( "prefers a page's own frontmatter [ogImage] over auto-generating one", function() {
@@ -2199,7 +2450,7 @@ class extends="testbox.system.BaseSpec" {
 
 				var mainHtml = fileRead( root & "/site/index.html" );
 				expect( mainHtml ).toInclude( "version-switcher" );
-				expect( mainHtml ).toInclude( ">Latest<" );
+				expect( mainHtml ).toInclude( ">Latest &##x28;Current&##x29;<" );
 				expect( mainHtml ).toInclude( ">1.0<" );
 
 				var v1Html = fileRead( root & "/site/versions/1.0/index.html" );
@@ -2306,14 +2557,50 @@ class extends="testbox.system.BaseSpec" {
 
 				var rootHtml = fileRead( root & "/site/index.html" );
 				expect( rootHtml ).toInclude( "version-switcher" );
-				expect( rootHtml ).toInclude( ">1.0.x<" );
+				expect( rootHtml ).toInclude( ">1.0.x &##x28;Current&##x29;<" );
 				expect( rootHtml ).toInclude( ">Next<" );
 				expect( rootHtml ).toInclude( ">2.0<" );
 				expect( rootHtml ).notToInclude( ">Latest<" );
 
+				// Next comes LAST, after every released version - not
+				// squeezed in right after the current one.
+				var currentPos = rootHtml.find( ">1.0.x &##x28;Current&##x29;<" );
+				var releasedPos = rootHtml.find( ">2.0<" );
+				var nextPos = rootHtml.find( ">Next<" );
+				expect( releasedPos ).toBeGT( currentPos );
+				expect( nextPos ).toBeGT( releasedPos );
+
 				var v2Html = fileRead( root & "/site/versions/2.0/index.html" );
-				expect( v2Html ).toInclude( ">1.0.x<" );
+				expect( v2Html ).toInclude( ">1.0.x &##x28;Current&##x29;<" );
 				expect( v2Html ).toInclude( ">Next<" );
+			} );
+
+			describe( "buildVersionsList() (the version switcher's own kind/ordering)", function() {
+
+				it( "tags Latest as kind:current and every discovered version kind:released, with no next entry, when versions.default is unset", function() {
+					makePublic( pipeline, "buildVersionsList" );
+
+					var versions = pipeline.buildVersionsList( [ "2.0", "1.0" ], "/" );
+
+					expect( versions ).toBe( [
+						{ label : "Latest", url : "/", kind : "current" },
+						{ label : "2.0", url : "/versions/2.0/", kind : "released" },
+						{ label : "1.0", url : "/versions/1.0/", kind : "released" }
+					] );
+				} );
+
+				it( "puts the default version first as kind:current, every other version as kind:released, and Next LAST as kind:next", function() {
+					makePublic( pipeline, "buildVersionsList" );
+
+					var versions = pipeline.buildVersionsList( [ "2.0.x", "1.0.x" ], "/", "2.0.x" );
+
+					expect( versions ).toBe( [
+						{ label : "2.0.x", url : "/", kind : "current" },
+						{ label : "1.0.x", url : "/versions/1.0.x/", kind : "released" },
+						{ label : "Next", url : "/next/", kind : "next" }
+					] );
+				} );
+
 			} );
 
 			it( "computes editUrl and lastUpdated for the root-tree page relative to its own docs/versions/<default>/ folder, once versions.default is set", function() {
@@ -2352,6 +2639,24 @@ class extends="testbox.system.BaseSpec" {
 
 				var robots = fileRead( root & "/site/robots.txt" );
 				expect( robots ).toInclude( "Disallow: /next/" );
+			} );
+
+			it( "builds no /next/ tree, switcher entry or robots Disallow when versions.next is false", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/bxsites.json",
+					'{"name":"Test Site","theme":{"name":"bootstrap"},"baseURL":"https://docs.example.com/","versions":{"default":"1.x","next":false}}'
+				);
+				fileWrite( root & "/docs/index.md", "Unbuilt docs home" );
+				directoryCreate( root & "/docs/versions/1.x", true, true );
+				fileWrite( root & "/docs/versions/1.x/index.md", "1.x home" );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "<p>1.x home</p>" );
+				expect( directoryExists( root & "/site/next" ) ).toBeFalse();
+				expect( fileRead( root & "/site/robots.txt" ) ).notToInclude( "/next/" );
+				expect( fileRead( root & "/site/sitemap.xml" ) ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
 			} );
 
 			it( "throws BxSites.UnknownDefaultVersion when versions.default doesn't match any docs/versions/* folder", function() {
@@ -2779,6 +3084,24 @@ class extends="testbox.system.BaseSpec" {
 				expect( html.findNoCase( ">About<" ) ).toBeLT( html.findNoCase( "Blog</a>" ) );
 			} );
 
+			it( "leaves a nav.json Blog entry out of locale trees, since the blog is only built for the main tree", function() {
+				var root = newProject();
+				fileWrite(
+					root & "/bxsites.json",
+					'{"name":"Test Site","nav":[{"path":"index.md"},{"title":"Blog","url":"blog/index.html"}],"i18n":{"defaultLocale":{"code":"en","label":"English"},"locales":[{"code":"de","label":"Deutsch"}]}}'
+				);
+				fileWrite( root & "/docs/index.md", "Home" );
+				directoryCreate( root & "/docs/i18n/de", true, true );
+				fileWrite( root & "/docs/i18n/de/index.md", "Startseite" );
+				directoryCreate( root & "/docs/blog/posts", true, true );
+				fileWrite( root & "/docs/blog/posts/hello-world.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "Hello world body." );
+
+				pipeline.build( root );
+
+				expect( fileRead( root & "/site/index.html" ) ).toInclude( "blog/index.html" );
+				expect( fileRead( root & "/site/de/index.html" ) ).notToInclude( "blog/index.html" );
+			} );
+
 			it( "skips the auto-appended ""Blog"" nav entry when a custom nav already places one via an explicit url", function() {
 				var root = newProject();
 				fileWrite(
@@ -2818,7 +3141,7 @@ class extends="testbox.system.BaseSpec" {
 
 				fileWrite( root & "/docs/index.md", "Second body" );
 				var futureMillis = createObject( "java", "java.lang.System" ).currentTimeMillis() + 5000;
-				createObject( "java", "java.io.File" ).init( root & "/docs/index.md" ).setLastModified( javaCast( "long", futureMillis ) );
+				createObject( "java", "java.io.File" ).init( root & "/docs/index.md" ).setLastModified( futureMillis );
 
 				pipeline.build( root );
 				expect( fileRead( root & "/site/index.html" ) ).toInclude( "<p>Second body</p>" );
@@ -2894,6 +3217,132 @@ class extends="testbox.system.BaseSpec" {
 				matcher.appendTail( buffer )
 				return buffer.toString()
 			}
+
+
+			describe( "rebuildPage() (serve's single-page fast path)", function() {
+
+				private string function fastProject() {
+					var dir = createTempDirectory( prefix = "bxsites-fastpath-" );
+					tempDirs.append( dir );
+					directoryCreate( dir & "/docs", true, true );
+					fileWrite( dir & "/bxsites.json", '{"name":"Fast Site","theme":{"name":"bootstrap"}}' );
+					fileWrite( dir & "/docs/index.md", "---" & char( 10 ) & "title: Home" & char( 10 ) & "---" & char( 10 ) & "Welcome" );
+					fileWrite( dir & "/docs/guide.md", "---" & char( 10 ) & "title: Guide" & char( 10 ) & "---" & char( 10 ) & "Original guide body" );
+					return dir;
+				}
+
+				it( "re-renders only the edited page and leaves every other output file untouched", function() {
+					var root = fastProject();
+					pipeline.build( root, true );
+					fileWrite( root & "/site/index.html", "SENTINEL" );
+
+					fileWrite( root & "/docs/guide.md", "---" & char( 10 ) & "title: Guide" & char( 10 ) & "---" & char( 10 ) & "Edited guide body" );
+					var result = pipeline.rebuildPage( root, root & "/docs/guide.md" );
+
+					expect( result.rebuilt ).toBeTrue();
+					expect( fileRead( root & "/site/guide/index.html" ) ).toInclude( "Edited guide body" );
+					expect( fileRead( root & "/site/index.html" ) ).toBe( "SENTINEL" );
+				} );
+
+				it( "produces the same page a full build does", function() {
+					var root = fastProject();
+					pipeline.build( root, true );
+					fileWrite( root & "/docs/guide.md", "---" & char( 10 ) & "title: Guide" & char( 10 ) & "---" & char( 10 ) & "Edited guide body" );
+					pipeline.rebuildPage( root, root & "/docs/guide.md" );
+					var fast = fileRead( root & "/site/guide/index.html" );
+
+					pipeline.build( root, true );
+
+					expect( fileRead( root & "/site/guide/index.html" ) ).toBe( fast );
+				} );
+
+				it( "declines when the front matter changed, since nav and neighbours may change too", function() {
+					var root = fastProject();
+					pipeline.build( root, true );
+					fileWrite( root & "/docs/guide.md", "---" & char( 10 ) & "title: Renamed" & char( 10 ) & "---" & char( 10 ) & "Original guide body" );
+
+					var result = pipeline.rebuildPage( root, root & "/docs/guide.md" );
+
+					expect( result.rebuilt ).toBeFalse();
+					expect( result.reason ).toBe( "front matter changed" );
+				} );
+
+				it( "declines a file that is not a page of the main tree", function() {
+					var root = fastProject();
+					pipeline.build( root, true );
+					fileWrite( root & "/docs/new-page.md", "A page added after the build" );
+
+					var result = pipeline.rebuildPage( root, root & "/docs/new-page.md" );
+
+					expect( result.rebuilt ).toBeFalse();
+					expect( result.reason ).toBe( "not a page of the main tree" );
+				} );
+
+				it( "declines before any build has run", function() {
+					var root = fastProject();
+
+					var result = pipeline.rebuildPage( root, root & "/docs/guide.md" );
+
+					expect( result.rebuilt ).toBeFalse();
+					expect( result.reason ).toBe( "no earlier build to update" );
+				} );
+
+				it( "declines a page that was deleted", function() {
+					var root = fastProject();
+					pipeline.build( root, true );
+					fileDelete( root & "/docs/guide.md" );
+
+					var result = pipeline.rebuildPage( root, root & "/docs/guide.md" );
+
+					expect( result.rebuilt ).toBeFalse();
+					expect( result.reason ).toBe( "page was removed" );
+				} );
+
+				it( "re-renders only an edited blog post, leaving other posts and the listing pages for the next full build", function() {
+					var root = fastProject();
+					directoryCreate( root & "/docs/blog/posts", true, true );
+					fileWrite( root & "/docs/blog/posts/first.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "First post original" );
+					fileWrite( root & "/docs/blog/posts/second.md", "---" & char( 10 ) & "date: 2026-01-02" & char( 10 ) & "---" & char( 10 ) & "Second post body" );
+					pipeline.build( root, true );
+					fileWrite( root & "/site/blog/second/index.html", "SENTINEL" );
+					var indexBefore = fileRead( root & "/site/blog/index.html" );
+
+					fileWrite( root & "/docs/blog/posts/first.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "First post EDITED" );
+					var result = pipeline.rebuildPage( root, root & "/docs/blog/posts/first.md" );
+
+					expect( result.rebuilt ).toBeTrue();
+					expect( fileRead( root & "/site/blog/first/index.html" ) ).toInclude( "First post EDITED" );
+					expect( result.note ).toBe( "blog listing pages refresh on the next full rebuild" );
+					expect( fileRead( root & "/site/blog/index.html" ) ).toBe( indexBefore );
+					expect( fileRead( root & "/site/blog/second/index.html" ) ).toBe( "SENTINEL" );
+				} );
+
+				it( "declines a blog post whose date changed, since the listing order moves", function() {
+					var root = fastProject();
+					directoryCreate( root & "/docs/blog/posts", true, true );
+					fileWrite( root & "/docs/blog/posts/first.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "First post" );
+					pipeline.build( root, true );
+					fileWrite( root & "/docs/blog/posts/first.md", "---" & char( 10 ) & "date: 2026-03-01" & char( 10 ) & "---" & char( 10 ) & "First post" );
+
+					var result = pipeline.rebuildPage( root, root & "/docs/blog/posts/first.md" );
+
+					expect( result.rebuilt ).toBeFalse();
+					expect( result.reason ).toBe( "front matter changed" );
+				} );
+
+				it( "forgets the snapshot when a later build fails, so a stale one is never patched", function() {
+					var root = fastProject();
+					pipeline.build( root, true );
+					fileWrite( root & "/bxsites.json", "{ not json" );
+					try {
+						pipeline.build( root, true );
+					} catch ( any e ) {
+					}
+
+					expect( pipeline.rebuildPage( root, root & "/docs/guide.md" ).rebuilt ).toBeFalse();
+				} );
+
+			} );
 
 		} );
 	}

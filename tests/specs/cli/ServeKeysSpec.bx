@@ -1,0 +1,119 @@
+class extends="testbox.system.BaseSpec" {
+
+	function run() {
+		describe( "cli.ServeKeys", function() {
+
+			beforeEach( function() {
+				variables.fake = new "tests.support.FakeDevServer@bxsites"();
+				variables.written = [];
+				variables.keys = new "models.cli.ServeKeys@bxsites"( fake, "http://127.0.0.1:8080/", ( text ) => { written.append( text ) } );
+			} );
+
+			private string function output() {
+				return written.toList( "" );
+			}
+
+			it( "renders every key as a highlighted block with its label", function() {
+				var row = keys.render();
+				for ( var label in [ "rebuild", "open", "clear", "errors", "stats", "verbose", "timings", "url", "help", "quit" ] ) {
+					expect( row ).toInclude( label );
+				}
+				// a colored background block (truecolor), then reset, around each key letter
+				expect( row ).toInclude( char( 27 ) & "[48;2;" );
+				expect( row ).toInclude( char( 27 ) & "[0m" );
+			} );
+
+			it( "colors the keys along a gradient and quit in red", function() {
+				var row = keys.render();
+				expect( row ).toInclude( char( 27 ) & "[48;2;0;219;255m" );
+				expect( row ).toInclude( char( 27 ) & "[48;2;255;92;92m" );
+			} );
+
+			it( "draws a blank line above the row", function() {
+				keys.draw();
+				expect( output() ).toStartWith( char( 10 ) );
+			} );
+
+			it( "shows the current state of the toggles", function() {
+				expect( keys.render() ).toInclude( "verbose off" );
+				expect( keys.render() ).toInclude( "timings on" );
+				fake.setState( { verbose : true, profiling : false } );
+				expect( keys.render() ).toInclude( "verbose on" );
+				expect( keys.render() ).toInclude( "timings off" );
+			} );
+
+			it( "r asks the dev server for a full rebuild", function() {
+				expect( keys.handle( "r" ) ).toBe( "rebuild" );
+				expect( fake.calls() ).toBe( [ "requestFullRebuild" ] );
+			} );
+
+			it( "q sets the quit flag and does not redraw the row", function() {
+				expect( keys.quitRequested() ).toBeFalse();
+				expect( keys.handle( "q" ) ).toBe( "quit" );
+				expect( keys.quitRequested() ).toBeTrue();
+				expect( output() ).toInclude( "Stopping" );
+			} );
+
+			it( "is not case sensitive", function() {
+				expect( keys.handle( "R" ) ).toBe( "rebuild" );
+			} );
+
+			it( "ignores a key it does not know, printing nothing", function() {
+				expect( keys.handle( "z" ) ).toBe( "" );
+				expect( keys.handle( "[" ) ).toBe( "" );
+				expect( output() ).toBe( "" );
+				expect( fake.calls() ).toBe( [] );
+			} );
+
+			it( "v and p toggle verbose and timings on the dev server", function() {
+				keys.handle( "v" );
+				keys.handle( "p" );
+				expect( fake.calls() ).toBe( [ "setVerbose:true", "setProfiling:false" ] );
+				expect( output() ).toInclude( "Verbose on" );
+				expect( output() ).toInclude( "Timings off" );
+			} );
+
+			it( "e prints the last build error, or says there is none", function() {
+				keys.handle( "e" );
+				expect( output() ).toInclude( "No build errors." );
+				fake.setState( { lastError : "unknown variable {{ x }}" } );
+				keys.handle( "e" );
+				expect( output() ).toInclude( "Build failed: unknown variable {{ x }}" );
+			} );
+
+			it( "s prints the page count and the last build time", function() {
+				keys.handle( "s" );
+				expect( output() ).toInclude( "Pages: 12" );
+				expect( output() ).toInclude( "full build: 340ms" );
+			} );
+
+			it( "u prints the URL and h lists every key", function() {
+				keys.handle( "u" );
+				expect( output() ).toInclude( "http://127.0.0.1:8080/" );
+				keys.handle( "h" );
+				expect( output() ).toInclude( "full rebuild with every cache cleared" );
+				expect( output() ).toInclude( "stop the server" );
+			} );
+
+			it( "erases the row before a message and draws it again after, so it stays last", function() {
+				keys.draw();
+				written.clear();
+				keys.handle( "u" );
+				var text = output();
+				// clears the row, goes up one line and clears the blank line above it
+				expect( text ).toInclude( char( 13 ) & char( 27 ) & "[2K" & char( 27 ) & "[1A" & char( 13 ) & char( 27 ) & "[2K" );
+				expect( text ).toMatch( "http://127\.0\.0\.1:8080/" );
+				expect( written.last() ).toInclude( "rebuild" );
+			} );
+
+			it( "does nothing when stdin is not a terminal", function() {
+				// TestBox runs without a terminal, so start() must be a no-op
+				keys.start();
+				expect( fake.calls() ).toBe( [] );
+				expect( output() ).toBe( "" );
+			} );
+
+		} );
+	}
+
+}

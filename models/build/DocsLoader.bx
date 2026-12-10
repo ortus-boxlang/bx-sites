@@ -8,6 +8,7 @@ class {
 
 	variables.frontmatterParser = new "models.build.FrontmatterParser@bxsites"()
 	variables.pathRelativizer = new "models.build.PathRelativizer@bxsites"()
+	variables.courseContext = new "models.build.CourseContext@bxsites"()
 
 	/**
 	 * Names always excluded from content, on top of `load()`'s own
@@ -45,7 +46,7 @@ class {
 	 * @return Array of page structs, sorted by [order] then [title]: { relativePath, sourcePath, urlPath, title, description, order, hidden, tags, redirectFrom, frontmatter, icon, summary, ogImage, layout, body }
 	 */
 	array function load( required string docsDir, array exclude = [] ) {
-		var dir = variables.pathRelativizer.normalize( arguments.docsDir ).reReplace( "[\/]+$", "" )
+		var dir = variables.pathRelativizer.normalize( arguments.docsDir ).reReplace( "[\\\/]+$", "" )
 
 		if ( !directoryExists( dir ) ) {
 			throw( type = "BxSites.DocsDirNotFound", message = "No docs/ directory found at [#dir#]" )
@@ -54,12 +55,15 @@ class {
 		var excludeNames = duplicate( static.defaultExcludes ).append( arguments.exclude, true )
 
 		var pages = directoryList( dir, true, "path", "*.md" )
-			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFindNoCase( "^assets[\/]" ) )
-			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFindNoCase( "^versions[\/]" ) )
-			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFindNoCase( "^i18n[\/]" ) )
-			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFindNoCase( "^blog[\/]" ) )
-			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFindNoCase( "^includes[\/]" ) )
+			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFindNoCase( "^assets[\\\/]" ) )
+			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFindNoCase( "^versions[\\\/]" ) )
+			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFindNoCase( "^i18n[\\\/]" ) )
+			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFindNoCase( "^blog[\\\/]" ) )
+			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFindNoCase( "^includes[\\\/]" ) )
 			.filter( path => !isExcluded( variables.pathRelativizer.relativeTo( dir, path ), excludeNames ) )
+			// Dot folders/files are tooling, never pages - with `source: .` that's
+			// .claude/skills/**/SKILL.md (skills:install), .cursor/, .agents/, ...
+			.filter( path => !variables.pathRelativizer.relativeTo( dir, path ).reFind( "(^|[\\\/])\." ) )
 			.map( path => loadFile( dir, path ) )
 
 		pages.sort( ( a, b ) => {
@@ -70,6 +74,20 @@ class {
 		} )
 
 		return pages
+	}
+
+	/**
+	 * Loads a single page the same way load() would - for a caller that only
+	 * needs to re-read the one file that changed (BuildPipeline.rebuildPage()).
+	 *
+	 * @docsDir Absolute path to the tree's docs directory the page belongs to
+	 * @filePath Absolute path to the .md file
+	 *
+	 * @return The same page struct load() returns for that file
+	 */
+	struct function loadOne( required string docsDir, required string filePath ) {
+		var dir = variables.pathRelativizer.normalize( arguments.docsDir ).reReplace( "[\\\/]+$", "" )
+		return loadFile( dir, variables.pathRelativizer.normalize( arguments.filePath ) )
 	}
 
 	/**
@@ -92,8 +110,8 @@ class {
 			title        : len( trim( fm.title ?: "" ) ) ? fm.title : titleFromFileName( relativePath ),
 			description  : trim( fm.description ?: "" ),
 			order        : isNumeric( fm.order ?: "" ) ? val( fm.order ) : 999999,
-			hidden       : ( fm.hidden ?: false ) ? true : false,
-			showToc      : ( fm.toc ?: true ) ? true : false,
+			hidden       : variables.frontmatterParser.toBoolean( fm.hidden ?: "", false ),
+			showToc      : variables.frontmatterParser.toBoolean( fm.toc ?: "", true ),
 			tags         : isArray( fm.tags ?: "" ) ? fm.tags : [],
 			redirectFrom : isArray( fm.redirect_from ?: "" ) ? fm.redirect_from : [],
 			// The raw, unfiltered frontmatter struct - every key above is
@@ -110,6 +128,20 @@ class {
 			// `page.frontmatter.product` from a magic function/theme
 			// override, the same way `page.title` already is.
 			frontmatter  : fm,
+			// Always present, even before CourseBuilder.assignCourseContext()
+			// has run (that is after Markdown conversion): a magic function
+			// called from Markdown reads `page.course.id` here, and a page
+			// outside every course must see the documented empty course, not
+			// a missing key (BXSITES-55). assignCourseContext() overwrites
+			// this with the real context for a lesson page.
+			course       : variables.courseContext.empty(),
+			// The page's own "On this page" heading list. Built after Markdown
+			// conversion (BuildPipeline.assignTableOfContents()), which replaces this;
+			// until then it is present but empty, so `{{ page.toc }}` / a magic
+			// function reading page.toc never hits a missing key (BXSITES-57). The
+			// frontmatter `toc: true|false` switch is `showToc` above, raw at
+			// `frontmatter.toc`.
+			toc          : [],
 			icon         : trim( fm.icon ?: "" ),
 			summary      : trim( fm.summary ?: "" ),
 			ogImage      : trim( fm.ogImage ?: "" ),
@@ -139,7 +171,7 @@ class {
 			if ( !len( trimmedName ) ) {
 				continue
 			}
-			if ( arguments.relativePath.reFindNoCase( "^" & reEscape( trimmedName ) & "([\/]|$)" ) ) {
+			if ( arguments.relativePath.reFindNoCase( "^" & reEscape( trimmedName ) & "([\\\/]|$)" ) ) {
 				return true
 			}
 		}

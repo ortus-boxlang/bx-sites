@@ -112,9 +112,11 @@ class {
 			"page:new"     : "models.cli.PageNew",
 			"plugin:new"   : "models.cli.PluginNew",
 			"theme:new"    : "models.cli.ThemeNew",
+			"layout:new"   : "models.cli.LayoutNew",
 			"install:plugin" : "models.cli.InstallPlugin",
 			"install:theme"  : "models.cli.InstallTheme",
 			"skills:install" : "models.cli.SkillsInstall",
+			"agents:sync"  : "models.cli.AgentsSync",
 			"theme:import"   : "models.cli.ThemeImport",
 			"page:rename"  : "models.cli.PageRename",
 			"blog:drafts"  : "models.cli.BlogDrafts",
@@ -126,16 +128,16 @@ class {
 		}
 
 		verbDescriptions = {
-			"new"          : "Scaffold a new project                ([--theme], [--name], [--source=docs|src], [--docs] or [--site])",
+			"new"          : "Scaffold a new project                ([--theme], [--name], [--source=docs|src], [--docs] or [--site], [--agents=agents,claude,cursor] default: agents, [--agents=none] to skip, [--force] to replace an existing project without asking)",
 			"build"        : "Render docs/**.md into a static site in site/",
 			"serve"        : "Build and serve the site locally with live reload ([--port], [--host])",
 			"search-index" : "Rebuild the search index standalone",
-			"clean"        : "Remove site/ and any build cache",
+			"clean"        : "Remove site/ and any build cache (asks first; --force skips the prompt)",
 			"gh-deploy"    : "Build and force-push site/ to a gh-pages branch ([--branch], [--remote], [--message])",
-			"deploy"       : "Build and ship site/ to a real target: s3, azure, gcs, firebase, ftp, sftp, rsync, netlify, vercel, cloudflare-pages, local, github-pages ([--entry=<deployments/*.json entry name>] or [--target] with its own flags; no args deploys every deployments/*.json entry; [--verbose])",
+			"deploy"       : "Build and ship site/ to a real target: s3, azure, gcs, firebase, ftp, sftp, rsync, cloudflare-pages, local, github-pages ([--entry=<deployments/* entry name>] or [--target] with its own flags; no args deploys every deployments/*.json entry; [--verbose])",
 			"publish"      : "Build and publish site/ to bxSites Cloud, using [cloud.siteId]/[cloud.apiUrl] in bxsites.yaml ([--token], overrides the BXSITES_CLOUD_TOKEN env var)",
 			"package"      : "Build and zip site/ into a single archive ([--output=<path>], defaults to site.zip)",
-			"migrate"      : "Convert a GitBook export, mkdocs project, plain zip of Markdown, or Notion export into a bx-sites project (--source, required; [--from=gitbook|mkdocs|markdown-zip|notion])",
+			"migrate"      : "Convert a GitBook export, mkdocs project, plain zip of Markdown, or Notion export into a bx-sites project (--source, required; [--from=gitbook|mkdocs|markdown-zip|notion]; asks before overwriting, --force skips)",
 			"audit"        : "CI-grade content check on a built site: broken links/images, missing alt text, orphaned pages",
 			"stats"        : "Report page/word counts, versions/locales, blog, tags, search index, and site size for a built site",
 			"doctor"       : "Check the project/environment for common problems (modules, config, theme override)",
@@ -146,10 +148,12 @@ class {
 			"page:new"     : "Scaffold a single docs page at an arbitrary path (--path, required; [--title], [--description], [--icon], [--tags], [--order])",
 			"plugin:new"   : "Scaffold a plugin module skeleton (--name, required; [--dest])",
 			"theme:new"    : "Eject a built-in theme into your content root's .theme/ for customizing (--theme, required)",
+			"layout:new"   : "Scaffold a named layout in .overrides/<theme>/ by copying a template of the active theme, the layout.bxm shell by default (--name, required; [--from=layout], [--theme])",
 			"install:plugin" : "Download a plugin from ForgeBox into boxlang_modules/ (--name, required; [--version])",
 			"install:theme"  : "Download a theme from ForgeBox into your content root's .themes/<name>/ (--name, required; [--version])",
 			"skills:install" : "Install the bx-sites AI agent skills (ortus-boxlang/bx-sites-skills) into every AI coding assistant this project has configured, via `npx skills add` ([--skill=<name>] for just one)",
-			"theme:import"   : "Best-effort convert a mkdocs/jekyll/hugo theme into your content root's .themes/<name>/ (--source, --path, --name, all required)",
+			"agents:sync"  : "(Re)write AGENTS.md/.markdownlint.json (and, opt-in, CLAUDE.md/.cursorrules) for an existing project - safe to re-run after a bx-sites upgrade ([--agents=agents,claude,cursor], default: agents; [--agents=none] to skip the instruction file(s))",
+			"theme:import"   : "Best-effort convert a mkdocs/jekyll/hugo theme into your content root's .themes/<name>/ (--source, --path, --name, all required; asks before overwriting, --force skips)",
 			"page:rename"  : "Move a docs page and rewrite every relative link that pointed at it (--from, required; --to, required)",
 			"blog:drafts"  : "List every blog post whose frontmatter sets draft: true",
 			"blog:find"    : "Filter blog posts ([--author], [--category], [--tag], [--since], [--until], [--drafts])",
@@ -222,7 +226,7 @@ class {
 	 * --------------------------------------------------------------------------
 	 * Every BoxLang module may declare `main( args )`; `boxlang bxSites
 	 * <verb> ...` invokes it directly - as does the standalone `bxSites`
-	 * script `box install`/`install-bx-module` drops on PATH (`box.json`'s
+	 * script `box install`/`bx-module` drops on PATH (`box.json`'s
 	 * `boxlang.executable`), which is just a one-line wrapper around the
 	 * same `boxlang bxSites "$@"` call. Either way `args` contains
 	 * ONLY the arguments after the verb dispatch token - the module name
@@ -239,27 +243,38 @@ class {
 	 * `--option` (boolean true), `--option=value` / `--option="quoted value"`,
 	 * `-o=value` / `-o` (short form), `-abc` (combined single-char shorthand),
 	 * and `--!option` / `--no-option` (negation, sets false). Everything else
-	 * becomes a positional. There is deliberately no `--key value`
-	 * (space-separated) form - BoxLang's own convention doesn't have one.
+	 * becomes a positional. As a convenience, `--port value` and
+	 * `--host value` also accept space-separated values; other value options
+	 * require `--key=value` so boolean flags do not consume project paths.
 	 *
 	 * `--version`/`-v` and `--help`/`-h` (or no verb, or the `help` verb) are
-	 * handled before verb dispatch and never reach a verb class - though in
-	 * practice only `-v` and `help`/no-args ever get this far intact:
-	 * BoxLang's own CLI reserves `-h`, `--help`, and the long `--version`
-	 * form as ITS OWN global flags and intercepts them before any module,
-	 * this one included, ever runs - `-h`/`--help` show BoxLang's generic
-	 * runtime help instead of this method's own printUsage(), and
-	 * `--version` gets silently stripped from argv, so firstToken below
-	 * ends up empty rather than "--version". Not a bug in this dispatch
-	 * logic to fix - there's no argv this class ever sees to fix it with -
-	 * see docs/cli-reference.md's "Global options" section for the
-	 * user-facing form of this same caveat.
+	 * handled before verb dispatch and never reach a verb class. BoxLang
+	 * 1.18+ passes all four through to modules; earlier versions swallowed
+	 * `--help`/`-h`/`--version` as their own global flags.
+	 *
+	 * BoxLang ignores `main()`'s return value as a process exit code, so
+	 * `main()` hands any non-zero result from `dispatch()` to `cliExit()`.
+	 * Tests call `dispatch()` directly, since `cliExit()` ends the JVM.
+	 *
+	 * @args The raw CLI argv, module name and dispatch token excluded
+	 */
+	function main( args = [] ) {
+		var exitCode = dispatch( arguments.args )
+		if ( exitCode != 0 ) {
+			cliExit( exitCode )
+		}
+		return exitCode
+	}
+
+	/**
+	 * Parses argv and runs the matching verb - everything `main()` does
+	 * except ending the process.
 	 *
 	 * @args The raw CLI argv, module name and dispatch token excluded
 	 *
 	 * @return The process exit code (0 success, 1 failure)
 	 */
-	function main( args = [] ) {
+	function dispatch( args = [] ) {
 		// Relative to this file's OWN location (the module root) - BoxLang
 		// resolves a bare dotted path like "models.cli.New" relative to the
 		// module root only from the file the runtime directly invokes as the
@@ -326,10 +341,45 @@ class {
 			}
 			return result.exitCode ?: 0
 		} catch ( any e ) {
-			println( "Error: #e.message & e.detail#" )
-			println( e.stacktrace )
+			println( formatError( e, options.verbose ?: false ) )
 			return 1
 		}
+	}
+
+	/**
+	 * Whether an error is one the verbs throw on purpose for a user mistake
+	 * (a `BxSites.*` type: "already contains a bxsites.yaml", "page already
+	 * exists", a missing option, ...) rather than a bug. Those are fully
+	 * explained by their message, so a Java stack trace under them is noise.
+	 *
+	 * @e The caught error
+	 *
+	 * @return true for a `BxSites.*` typed error
+	 */
+	private boolean function isExpectedError( required any e ) {
+		return ( arguments.e.type ?: "" ).startsWith( "BxSites." )
+	}
+
+	/**
+	 * Builds the text `dispatch()` prints for a failed verb: `Error: <message>`,
+	 * and the stack trace only when it helps - an unexpected error (a bug,
+	 * where the trace is what a report needs) or when the user passed
+	 * `--verbose`.
+	 *
+	 * @e The caught error
+	 * @verbose true when `--verbose` was passed
+	 *
+	 * @return The text to print
+	 */
+	private string function formatError( required any e, boolean verbose = false ) {
+		var text = "Error: " & ( arguments.e.message ?: "" )
+		if ( len( arguments.e.detail ?: "" ) ) {
+			text &= " " & arguments.e.detail
+		}
+		if ( arguments.verbose || !isExpectedError( arguments.e ) ) {
+			text &= char( 10 ) & ( arguments.e.stacktrace ?: "" )
+		}
+		return text
 	}
 
 	/**
@@ -473,6 +523,7 @@ class {
 	 *
 	 * - `--option`          -> `true`
 	 * - `--option=value`    -> `value` (surrounding `"..."` / `'...'` stripped)
+	 * - `--port value` / `--host value` -> value, if the next token is not a flag
 	 * - `-o=value`          -> short form with a value
 	 * - `-o`                -> short form, `true`
 	 * - `-abc`              -> combined single-char shorthand: a/b/c all `true`
@@ -492,7 +543,8 @@ class {
 	private struct function parseCliOptions( required array rawArgs ) {
 		var options = {}
 
-		for ( var token in arguments.rawArgs ) {
+		for ( var argIndex = 1; argIndex <= arguments.rawArgs.len(); argIndex++ ) {
+			var token = arguments.rawArgs[ argIndex ]
 			if ( token.startsWith( "--!" ) ) {
 				options[ token.right( len( token ) - 3 ) ] = false
 			} else if ( token.startsWith( "--no-" ) ) {
@@ -502,6 +554,10 @@ class {
 				var eqPos = body.find( "=" )
 				if ( eqPos ) {
 					options[ body.left( eqPos - 1 ) ] = stripQuotes( body.right( len( body ) - eqPos ) )
+				} else if ( ( body == "port" || body == "host" )
+					&& argIndex < arguments.rawArgs.len()
+					&& !arguments.rawArgs[ argIndex + 1 ].startsWith( "-" ) ) {
+					options[ body ] = stripQuotes( arguments.rawArgs[ ++argIndex ] )
 				} else {
 					options[ body ] = true
 				}
@@ -562,12 +618,12 @@ class {
 			: ( len( arguments.options._positional ?: "" ) ? arguments.options._positional : "." )
 
 		if ( candidate == "." ) {
-			return cwd.reReplace( "[\/]+$", "" )
+			return cwd.reReplace( "[\\\/]+$", "" )
 		}
 
 		var isAbsolute = candidate.startsWith( "/" ) || reFind( "^[A-Za-z]:", candidate ) > 0
 		var resolved = isAbsolute ? candidate : ( cwd & "/" & candidate )
-		return resolved.reReplace( "[\/]+$", "" )
+		return resolved.reReplace( "[\\\/]+$", "" )
 	}
 
 }

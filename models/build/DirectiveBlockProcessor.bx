@@ -63,10 +63,22 @@ class {
 	// own docblock explains why that's deliberately avoided).
 	variables.contactFieldPattern = createObject( "java", "java.util.regex.Pattern" ).compile( "^([\w-]+):(\w+)$" )
 	// Matches a trailing bare `:::` at the end of a `::: name attrs...`
-	// line's own attrs text (with at least one preceding whitespace char,
-	// or nothing before it at all) - extract()'s own self-closing
-	// single-line form, e.g. `::: file src="a.pdf" :::`.
-	variables.selfClosePattern = createObject( "java", "java.util.regex.Pattern" ).compile( "(?:^|\s):::$" )
+	// line's own attrs text - extract()'s own self-closing single-line form,
+	// e.g. `::: file src="a.pdf" :::`. The space before it is optional
+	// (`::: button "Go" href="x":::` closes too, BXSITES-54); only a `:::`
+	// that is really the tail of a longer run of colons (`::::`) is not a
+	// close.
+	variables.selfClosePattern = createObject( "java", "java.util.regex.Pattern" ).compile( "(?<!:):::$" )
+	// Every directive left unclosed at the end of a page, as { type, line,
+	// page } - recorded by extract() alongside its build warning, so a spec
+	// (or a later report) can read exactly what was flagged.
+	variables.unclosedBlocks = []
+	// A one-line directive inside a table cell, e.g.
+	// `| primary | ::: button "Go" href="x" ::: |` (BXSITES-52): the opening
+	// `:::` mid-line, a name, attrs up to the first closing `:::` (neither
+	// the opening nor the closing one is part of a longer run of colons). The
+	// attrs cannot contain a `|`, since that ends the cell.
+	variables.inlineDirectivePattern = createObject( "java", "java.util.regex.Pattern" ).compile( '(?<!:):::\s*([a-zA-Z][\w-]*)\s*([^|]*?)\s*(?<!:):::' )
 	variables.iconResolver = new "models.build.IconResolver@bxsites"()
 
 	/**
@@ -132,7 +144,7 @@ class {
 	 * @onError `cloud.contentBlocksOnError` - `"fail"` or `"skip"`
 	 */
 	void function setCloudContext( required string apiUrl, required string token, required string onError ) {
-		variables.cloudApiUrl = arguments.apiUrl.reReplace( "[\/]+$", "" )
+		variables.cloudApiUrl = arguments.apiUrl.reReplace( "[\\\/]+$", "" )
 		variables.cloudToken = arguments.token
 		variables.cloudOnError = arguments.onError
 	}
@@ -149,6 +161,12 @@ class {
 	variables.commentsEnabled = false
 
 	/**
+	 * Pages whose `::: comments` block was skipped because `cloud.comments`
+	 * is off - see `getCommentsSkippedPages()`.
+	 */
+	variables.commentsSkippedPages = []
+
+	/**
 	 * Wires `config.cloud.comments` into `renderComments()` below - see
 	 * `variables.commentsEnabled`'s own docblock for why this needs no
 	 * other fields. Always called once per `build()` (both true and
@@ -162,6 +180,18 @@ class {
 	 */
 	void function setCommentsContext( required boolean enabled ) {
 		variables.commentsEnabled = arguments.enabled
+		variables.commentsSkippedPages = []
+	}
+
+	/**
+	 * The `urlPath` of every page that had a `::: comments` block rendered
+	 * as an inert placeholder because `cloud.comments` is off (unique,
+	 * in first-seen order, reset by `setCommentsContext()` at the start of
+	 * each build). The build warns once about the first one; this is the
+	 * full list.
+	 */
+	array function getCommentsSkippedPages() {
+		return variables.commentsSkippedPages
 	}
 
 	/**
@@ -256,8 +286,10 @@ class {
 		var blocks = []
 		var stack = []
 		var tracker = new "models.build.FenceTracker@bxsites"()
+		var lineNo = 0
 
 		for ( var line in lines ) {
+			lineNo++
 			var trimmedLine = trim( line )
 
 			// A `:::` line shown inside a fenced code example (e.g. this very
@@ -270,6 +302,15 @@ class {
 					outputLines.append( line )
 				}
 				continue
+			}
+
+			// A table row (`| a | ::: button ... ::: |`) can't hold a line-start
+			// `:::`, so a one-line directive inside one of its cells becomes
+			// an inline placeholder here - on the same line, no blank lines
+			// around it, so the row stays part of the table.
+			if ( !stack.len() && trimmedLine.left( 1 ) == "|" && find( ":::", trimmedLine ) ) {
+				line = expandInlineDirectives( line, blocks )
+				trimmedLine = trim( line )
 			}
 
 			if ( trimmedLine == ":::" ) {
@@ -310,7 +351,7 @@ class {
 						: trim( newAttrsRaw.left( selfCloseMatcher.start() ) )
 				}
 
-				stack.append( { type : newType, attrsRaw : newAttrsRaw, lines : [] } )
+				stack.append( { type : newType, attrsRaw : newAttrsRaw, lines : [], line : lineNo } )
 				if ( selfClosing ) {
 					closeFrame( stack, blocks, outputLines )
 				}
@@ -326,11 +367,15 @@ class {
 
 		// Any directive left unclosed at EOF is flushed as if closed here,
 		// rather than silently dropping its content - a typo'd or missing
-		// closing `:::` shouldn't eat the rest of the page.
+		// closing `:::` shouldn't eat the rest of the page. It still
+		// swallows everything below the opening line though (a `::: button`
+		// ignores its body, so the text after it vanishes), which is why
+		// each one is reported in the build log (BXSITES-54).
 		while ( stack.len() ) {
 			var frame = stack[ stack.len() ]
 			stack.deleteAt( stack.len() )
 			var content = frame.lines.toList( char( 10 ) )
+			warnUnclosed( frame.type, frame.line )
 			if ( !stack.len() ) {
 				var token = "bxsitesdirective" & replace( createUUID(), "-", "", "all" )
 				blocks.append( { token : token, type : frame.type, attrsRaw : frame.attrsRaw, content : content } )
@@ -341,10 +386,79 @@ class {
 				var parent = stack[ stack.len() ]
 				parent.lines.append( "::: " & frame.type & " " & frame.attrsRaw )
 				parent.lines.append( content )
+				// Closed here, so the re-extract() of the parent's content
+				// doesn't find it open again and warn a second time (it ran
+				// to the end of the page either way).
+				parent.lines.append( ":::" )
 			}
 		}
 
 		return { markdown : outputLines.toList( char( 10 ) ), blocks : blocks }
+	}
+
+	/**
+	 * @text Literal replacement text (may contain `$` or `\`, which Matcher#appendReplacement would otherwise read as group references)
+	 *
+	 * @return text, safe to pass as Matcher#appendReplacement's own replacement argument
+	 */
+	private string function quoteReplacement( required string text ) {
+		return createObject( "java", "java.util.regex.Matcher" ).quoteReplacement( arguments.text )
+	}
+
+	/**
+	 * Replaces each one-line directive (`::: name attrs :::`) inside a Markdown
+	 * table row with the same placeholder a line-start directive gets, but
+	 * inline, so the cell it sits in renders the block (BXSITES-52). A match
+	 * inside an inline code span (an odd number of backticks before it) is
+	 * documentation showing the syntax, not a directive, and is left as is.
+	 *
+	 * @line One table row (starts with `|`)
+	 * @blocks extract()'s own top-level blocks array (appended to)
+	 *
+	 * @return the row with every real inline directive swapped for its placeholder div
+	 */
+	private string function expandInlineDirectives( required string line, required array blocks ) {
+		var matcher = variables.inlineDirectivePattern.matcher( arguments.line )
+		var buffer = createObject( "java", "java.lang.StringBuilder" ).init()
+		while ( matcher.find() ) {
+			var before = arguments.line.left( matcher.start() )
+			var ticks = len( before ) - len( replace( before, "`", "", "all" ) )
+			if ( ticks mod 2 == 1 ) {
+				matcher.appendReplacement( buffer, quoteReplacement( matcher.group() ) )
+				continue
+			}
+			var token = "bxsitesdirective" & replace( createUUID(), "-", "", "all" )
+			// `inline` tells protectLoopDirectives() below to rebuild this one
+			// on a single line, not as a two-line block that would split the table row.
+			arguments.blocks.append( { token : token, type : matcher.group( 1 ), attrsRaw : trim( matcher.group( 2 ) ), content : "", inline : true } )
+			matcher.appendReplacement( buffer, quoteReplacement( '<div class="bxsites-raw-block" data-bxsites-token="' & token & '"></div>' ) )
+		}
+		matcher.appendTail( buffer )
+		return buffer.toString()
+	}
+
+	/**
+	 * Every directive that extract() found still open at the end of a page,
+	 * as { type, line, page } - the same ones it printed a build warning for.
+	 *
+	 * @return A copy of the accumulated list (this processor instance's lifetime)
+	 */
+	array function getUnclosedBlocks() {
+		return variables.unclosedBlocks.map( b => b )
+	}
+
+	/**
+	 * Prints one build-log warning for a directive left unclosed at the end
+	 * of a page, and records it for getUnclosedBlocks(). Same
+	 * `[bx-sites] Warning: ...` format as this class's other build warnings.
+	 *
+	 * @type The directive's name (`button`, `card`, ...)
+	 * @line The 1-based line, in the page's markdown, the directive opened on
+	 */
+	private void function warnUnclosed( required string type, required numeric line ) {
+		var page = len( variables.currentPageUrlPath ) ? variables.currentPageUrlPath : "this page"
+		variables.unclosedBlocks.append( { type : arguments.type, line : arguments.line, page : page } )
+		systemOutput( '[bx-sites] Warning: ::: #arguments.type# opened on line #arguments.line# of [#page#] is never closed, so everything after it was treated as its content and may be missing from the page. Close it with a bare ::: line, or put the closing ::: on the same line (`::: #arguments.type# ... :::`)', true )
 	}
 
 	/**
@@ -540,7 +654,9 @@ class {
 			var placeholder = '<div class="bxsites-raw-block" data-bxsites-token="' & block.token & '"></div>'
 			var innerProtected = protectLoopDirectives( block.content )
 			structAppend( placeholders, innerProtected.placeholders, true )
-			var source = directiveSource( block.type, block.attrsRaw, innerProtected.markdown )
+			var source = ( block.inline ?: false )
+				? "::: " & block.type & " " & block.attrsRaw & " :::"
+				: directiveSource( block.type, block.attrsRaw, innerProtected.markdown )
 
 			if ( isLoopDirectiveType( block.type ) ) {
 				// Placeholder itself stays untouched in `rebuilt` here -
@@ -1570,27 +1686,47 @@ class {
 	 * (`setPageContext()` above), so every page gets its own comment
 	 * thread with zero configuration.
 	 *
-	 * Requires `cloud.comments: true` in `bxsites.yaml` (BuildPipeline.bx
-	 * calls `setCommentsContext()` once per `build()`) - a bare
-	 * `::: comments` block in a project that hasn't turned that on always
-	 * fails the build outright, same posture as `::: cloud` without
-	 * `cloud.contentBlocks` - there's no sensible placeholder for "this
-	 * directive can never work at all here."
+	 * Needs `cloud.comments: true` in `bxsites.yaml` (BuildPipeline.bx
+	 * calls `setCommentsContext()` once per `build()`). A `::: comments`
+	 * block in a project that hasn't turned that on does NOT fail the
+	 * build: it renders an inert, empty placeholder (no comments-init.js
+	 * is shipped, so nothing mounts) and the build prints one warning,
+	 * so a page can carry the block ahead of the account being set up.
+	 * That is the opposite of `::: cloud`, which always fails without
+	 * `cloud.contentBlocks`, because it has to fetch real content at
+	 * build time.
 	 */
 	private string function renderComments( required struct attrs ) {
-		if ( !variables.commentsEnabled ) {
-			throw(
-				type    = "BxSites.CommentsNotConfigured",
-				message = "::: comments - requires [cloud.comments] set to true in bxsites.yaml - see the Comments guide"
-			)
-		}
-
 		var threadId = trim( arguments.attrs.id ?: "" )
 		if ( !len( threadId ) ) {
 			threadId = variables.currentPageUrlPath
 		}
 
+		if ( !variables.commentsEnabled ) {
+			noteCommentsSkipped( variables.currentPageUrlPath )
+			return '<div class="bxsites-comments bxsites-comments--disabled" data-comments-thread="' & attrEscape( threadId ) & '"></div>'
+		}
+
 		return '<div class="bxsites-comments" data-comments-thread="' & attrEscape( threadId ) & '"></div>'
+	}
+
+	/**
+	 * Records a page whose `::: comments` block was skipped and prints the
+	 * one-per-build warning the first time it happens.
+	 *
+	 * @pagePath The page's own `urlPath`
+	 */
+	private void function noteCommentsSkipped( required string pagePath ) {
+		var isFirst = false
+		lock name="bxsites-comments-skipped" type="exclusive" timeout=10 {
+			if ( !variables.commentsSkippedPages.find( arguments.pagePath ) ) {
+				isFirst = !variables.commentsSkippedPages.len()
+				variables.commentsSkippedPages.append( arguments.pagePath )
+			}
+		}
+		if ( isFirst ) {
+			systemOutput( '[bx-sites] Warning: ::: comments on [#arguments.pagePath#] is ignored because cloud.comments is not enabled - set cloud.comments: true in bxsites.yaml (needs a bxSites Cloud account with Comments) to turn it on', true )
+		}
 	}
 
 	/**
@@ -1852,7 +1988,7 @@ class {
 	 * @columns 2/3/4 - already validated by renderImageGallery()
 	 */
 	private string function renderConventionGallery( required string name, required string docsDir, required string sourceRelativePath, required string columns ) {
-		var galleryDir = arguments.docsDir.reReplace( "[\/]+$", "" ) & "/assets/gallery/" & arguments.name
+		var galleryDir = arguments.docsDir.reReplace( "[\\\/]+$", "" ) & "/assets/gallery/" & arguments.name
 		var invalid = '<div class="bxsites-image-gallery bxsites-image-gallery--invalid">::: image-gallery - no images found for name="' & encodeForHTML( arguments.name ) & '"</div>'
 
 		if ( !directoryExists( galleryDir ) ) {

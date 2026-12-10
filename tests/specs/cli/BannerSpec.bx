@@ -1,0 +1,36 @@
+class extends="testbox.system.BaseSpec" {
+
+	function run() {
+		describe( "cli.Banner", function() {
+
+			beforeEach( function() {
+				variables.banner = new "models.cli.Banner@bxsites"();
+			} );
+
+			it( "draws eight rows that fit an 80 column terminal", function() {
+				expect( banner.lines() ).toHaveLength( 8 );
+				expect( banner.width() ).toBeLTE( 80 );
+			} );
+
+			it( "paints each row with the brand gradient and resets", function() {
+				var out = banner.render( "serve", true, 100 );
+				expect( out[ 2 ] ).toInclude( char( 27 ) & "[38;2;0;220;" );
+				expect( out[ 2 ] ).toInclude( char( 27 ) & "[38;2;0;255;120m" );
+				expect( out[ 2 ] ).toInclude( char( 27 ) & "[0m" );
+			} );
+
+			it( "keeps the shape and drops the color when asked", function() {
+				var out = banner.render( "serve", false, 100 );
+				expect( out ).toInclude( banner.lines()[ 1 ] );
+				expect( out.toList( "" ) ).notToInclude( char( 27 ) );
+				expect( out ).toInclude( " serve" );
+			} );
+
+			it( "falls back to one plain line on a narrow terminal", function() {
+				expect( banner.render( "serve", true, 40 ) ).toBe( [ "bxSites  serve" ] );
+			} );
+
+		} );
+	}
+
+}

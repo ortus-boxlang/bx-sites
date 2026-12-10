@@ -19,7 +19,7 @@ BxSites is a BoxLang module, so it installs the same way any other BoxLang modul
 
 ```bash frame="terminal" title="Terminal"
 # OS Binary
-install-bx-module bx-sites
+bx-module install bx-sites
 
 # CommandBox
 box install bx-sites

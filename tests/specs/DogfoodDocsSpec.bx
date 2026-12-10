@@ -18,7 +18,7 @@ class extends="testbox.system.BaseSpec" {
 			body  = () => {
 
 			beforeEach( () => {
-				variables.repoRoot = getDirectoryFromPath( getCurrentTemplatePath() ).reReplace( "[\/]tests[\/]specs[\/]?$", "" )
+				variables.repoRoot = getDirectoryFromPath( getCurrentTemplatePath() ).reReplace( "[\\/]tests[\\/]specs[\\/]?$", "" )
 				variables.tempRoot = createTempDirectory( prefix = "bxsites-dogfood-" )
 				directoryCopy( variables.repoRoot & "/docs", variables.tempRoot & "/docs", true )
 				fileCopy( variables.repoRoot & "/bxsites.yaml", variables.tempRoot & "/bxsites.yaml" )
@@ -48,8 +48,21 @@ class extends="testbox.system.BaseSpec" {
 				expect( fileExists( tempRoot & "/site/getting-started/index.html" ) ).toBeTrue()
 				expect( fileExists( tempRoot & "/site/guides/themes/index.html" ) ).toBeTrue()
 
-				var nav = new "models.build.NavBuilder@bxsites"().build( new "models.build.DocsLoader@bxsites"().load( tempRoot & "/docs" ) )
+				var nav = new "models.build.NavBuilder@bxsites"().build( new "models.build.DocsLoader@bxsites"().load( tempRoot & "/docs/versions/1.x" ) )
 				expect( nav.len() ).toBeGT( 0 )
+			} );
+
+			it( "gives the homepage of every tree (main, versions, locales) no broken links or images", () => {
+				pipeline.build( tempRoot )
+
+				var report = new "models.build.LinkChecker@bxsites"().check( tempRoot )
+
+				// Only the homepages: the fake markdown/image seams above make
+				// docs pages with code samples look broken, which a real build
+				// (`bxSites audit`) does not.
+				var homepages = report.brokenLinks.filter( ( item ) => reFind( "^((versions/[^/]+/)?([a-z]{2}/)?|[a-z]{2}/)index\.html$", item.page ) )
+
+				expect( homepages ).toBe( [], jsonSerialize( homepages ) )
 			} );
 
 			it( "builds a non-empty search index for the dogfooded docs", () => {

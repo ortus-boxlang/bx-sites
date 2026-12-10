@@ -1,0 +1,1080 @@
+<!---
+	The outer shell for the site's own homepage (`docs/index.md`'s own
+	`layout: home` frontmatter). It lives in this project's own
+	`docs/.overrides/bootstrap/` rather than in the Bootstrap theme: a page's
+	`layout: <name>` renders through `<name>.bxm` in place of `layout.bxm`
+	(ThemeRenderer.renderPage()'s `layoutHint`), and a project's
+	`.overrides/<theme>/` folder is layered over the theme it names. Unlike `blog.bxm`, this is NOT a close derivative of
+	`layout.bxm` - there's no sidebar, no TOC rail, and the header is a
+	horizontal marketing nav instead of the docs hamburger/sidebar toggle.
+	It never includes `#variables.bodyFile#` - the whole page is hardcoded
+	here, so `docs/index.md`'s own Markdown body is unused when this layout
+	renders it.
+--->
+<bx:include template="#variables.moduleAssetsDir#/icons.bxm">
+<bx:include template="#variables.moduleAssetsDir#/locale-flags.bxm">
+<bx:include template="includes/site-helpers.bxm">
+<bx:include template="includes/home-helpers.bxm">
+<bx:script>
+	// module spec section 7 - search is fully static/client-side (provider "local") by
+	// default, opt-out via bxsites.json's `search`; `searchProvider.provider` picks a
+	// different provider ("algolia"/"pagefind" built-in here, anything else left to a theme override)
+	variables.searchEnabled = ( variables.siteConfig.search ?: false ) ? true : false
+	variables.searchProviderName = lCase( trim( variables.siteConfig.searchProvider.provider ?: "local" ) )
+	variables.searchAlgolia = variables.siteConfig.searchProvider.algolia ?: {}
+
+	variables.repoUrl = trim( variables.siteConfig.repo.url ?: "" )
+	// The synthetic Blog nav entry exists only in the main tree and only when the site has posts
+	// (BuildPipeline's blogNavUrl); a versioned or translated tree has no blog/ to link to.
+	variables.hasBlogPage = variables.nav.some( ( node ) => ( node.url ?: "" ) == "blog/index.html" )
+	variables.socialLinks = variables.siteConfig.social ?: []
+	variables.footerEnabled = ( variables.siteConfig.footer ?: false ) ? true : false
+	variables.navCollapsible = ( variables.siteConfig.theme.options.navCollapsible ?: false ) ? true : false
+	variables.navExpandAll = ( variables.siteConfig.theme.options.navExpandAll ?: true ) ? true : false
+	variables.tocPosition = variables.siteConfig.theme.options.tocPosition ?: "top"
+	variables.mainContentClass = variables.tocPosition == "sticky" ? "col-xl-8" : "col-xl-10"
+	variables.pageMetaPosition = variables.siteConfig.theme.options.pageMetaPosition ?: "bottom"
+	variables.breadcrumbsEnabled = ( variables.siteConfig.theme.options.breadcrumbs ?: true ) ? true : false
+	variables.faviconUrl = trim( variables.siteConfig.theme.favicon ?: "" )
+	variables.ogImageUrl = len( trim( variables.page.ogImage ?: "" ) ) ? trim( variables.page.ogImage ) : trim( variables.siteConfig.ogImage ?: "" )
+	variables.ogDescription = len( variables.page.description ?: "" ) ? variables.page.description : ( variables.siteConfig.description ?: "" )
+	// SEO: `seoTitle` frontmatter wins over "<page title> - <site name>" (the page title here is just "Home")
+	variables.seoTitle = trim( variables.page.seoTitle ?: variables.page.frontmatter.seoTitle ?: "" )
+	if ( !len( variables.seoTitle ) ) {
+		variables.seoTitle = variables.page.title & " - " & variables.siteConfig.name
+	}
+	// the home page's canonical is the folder URL, not ".../index.html"
+	variables.canonicalHome = reReplace( trim( variables.page.canonicalUrl ?: "" ), "index\.html$", "" )
+	// social crawlers need absolute image URLs
+	variables.siteOrigin = reReplace( trim( variables.siteConfig.baseURL ?: "" ), "^(https?://[^/]+).*$", "\1" )
+	variables.ogImageAbs = ""
+	if ( len( variables.ogImageUrl ) ) {
+		variables.ogImageAbs = resolveAssetUrl( variables.ogImageUrl )
+		if ( !reFindNoCase( "^https?://", variables.ogImageAbs ) && len( variables.siteOrigin ) ) {
+			variables.ogImageAbs = variables.siteOrigin & variables.ogImageAbs
+		}
+	}
+	variables.ogLocale = { "de" : "de_DE", "es" : "es_ES", "it" : "it_IT" }[ variables.currentLocale ?: "" ] ?: "en_US"
+	variables.jsonLd = jsonSerialize( [
+		"@context" : "https://schema.org",
+		"@graph" : [
+			[ "@type" : "WebSite", "name" : variables.siteConfig.name, "url" : len( variables.siteOrigin ) ? variables.siteOrigin & "/" : variables.canonicalHome, "description" : variables.ogDescription ],
+			[ "@type" : "SoftwareApplication", "name" : variables.siteConfig.name, "applicationCategory" : "DeveloperApplication", "operatingSystem" : "Cross-platform (JVM)", "description" : variables.ogDescription, "url" : variables.canonicalHome, "image" : variables.ogImageAbs, "offers" : [ "@type" : "Offer", "price" : "0", "priceCurrency" : "USD" ] ]
+		]
+	] ).replace( "</", "<\/", "all" )
+	variables.analyticsProvider = trim( variables.siteConfig.analytics.provider ?: "" )
+	variables.analyticsId = trim( variables.siteConfig.analytics.id ?: "" )
+	variables.mermaidEnabled = ( variables.siteConfig.mermaid ?: false ) ? true : false
+	variables.mathEnabled = ( variables.siteConfig.math ?: false ) ? true : false
+	variables.openapiEnabled = ( variables.siteConfig.openapi ?: false ) ? true : false
+	variables.pageActionsEnabled = ( variables.siteConfig.pageActions ?: false ) ? true : false
+	variables.pageActionsPosition = variables.siteConfig.theme.options.pageActionsPosition ?: "top"
+	variables.accentColor = trim( variables.siteConfig.theme.options.accentColor ?: "" )
+	variables.accentColorDark = trim( variables.siteConfig.theme.options.accentColorDark ?: "" )
+</bx:script>
+<bx:output>
+<!doctype html>
+<html lang="#encodeForHTML( variables.currentLocale.len() ? variables.currentLocale : 'en' )#" dir="#encodeForHTML( variables.currentLocaleDir )#">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>#encodeForHTML( variables.seoTitle )#</title>
+	<meta name="description" content="#encodeForHTML( variables.ogDescription )#">
+	<meta name="robots" content="index, follow, max-image-preview:large">
+	<meta name="theme-color" content="##04121a">
+	<bx:if len( variables.canonicalHome )>
+		<link rel="canonical" href="#encodeForHTML( variables.canonicalHome )#">
+		<meta property="og:url" content="#encodeForHTML( variables.canonicalHome )#">
+	</bx:if>
+
+	<!--- Open Graph --->
+	<meta property="og:type" content="#encodeForHTML( len( trim( variables.page.ogType ?: '' ) ) ? variables.page.ogType : 'website' )#">
+	<meta property="og:site_name" content="#encodeForHTML( variables.siteConfig.name )#">
+	<meta property="og:locale" content="#variables.ogLocale#">
+	<meta property="og:title" content="#encodeForHTML( variables.seoTitle )#">
+	<meta property="og:description" content="#encodeForHTML( variables.ogDescription )#">
+	<bx:if len( variables.ogImageAbs )>
+		<meta property="og:image" content="#encodeForHTML( variables.ogImageAbs )#">
+		<meta property="og:image:alt" content="#encodeForHTML( variables.seoTitle )#">
+	</bx:if>
+
+	<!--- Twitter / X card --->
+	<meta name="twitter:card" content="#len( variables.ogImageAbs ) ? 'summary_large_image' : 'summary'#">
+	<meta name="twitter:title" content="#encodeForHTML( variables.seoTitle )#">
+	<meta name="twitter:description" content="#encodeForHTML( variables.ogDescription )#">
+	<bx:if len( variables.ogImageAbs )>
+		<meta name="twitter:image" content="#encodeForHTML( variables.ogImageAbs )#">
+		<meta name="twitter:image:alt" content="#encodeForHTML( variables.seoTitle )#">
+	</bx:if>
+
+	<!--- Structured data --->
+	<script type="application/ld+json">#variables.jsonLd#</script>
+
+	<!--- Favicon --->
+	<bx:if len( variables.faviconUrl )>
+		<link rel="icon" href="#resolveAssetUrl( variables.faviconUrl )#">
+	</bx:if>
+
+	<!--- Color mode detection (before CSS, to avoid flash) --->
+	<script>
+		( function () {
+			var configuredMode = "#variables.siteConfig.theme.options.colorMode ?: 'auto'#";
+			var stored = localStorage.getItem( "bxsites-theme" );
+			var prefersDark = window.matchMedia( "(prefers-color-scheme: dark)" ).matches;
+			var wantsDark = stored ? stored === "dark" : ( configuredMode === "dark" || ( configuredMode === "auto" && prefersDark ) );
+			if ( wantsDark ) {
+				document.documentElement.setAttribute( "data-theme", "dark" );
+			}
+		} )();
+	</script>
+
+	<!--- Base CSS and theme CSS (+ the homepage-only stylesheet) --->
+	<link rel="stylesheet" href="#variables.basePath#assets/vendor/bootstrap/bootstrap.min.css">
+	<link rel="stylesheet" href="#variables.basePath#assets/vendor/highlight/github.min.css">
+	<link rel="stylesheet" href="#themeAssetUrl( 'style.css' )#">
+	<link rel="stylesheet" href="#themeAssetUrl( 'home.css' )#">
+
+	<!--- Extra CSS --->
+	#renderExtraCss( variables.siteConfig.extraCss ?: [] )#
+
+	<!--- Accent color overrides --->
+	<bx:if len( variables.accentColor ) or len( variables.accentColorDark )>
+		<style>
+			<!--- Light mode accent color --->
+			<bx:if len( variables.accentColor )>
+				:root {
+					--bxsites-accent: #variables.accentColor#;
+					--bxsites-link: #variables.accentColor#;
+					--bxsites-link-hover: color-mix( in srgb, #variables.accentColor# 85%, black );
+				}
+			</bx:if>
+			<!--- Dark mode accent color --->
+			<bx:if len( variables.accentColorDark )>
+				[data-theme="dark"] {
+					--bxsites-accent: #variables.accentColorDark#;
+					--bxsites-link: #variables.accentColorDark#;
+					--bxsites-link-hover: color-mix( in srgb, #variables.accentColorDark# 85%, white );
+				}
+			</bx:if>
+		</style>
+	</bx:if>
+
+	<!--- Math CSS --->
+	<bx:if variables.mathEnabled>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+	</bx:if>
+
+	<!--- OpenAPI CSS --->
+	<bx:if variables.openapiEnabled>
+		<link rel="stylesheet" href="#variables.basePath#assets/vendor/swagger-ui/swagger-ui.css">
+	</bx:if>
+
+	<!--- Google Analytics --->
+	<bx:if variables.analyticsProvider == 'google'>
+		<script async src="https://www.googletagmanager.com/gtag/js?id=#encodeForHTML( variables.analyticsId )#"></script>
+		<script>
+			window.dataLayer = window.dataLayer || [];
+			function gtag(){dataLayer.push(arguments);}
+			gtag('js', new Date());
+			gtag('config', '#variables.analyticsId#');
+		</script>
+	</bx:if>
+
+	<!--- Local search CSS and JS --->
+	<bx:if variables.searchEnabled and variables.searchProviderName eq 'local'>
+		<script>window.__BXSITES_BASE_PATH__ = "#variables.basePath#";</script>
+		<script>window.__BXSITES_SEARCH_NO_RESULTS__ = "#encodeForJavaScript( variables.strings.searchNoResults )#";</script>
+		<script src="#variables.basePath#assets/vendor/minisearch/minisearch.js"></script>
+		<script src="#moduleAssetUrl( 'search.js' )#" defer></script>
+	</bx:if>
+
+	<!--- Algolia search CSS --->
+	<bx:if variables.searchEnabled and variables.searchProviderName eq 'algolia'>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3">
+	</bx:if>
+
+	<!--- Pagefind search CSS --->
+	<bx:if variables.searchEnabled and variables.searchProviderName eq 'pagefind'>
+		<link rel="stylesheet" href="#variables.basePath#pagefind/pagefind-ui.css">
+	</bx:if>
+
+	<!--- Alpine JS --->
+	<script src="#variables.basePath#assets/vendor/alpine/cdn.min.js" defer></script>
+</head>
+<body
+	class="bxsites-home"
+	x-data="{ dark: document.documentElement.getAttribute( 'data-theme' ) === 'dark' }"
+	x-init="$watch( 'dark', v => { document.documentElement.setAttribute( 'data-theme', v ? 'dark' : 'light' ); localStorage.setItem( 'bxsites-theme', v ? 'dark' : 'light' ) } )">
+
+	<!--- SVG gradient defs used by the brand mark / ecosystem icons --->
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+		<defs>
+			<linearGradient id="bxlMarkGrad" x1="15.624" y1="250" x2="484.376" y2="250" gradientUnits="userSpaceOnUse">
+				<stop stop-color="##00DBFF"/><stop offset="1" stop-color="##00FF75"/>
+			</linearGradient>
+		</defs>
+	</svg>
+
+	<!--- Header: horizontal marketing nav (no sidebar toggle here) --->
+	<header class="bxh-nav">
+		<div class="bxh-wrap bxh-navrow">
+			<!--- Brand mark --->
+			<a class="bxh-brand" href="#variables.basePath#">#renderBrandMark()#</a>
+			<!--- Marketing nav links --->
+			<nav class="bxh-navlinks">
+				<a href="#variables.basePath#getting-started/">Docs</a>
+				<a href="#variables.basePath#guides/themes/">Themes</a>
+				<bx:if variables.hasBlogPage>
+					<a href="#variables.basePath#blog/">Blog</a>
+				</bx:if>
+				<a href="#variables.basePath#guides/plugins/">Plugins</a>
+			</nav>
+			<div class="bxh-navcta">
+				<!--- Search --->
+				<div class="bxh-search">
+					<bx:if variables.searchEnabled>
+						<bx:include template="#variables.themeDir#/search.bxm">
+					</bx:if>
+				</div>
+				<div class="bxh-nav-utils">
+					<!--- Locale dropdown --->
+					<bx:if variables.locales.len() gt 1>
+						#renderLocaleDropdown( variables.locales, variables.currentLocale )#
+					</bx:if>
+					<!--- Theme toggle --->
+					<button type="button" class="bxh-theme-toggle" @click="dark = !dark" aria-label="#encodeForHTML( variables.strings.toggleDarkMode )#">
+						<span x-show="!dark">#bxsitesIcon( "moon" )#</span>
+						<span x-show="dark" x-cloak>#bxsitesIcon( "sun" )#</span>
+					</button>
+				</div>
+				<!--- Repo CTA (Star on GitHub) --->
+				<bx:if len( variables.repoUrl )>
+					<a
+						class="bxh-btn bxh-btn-ghost bxh-btn-sm"
+						href="#bxsitesUrlAttr( variables.repoUrl )#"
+						target="_blank"
+						rel="noopener noreferrer">
+						#bxsitesIcon( "github" )# <span class="bxh-star-label">Star</span>
+					</a>
+				</bx:if>
+			</div>
+		</div>
+	</header>
+
+	<!--- Hero: calm, centered. Rotating headline word, copyable install command, a browser that cycles
+	      write > render > search > ship, and a pipeline under it that lights up in step. Everything is
+	      static markup; the `hero-live` class (added by the script below) is what turns the motion on. --->
+	<main class="bxh-hero2" id="hero">
+		<div class="bxh-wrap">
+			<span class="eyebrow">Open source &middot; air-gapped ready</span>
+			<h1>Markdown in.<br><span class="grad" id="hero-word" aria-live="off">a blazing&##8209;fast site</span> out.</h1>
+			<p class="lead">
+				<strong>bxSites</strong> turns Markdown into fast, themed, searchable sites that AI agents can read, write and query. Docs, blogs, marketing pages, knowledge bases. Host it anywhere.
+			</p>
+			<button type="button" class="install-chip install-chip--copy install-chip--hero" aria-label="Copy install command"
+				x-data="{ copied: false, cmd: 'bx-module install bx-sites' }"
+				@click="
+					const done = () => { copied = true; setTimeout( () => copied = false, 2000 ) };
+					const legacy = () => {
+						const t = document.createElement( 'textarea' );
+						t.value = cmd; t.style.position = 'fixed'; t.style.opacity = '0';
+						document.body.appendChild( t ); t.select();
+						try { if ( document.execCommand( 'copy' ) ) done() } catch ( e ) {}
+						t.remove();
+					};
+					if ( navigator.clipboard && window.isSecureContext ) {
+						navigator.clipboard.writeText( cmd ).then( done, legacy );
+					} else {
+						legacy();
+					}">
+				<span class="install-chip__prompt">$</span>
+				<code>bx-module install bx-sites</code>
+				<span class="install-chip__copy" aria-live="polite">
+					<svg x-show="!copied" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+					<svg x-show="copied" x-cloak viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+					<span x-text="copied ? 'Copied' : 'Copy'">Copy</span>
+				</span>
+			</button>
+			<div class="hero-actions hero-actions--center">
+				<a class="bxh-btn bxh-btn-primary" href="#variables.basePath#getting-started/">Get Started &rarr;</a>
+				<bx:if len( variables.repoUrl )>
+					<a class="bxh-btn bxh-btn-ghost" href="#bxsitesUrlAttr( variables.repoUrl )#" target="_blank" rel="noopener noreferrer">#bxsitesIcon( "github" )# Star on GitHub</a>
+				</bx:if>
+			</div>
+
+			<div class="hero-stage">
+				<div class="hero-chip hero-chip--1">#bxsitesIcon( "markdown" )# <code>src/index.md</code></div>
+				<div class="hero-chip hero-chip--2">#bxsitesIcon( "sparkle" )# <code>llms.txt</code></div>
+				<div class="hero-chip hero-chip--3">#homeIcon( "search" )# <code>Ctrl+K search</code></div>
+				<div class="hero-chip hero-chip--4">#homeIcon( "deploy" )# <code>deploy --target=s3</code></div>
+				<div class="hero-window">
+					<div class="hero-window__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="hero-window__url" id="hero-url">src/index.md</span></div>
+					<div class="hero-window__progress" id="hero-progress"></div>
+					<div class="hero-scenes">
+						<div class="hero-scene is-on" data-url="src/index.md">
+							<pre class="hero-md"><span class="c">---</span>
+<span class="k">title</span>: Getting Started
+<span class="c">---</span>
+<span class="p">####</span> Getting Started
+Install the module and <span class="s">**build**</span>
+your first site.</pre>
+						</div>
+						<div class="hero-scene" data-url="yourproject.dev/docs"><img src="#variables.basePath#assets/home/themes/bootstrap.png" width="1280" height="800" loading="lazy" decoding="async" alt="A documentation page built with bxSites in dark mode, with the navigation tree on the left and the page's table of contents on the right"></div>
+						<div class="hero-scene" data-url="yourproject.dev/docs"><img src="#variables.basePath#assets/home/tour/search.jpg" width="1650" height="960" loading="lazy" decoding="async" alt="The Ctrl+K search palette showing results for deploy"></div>
+						<div class="hero-scene" data-url="terminal">
+							<pre class="hero-md"><span class="p">$</span> bxSites deploy --target=s3
+<span class="c">uploading</span> 212 files
+<span class="ok">&check; published</span> docs.yourproject.dev</pre>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<ol class="hero-pipe" id="hero-pipe" aria-label="The bxSites build pipeline">
+				<li class="is-on"><span class="hero-pipe__icon">#bxsitesIcon( "markdown" )#</span><span class="hero-pipe__label">Write</span></li>
+				<li><span class="hero-pipe__icon">#homeIcon( "themes" )#</span><span class="hero-pipe__label">Render</span></li>
+				<li><span class="hero-pipe__icon">#bxsitesIcon( "sparkle" )#</span><span class="hero-pipe__label">Index + AI</span></li>
+				<li><span class="hero-pipe__icon">#bxsitesIcon( "globe" )#</span><span class="hero-pipe__label">Ship</span></li>
+			</ol>
+		</div>
+	</main>
+	<script>
+		( function () {
+			var hero = document.getElementById( "hero" );
+			if ( !hero || !( "IntersectionObserver" in window ) ) { return; }
+			var reduce = window.matchMedia( "(prefers-reduced-motion: reduce)" ).matches;
+			var scenes = hero.querySelectorAll( ".hero-scene" );
+			var pipe = hero.querySelectorAll( ".hero-pipe li" );
+			var url = document.getElementById( "hero-url" );
+			var progress = document.getElementById( "hero-progress" );
+			var word = document.getElementById( "hero-word" );
+			var words = [ "a blazing\u2011fast site", "a docs site", "a blog", "an AI\u2011ready site", "a course" ];
+			var step = 0, wi = 0, timer = null, wtimer = null, inView = false;
+			function show( n ) {
+				step = n;
+				for ( var i = 0; i < scenes.length; i++ ) {
+					scenes[ i ].classList.toggle( "is-on", i === n );
+					pipe[ i ].classList.toggle( "is-on", i === n );
+					pipe[ i ].classList.toggle( "is-done", i < n );
+				}
+				url.textContent = scenes[ n ].getAttribute( "data-url" );
+				progress.style.animation = "none"; void progress.offsetWidth; progress.style.animation = "";
+			}
+			function next() { show( ( step + 1 ) % scenes.length ); }
+			function swap() {
+				word.classList.add( "is-out" );
+				setTimeout( function () { wi = ( wi + 1 ) % words.length; word.textContent = words[ wi ]; word.classList.remove( "is-out" ); }, 260 );
+			}
+			function start() { if ( reduce || timer ) { return; } timer = setInterval( next, 4200 ); wtimer = setInterval( swap, 3200 ); }
+			function stop() { clearInterval( timer ); clearInterval( wtimer ); timer = wtimer = null; }
+			hero.classList.add( "hero-live" );
+			if ( reduce ) { for ( var i = 0; i < pipe.length; i++ ) { pipe[ i ].classList.add( "is-done" ); } }
+			// only animate while the hero is on screen and the tab is visible
+			new IntersectionObserver( function ( entries ) { inView = entries[ 0 ].isIntersecting; inView && !document.hidden ? start() : stop(); }, { threshold: 0.15 } ).observe( hero );
+			document.addEventListener( "visibilitychange", function () { inView && !document.hidden ? start() : stop(); } );
+		} )();
+	</script>
+
+	<!--- Stat strip: keep these counts in sync (tests/specs/HomepageStatsSpec.bx checks them) --->
+	<div class="bxh-wrap">
+		<div class="stat-strip">
+			<div><span class="stat-icon">#homeIcon( "themes" )#</span><div><div class="stat-num" data-stat="themes">10</div><div class="stat-label">built-in themes</div></div></div>
+			<div><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg></span><div><div class="stat-num" data-stat="verbs">33</div><div class="stat-label">CLI verbs, with tab completion</div></div></div>
+			<div><span class="stat-icon">#homeIcon( "deploy" )#</span><div><div class="stat-num" data-stat="deploy-targets">10</div><div class="stat-label">one-command deploy targets</div></div></div>
+			<div><span class="stat-icon">#homeIcon( "offline" )#</span><div><div class="stat-num">0</div><div class="stat-label">Node.js needed, 0 outbound requests</div></div></div>
+		</div>
+	</div>
+
+	<!--- Section: the build pipeline (Markdown -> Render -> Index + AI -> Deploy) --->
+	<section>
+		<div class="bxh-wrap bxh-orbit-wrap">
+			<div class="section-head" style="text-align:center;margin-inline:auto">
+				<span class="eyebrow" style="justify-content:center">The pipeline</span>
+				<h2>Markdown in. Everything else, handled.</h2>
+			</div>
+			<div class="flow-row">
+				<div class="flow-stage"><div class="flow-icon">#bxsitesIcon( "markdown" )#</div><span>Markdown</span></div>
+				<div class="flow-connector"><div class="line"></div><span class="flow-pulse" style="animation-delay:0s"></span></div>
+				<div class="flow-stage"><div class="flow-icon">#homeIcon( "themes" )#</div><span>Render</span></div>
+				<div class="flow-connector"><div class="line"></div><span class="flow-pulse" style="animation-delay:.7s"></span></div>
+				<div class="flow-stage"><div class="flow-icon">#bxsitesIcon( "sparkle" )#</div><span>Index + AI</span></div>
+				<div class="flow-connector"><div class="line"></div><span class="flow-pulse" style="animation-delay:1.4s"></span></div>
+				<div class="flow-stage"><div class="flow-icon">#bxsitesIcon( "globe" )#</div><span>Deploy</span></div>
+			</div>
+			<p class="orbit-caption">One build step: your Markdown source, rendered through the theme, indexed for search, packaged as AI-ready context, and shipped &mdash; every pass, automatically in sync.</p>
+		</div>
+		<div class="bxh-wrap">
+			<div class="pipe-cards">
+				<div class="pipe-card">
+					<h3>Markdown</h3>
+					<pre class="pipe-tree">src/
+├── index.md
+├── guides/
+└── blog/posts/</pre>
+				</div>
+				<div class="pipe-card">
+					<h3>Render</h3>
+					<img src="#variables.basePath#assets/home/themes/notion.png" width="1280" height="800" loading="lazy" alt="The same page rendered with the Notion theme">
+				</div>
+				<div class="pipe-card">
+					<h3>Index + AI</h3>
+					<div class="pipe-chips"><span>search-index.json</span><span>llms.txt</span><span>mcp-manifest.json</span><span>sitemap.xml</span></div>
+				</div>
+				<div class="pipe-card">
+					<h3>Deploy</h3>
+					<div class="pipe-chips pipe-chips--row"><span>s3</span><span>azure</span><span>gcs</span><span>cloudflare-pages</span><span>github-pages</span><span>+5</span></div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: AI first (terminal mockup + AI-ready cards) --->
+	<section class="comparison-section">
+		<div class="bxh-wrap">
+			<div class="section-head">
+				<span class="eyebrow">AI first</span>
+				<h2>Sites your AI assistant can actually use.</h2>
+				<p>Every build ships machine‑readable context alongside the human‑readable site, so agents answer from your real content, not a guess.</p>
+				<div class="stack-strip">
+					<span class="label">Works with</span>
+					<span title="Claude">#homeIcon( "claude" )#</span>
+					<span title="ChatGPT">#homeIcon( "chatgpt" )#</span>
+					<span title="Gemini">#homeIcon( "gemini" )#</span>
+					<span title="Cursor">#homeIcon( "cursor" )#</span>
+					<span title="Any MCP agent">#homeIcon( "robot" )#</span>
+				</div>
+			</div>
+			<div class="term-split">
+			<div class="term-panel">
+				<div class="preview-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">bxSites build --mcp</span></div>
+				<div class="term-body">
+					<div class="term-line" style="animation-delay:0s"><span class="ok">&check;</span> Rendering pages&hellip;</div>
+					<div class="term-line" style="animation-delay:.9s"><span class="ok">&check;</span> Writing <span class="term-cmd">llms.txt</span> (agent-ready context)</div>
+					<div class="term-line" style="animation-delay:1.8s"><span class="ok">&check;</span> Generating <span class="term-cmd">mcp-manifest.json</span></div>
+					<div class="term-line" style="animation-delay:2.7s"><span class="ok">&check;</span> Search index built<span class="term-cursor"></span></div>
+				</div>
+			</div>
+			<div class="menu-mock" aria-hidden="true">
+				<div class="menu-mock__head">Page actions <span>▾</span></div>
+				<div class="menu-mock__item active">Copy page as Markdown</div>
+				<div class="menu-mock__item">Open in ChatGPT</div>
+				<div class="menu-mock__item">Open in Claude</div>
+				<div class="menu-mock__item">Copy link</div>
+			</div>
+			</div>
+			<div class="bxh-grid" style="margin-top:32px">
+				<div class="bxh-card">
+					<div class="icon">#bxsitesIcon( "markdown" )#</div>
+					<h3><a href="#variables.basePath#guides/mcp/">llms.txt, automatically</a></h3>
+					<p>Every build emits a spec‑compliant <code>llms.txt</code> &mdash; clean, structured context, no scraping required.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "server" )#</div>
+					<h3><a href="#variables.basePath#guides/mcp/">An MCP manifest, built in</a></h3>
+					<p>Set <code>mcp: true</code> and every build writes an <code>mcp-manifest.json</code> describing your site for MCP‑aware agents.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#bxsitesIcon( "copy" )#</div>
+					<h3>Copy as Markdown, or open in ChatGPT / Claude</h3>
+					<p>Every page ships a page‑action menu &mdash; copy the raw Markdown, open the page in ChatGPT or Claude, or copy a direct link.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#bxsitesIcon( "sparkle" )#</div>
+					<h3><a href="#variables.basePath#guides/content-blocks/"><code>:::prompt:::</code> blocks</a></h3>
+					<p>Write agent‑only instructions inline &mdash; visible to AI readers, invisible on the rendered page.</p>
+				</div>
+				<div class="bxh-card bxh-card-wide bxh-card-skills">
+					<div class="icon">#homeIcon( "check-shield" )#</div>
+					<div class="skills-body">
+						<h3><a href="#variables.basePath#guides/ai-agent-skills/">Official Agent Skills pack</a></h3>
+						<p>Drop <a href="https://github.com/ortus-boxlang/bx-sites-skills" target="_blank" rel="noopener noreferrer">bx-sites-skills</a> into Claude Code, Cursor, or any agent that reads skills. Pre-built skills for scaffolding, theming, content and deploys that know bxSites inside out.</p>
+						<div class="skills-cmds" x-data="{ tab: 'npx', copied: false, cmds: { npx: 'npx skills add ortus-boxlang/bx-sites-skills', coldbox: 'coldbox ai skills install ortus-boxlang/bx-sites-skills' } }">
+							<div class="skills-cmds__tabs" role="tablist" aria-label="Install the skills pack">
+								<button type="button" role="tab" :class="{ on: tab === 'npx' }" :aria-selected="tab === 'npx'" @click="tab = 'npx'">#homeIcon( "plugin" )# npx</button>
+								<button type="button" role="tab" :class="{ on: tab === 'coldbox' }" :aria-selected="tab === 'coldbox'" @click="tab = 'coldbox'">#bxsitesIcon( "coldbox" )# ColdBox AI CLI</button>
+							</div>
+							<button type="button" class="install-chip install-chip--copy skills-cmds__cmd" aria-label="Copy install command"
+								@click="
+									const text = cmds[ tab ];
+									const done = () => { copied = true; setTimeout( () => copied = false, 2000 ) };
+									const legacy = () => {
+										const t = document.createElement( 'textarea' );
+										t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+										document.body.appendChild( t ); t.select();
+										try { if ( document.execCommand( 'copy' ) ) done() } catch ( e ) {}
+										t.remove();
+									};
+									if ( navigator.clipboard && window.isSecureContext ) {
+										navigator.clipboard.writeText( text ).then( done, legacy );
+									} else {
+										legacy();
+									}">
+								<span class="install-chip__prompt">$</span>
+								<code x-text="cmds[ tab ]">npx skills add ortus-boxlang/bx-sites-skills</code>
+								<span class="install-chip__copy" aria-live="polite">
+									<svg x-show="!copied" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+									<svg x-show="copied" x-cloak viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+									<span x-text="copied ? 'Copied' : 'Copy'">Copy</span>
+								</span>
+							</button>
+							<p class="skills-cmds__links">
+								<a href="https://github.com/ortus-boxlang/bx-sites-skills" target="_blank" rel="noopener noreferrer">#bxsitesIcon( "github" )# GitHub</a>
+								<a href="https://skills.boxlang.io/" target="_blank" rel="noopener noreferrer">#homeIcon( "boxlang" )# Skills directory</a>
+								<a href="#variables.basePath#guides/ai-agent-skills/">#homeIcon( "list" )# Install guide</a>
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: product tour (10 tabbed stops, real screenshots of the rendered docs) --->
+	<bx:script>
+		variables.tourStops = [
+			[ "id" : "search", "icon" : "search", "label" : "Search", "title" : "A Ctrl+K command palette, built at build time", "text" : "Search ships as a static index with breadcrumbs and snippets. No server, no third-party service, and it works air-gapped.", "img" : "tour/search.jpg", "w" : 1650, "h" : 960, "alt" : "The Ctrl+K search palette showing grouped results for deploy", "href" : "guides/search/" ],
+			[ "id" : "versions", "icon" : "versions", "label" : "Versions and languages", "title" : "Switchers appear as soon as you add a version or a locale", "text" : "Drop in a versioned folder or a language folder and the header and sidebar grow the switchers for you.", "img" : "tour/versions.jpg", "w" : 1650, "h" : 302, "alt" : "The header language switcher and the sidebar version switcher", "href" : "guides/versioning/" ],
+			[ "id" : "themes", "icon" : "themes", "label" : "Themes", "title" : "Ten themes. Same content, every look.", "text" : "Change one setting to restyle the whole site, light and dark included. Override any layout or slot without forking.", "img" : "themes/notion.png", "w" : 1280, "h" : 800, "alt" : "A bxSites page rendered with the Notion theme", "href" : "guides/themes/" ],
+			[ "id" : "blocks", "icon" : "blocks", "label" : "Content blocks", "title" : "Cards, steppers, columns, galleries and more", "text" : "GitBook-style ::: blocks: cards, columns, steppers, tabs, galleries, embeds, files, buttons, expandables and contact forms.", "img" : "tour/blocks.jpg", "w" : 1188, "h" : 570, "alt" : "Rendered link cards above a numbered stepper", "href" : "guides/content-blocks/" ],
+			[ "id" : "diagrams", "icon" : "cube", "label" : "Diagrams and math", "title" : "Mermaid diagrams and math, straight from Markdown", "text" : "Fence a diagram or an equation and it renders live. Admonitions, tabs, footnotes and annotated code blocks come with it.", "img" : "tour/diagrams.jpg", "w" : 1230, "h" : 852, "alt" : "A Mermaid flowchart rendered from a fenced code block", "href" : "guides/markdown/" ],
+			[ "id" : "openapi", "icon" : "api", "label" : "API docs", "title" : "OpenAPI, DocBox and ColdBox reference docs", "text" : "Embed an OpenAPI spec as an interactive widget, or generate a reference from real BoxLang, CFML, ColdBox or Java source.", "img" : "tour/openapi.jpg", "w" : 1164, "h" : 780, "alt" : "An interactive OpenAPI reference for a bookshelf API", "href" : "guides/openapi/" ],
+			[ "id" : "blog", "icon" : "import", "label" : "Blog", "title" : "A blog with authors, categories, feeds and social cards", "text" : "Write posts in Markdown. Archives, pagination, an RSS feed and generated social images are built in.", "img" : "tour/blog.jpg", "w" : 1650, "h" : 960, "alt" : "The blog index with a generated social card as the featured image", "href" : "guides/blog/" ],
+			[ "id" : "courses", "icon" : "training", "label" : "Courses", "title" : "Numbered tutorial courses with progress tracking", "text" : "Describe a course in one manifest and readers get an index, lesson navigation and where they left off.", "img" : "tour/course.jpg", "w" : 1650, "h" : 960, "alt" : "A tutorial course index with lessons and a progress counter", "href" : "guides/courses/" ],
+			[ "id" : "serve", "icon" : "server", "label" : "Live dev server", "title" : "A live preview that rebuilds only what you changed", "text" : "bxSites serve rebuilds just the page you edited, in milliseconds, and refreshes your browser. A colored key row gives you rebuild, open, stats and more without leaving the terminal.", "video" : "tour/serve-demo", "poster" : "tour/serve-banner.png", "img" : "tour/serve-banner.png", "w" : 2416, "h" : 1148, "alt" : "bxSites serve showing the BXSITES banner and the colored key row", "href" : "cli-reference/##serve" ],
+			[ "id" : "ai", "icon" : "robot", "label" : "AI ready", "title" : "Sites your AI assistant can read and query", "text" : "Every build also writes the files agents look for, and an optional MCP server lets them search your content.", "chips" : [ "llms.txt", "mcp-manifest.json", "search-index.json", "AGENTS.md", "sitemap.xml" ], "href" : "guides/mcp/" ],
+			[ "id" : "deploy", "icon" : "deploy", "label" : "Deploy", "title" : "One command to ship it", "text" : "Build once, then publish to the host you already use.", "code" : "bxSites deploy --target=s3", "chips" : [ "s3", "azure", "gcs", "firebase", "ftp", "sftp", "rsync", "cloudflare-pages", "github-pages" ], "href" : "guides/deployment/" ]
+		]
+	</bx:script>
+	<section id="tour">
+		<div class="bxh-wrap">
+			<div class="section-head">
+				<span class="eyebrow">Take the tour</span>
+				<h2>What you get the moment you build.</h2>
+			</div>
+			<div class="tour" x-data="{ tab: 'search' }">
+				<div class="tour-tabs" role="tablist" aria-label="bxSites tour">
+					<bx:loop array="#variables.tourStops#" item="stop">
+						<button type="button" role="tab" :class="{ on: tab === '#stop.id#' }" :aria-selected="tab === '#stop.id#'" @click="tab = '#stop.id#'">#homeIcon( stop.icon )# <span>#encodeForHTML( stop.label )#</span></button>
+					</bx:loop>
+				</div>
+				<div class="tour-stage">
+					<bx:loop array="#variables.tourStops#" item="stop" index="idx">
+						<div class="tour-panel" role="tabpanel" x-show="tab === '#stop.id#'"#idx GT 1 ? ' x-cloak' : ''#>
+							<div class="tour-copy">
+								<h3>#encodeForHTML( stop.title )#</h3>
+								<p>#encodeForHTML( stop.text )# <a class="tour-more" href="#variables.basePath##stop.href#">Learn more &rarr;</a></p>
+							</div>
+							<bx:if stop.keyExists( "video" )>
+								<div class="tour-shot"><video width="#stop.w#" height="#stop.h#" poster="#variables.basePath#assets/home/#stop.poster#" autoplay muted loop playsinline preload="none" aria-label="#encodeForHTMLAttribute( stop.alt )#"><source src="#variables.basePath#assets/home/#stop.video#.webm" type="video/webm"><source src="#variables.basePath#assets/home/#stop.video#.mp4" type="video/mp4"></video></div>
+							<bx:elseif stop.keyExists( "img" )>
+								<div class="tour-shot"><img src="#variables.basePath#assets/home/#stop.img#" width="#stop.w#" height="#stop.h#" #idx GT 1 ? 'loading="lazy" ' : ''#decoding="async" alt="#encodeForHTMLAttribute( stop.alt )#"></div>
+							</bx:if>
+							<bx:if stop.keyExists( "code" )>
+								<div class="tour-code"><code>#encodeForHTML( stop.code )#</code></div>
+							</bx:if>
+							<bx:if stop.keyExists( "chips" )>
+								<div class="pipe-chips pipe-chips--row tour-chips"><bx:loop array="#stop.chips#" item="chip"><span>#encodeForHTML( chip )#</span></bx:loop></div>
+							</bx:if>
+						</div>
+					</bx:loop>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: feature grid (everything included, out of the box) --->
+	<section>
+		<div class="bxh-wrap">
+			<div class="section-head">
+				<span class="eyebrow">Everything included</span>
+				<h2>One tool, the whole pipeline.</h2>
+				<p>From folder structure to a deployed URL &mdash; theming, search, i18n, blog, and shipping are already wired in.</p>
+			</div>
+			<div class="bxh-grid">
+				<div class="bxh-card">
+					<div class="icon">#bxsitesIcon( "markdown" )#</div>
+					<h3><a href="#variables.basePath#">Markdown in, static HTML out</a></h3>
+					<p>Point it at a <code>docs|src/</code> folder and it renders a complete site into <code>site/</code>, no server required to host it.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "list" )#</div>
+					<h3>Folder structure is nav structure</h3>
+					<p>Nest folders and files under <code>docs/</code> and the navigation builds itself, in the order you set via frontmatter.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "themes" )#</div>
+					<h3><a href="#variables.basePath#guides/themes/">Ten built-in themes</a></h3>
+					<p>A full gallery &mdash; <code>bootstrap</code>, <code>material</code>, <code>tailwind</code>, and seven more &mdash; all overridable with your own theme.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "search" )#</div>
+					<h3><a href="#variables.basePath#guides/search/">Static, client-side search</a></h3>
+					<p>A MiniSearch-powered search box plus a Cmd/Ctrl+K command palette, wired against a search index built at <code>build</code> time.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#bxsitesIcon( "rss" )#</div>
+					<h3><a href="#variables.basePath#guides/blog/">A blog, out of the box</a></h3>
+					<p>Drop posts under <code>docs/blog/posts/</code> and get authors, categories, year archives, RSS feeds, and featured images &mdash; zero config.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "offline" )#</div>
+					<h3><a href="#variables.basePath#guides/themes/##markdown-air-gapped-offline-sites">Fast, air-gapped by default</a></h3>
+					<p>Bootstrap, highlight.js, Alpine.js, MiniSearch and (opt-in) Mermaid all vendored &mdash; a built site needs zero outbound requests.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "plugin" )#</div>
+					<h3><a href="#variables.basePath#guides/plugins/">A real plugin system</a></h3>
+					<p>A plugin is just another installed BoxLang module &mdash; no separate plugin API to learn.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "deploy" )#</div>
+					<h3><a href="#variables.basePath#guides/deployment/">Ship it anywhere</a></h3>
+					<p><code>bxSites deploy</code> ships to S3, Azure, GCS, Firebase, FTP/SFTP, rsync, Cloudflare Pages, or GitHub Pages.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "versions" )#</div>
+					<h3><a href="#variables.basePath#guides/versioning/">Versions &amp; i18n</a></h3>
+					<p>Multiple doc versions and translated trees, both nav-aware out of the box.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "function" )#</div>
+					<h3><a href="#variables.basePath#guides/variables-and-functions/">Reusable variables &amp; magic functions</a></h3>
+					<p><code>{{ dotted.path }}</code> pulls from <code>bxsites.yaml</code>'s own <code>variables</code> block &mdash; no plugin, no wiring.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "blocks" )#</div>
+					<h3><a href="#variables.basePath#guides/content-blocks/">Rich content blocks</a></h3>
+					<p>Tables, buttons, prompts, expandables, tabs, and embedded OpenAPI specs &mdash; a GitBook-style block library on top of plain Markdown.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "import" )#</div>
+					<h3><a href="#variables.basePath#guides/theme-import/">Import an existing theme</a></h3>
+					<p><code>theme:import --source=mkdocs|jekyll|hugo</code> converts another generator's own templates into a bx-sites scaffold.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: overrides and slots (make it yours) --->
+	<section>
+		<div class="bxh-wrap">
+			<div class="section-head">
+				<span class="eyebrow">Make it yours</span>
+				<h2>Override anything. Fork nothing.</h2>
+				<p>Keep the theme and its updates. Drop a layout, a slot or an asset next to your docs and bxSites layers it on top. <a href="#variables.basePath#guides/themes/##project-overrides">How overrides work &rarr;</a></p>
+			</div>
+			<div class="ovr-grid">
+				<div class="ovr-stack">
+					<div class="term-panel">
+						<div class="preview-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">docs/</span></div>
+						<pre class="ovr-code">docs/
+└── .overrides/
+    └── bootstrap/
+        ├── <span class="k">home.bxm</span>                 <span class="c">a layout</span>
+        ├── assets/<span class="k">logo.svg</span>         <span class="c">swap an asset</span>
+        └── slots/
+            ├── <span class="k">announcement-bar.bxm</span>
+            └── <span class="k">footer.bxm</span></pre>
+					</div>
+					<div class="term-panel">
+						<div class="preview-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">bxsites.yaml</span></div>
+						<pre class="ovr-code"><span class="k">layouts</span>:
+  - <span class="k">layout</span>: landing
+    <span class="k">match</span>: [<span class="s">"marketing/**"</span>, <span class="s">"pricing.md"</span>]</pre>
+					</div>
+				</div>
+				<div class="slot-map" aria-label="The five theme slots and where they render">
+					<div class="slot-map__title">Five slots, in every built-in theme</div>
+					<div class="slot-zone slot-zone--fill"><code>announcement-bar</code><small>empty by default</small></div>
+					<div class="slot-zone slot-zone--theme"><code>header</code><small>the theme's navbar</small></div>
+					<div class="slot-body">
+						<div class="slot-side"><small>navigation tree</small><div class="slot-zone slot-zone--fill"><code>sidebar-bottom</code></div></div>
+						<div class="slot-page"><div class="k1"></div><div class="k2"></div><div class="k3"></div></div>
+					</div>
+					<div class="slot-zone slot-zone--theme"><code>footer</code><small>the theme's footer</small></div>
+					<div class="slot-map__note">plus <code>head-extra</code>, just before the closing head tag</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: JVM build integration (Gradle / Maven / Spring Boot / ColdBox / DocBox) --->
+	<section>
+		<div class="bxh-wrap">
+			<div class="section-head">
+				<span class="eyebrow">Already in your build</span>
+				<h2>Docs as a build step, not another toolchain.</h2>
+				<p>
+					<strong>Java or BoxLang</strong> shops don't need a Node pipeline bolted on. Generate docs from the build you already run &mdash; Gradle, Maven, or a Spring Boot app.</p>
+				<div class="stack-strip">
+					<span class="label">Works with</span>
+					<span title="Java">#homeIcon( "java" )#</span>
+					<span title="Gradle">#homeIcon( "gradle" )#</span>
+					<span title="Apache Maven">#homeIcon( "maven" )#</span>
+					<span title="Spring Boot">#homeIcon( "spring" )#</span>
+				</div>
+			</div>
+			<div class="flow-row">
+				<div class="flow-stage"><div class="flow-icon">#homeIcon( "search" )#</div><span>Scan controllers</span></div>
+				<div class="flow-connector"><div class="line"></div><span class="flow-pulse" style="animation-delay:0s"></span></div>
+				<div class="flow-stage"><div class="flow-icon">#homeIcon( "api" )#</div><span>OpenAPI</span></div>
+				<div class="flow-connector"><div class="line"></div><span class="flow-pulse" style="animation-delay:.7s"></span></div>
+				<div class="flow-stage"><div class="flow-icon">#bxsitesIcon( "markdown" )#</div><span>Javadoc / DocBox</span></div>
+				<div class="flow-connector"><div class="line"></div><span class="flow-pulse" style="animation-delay:1.4s"></span></div>
+				<div class="flow-stage"><div class="flow-icon">#homeIcon( "cube" )#</div><span>bxSitesBuild</span></div>
+			</div>
+			<div class="bxh-grid" style="margin-top:32px">
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "gradle" )#</div>
+					<h3><a href="#variables.basePath#guides/gradle-plugin/">Gradle plugin</a></h3>
+					<p>Run <code>./gradlew bxSitesBuild</code> alongside your normal build &mdash; docs regenerate on every CI run.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "maven" )#</div>
+					<h3><a href="#variables.basePath#guides/maven-plugin/">Maven plugin</a></h3>
+					<p>Bind <code>bxsites-maven-plugin</code> to the package phase &mdash; <code>mvn install</code> ships docs with the artifact.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "spring" )##homeIcon( "coldbox" )#</div>
+					<h3><a href="#variables.basePath#guides/openapi/">Spring Boot / ColdBox</a></h3>
+					<p>Point bxSites at a Spring Boot or ColdBox app and it scans your <code>REST</code> endpoints and OpenAPI spec into browsable reference docs.</p>
+				</div>
+				<div class="bxh-card">
+					<div class="icon">#homeIcon( "search" )#</div>
+					<h3><a href="#variables.basePath#guides/docbox/">Javadoc &amp; DocBox, ingested</a></h3>
+					<p>Point bxSites at your Javadoc or a ColdBox app via DocBox &mdash; reference pages generate themselves.</p>
+				</div>
+			</div>
+			<div class="install-chip" style="margin-top:24px">
+				<span>$</span><span>./gradlew bxSitesBuild</span><span class="sep">|</span><span>mvn bxsites:build</span>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: comparison table (vs Docusaurus / VitePress / MkDocs Material / Hugo) --->
+	<section>
+		<div class="bxh-wrap">
+			<div class="section-head">
+				<span class="eyebrow">How we compare</span>
+				<h2>Built differently, on purpose.</h2>
+				<p>Not a JS framework with a docs mode bolted on. A static site generator written for the JVM from day one, with AI context built in.</p>
+			</div>
+			<div class="compare-wrap">
+				<table class="compare">
+					<thead>
+						<tr>
+							<th>&nbsp;</th>
+							<th class="us">bxSites</th>
+							<th>Docusaurus</th>
+							<th>VitePress</th>
+							<th>MkDocs Material</th>
+							<th>Hugo</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Native JVM, zero Node.js</td>
+							<td class="us yes">&check;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+						</tr>
+						<tr>
+							<td>Gradle / Maven / Spring Boot build integration</td>
+							<td class="us yes">&check;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+						</tr>
+						<tr>
+							<td>ColdBox & DocBox integration</td>
+							<td class="us yes">&check;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+						</tr>
+						<tr>
+							<td>Official AI Agent Skills pack</td>
+							<td class="us yes">&check;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+						</tr>
+						<tr>
+							<td>10 built-in themes</td>
+							<td class="us yes">&check;</td>
+							<td class="no">1</td>
+							<td class="no">1</td>
+							<td class="no">1</td>
+							<td class="no">&cross;</td>
+						</tr>
+						<tr>
+							<td>Versioning, zero plugins</td>
+							<td class="us yes">&check;</td>
+							<td class="yes" style="color:var(--muted)">&check;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+						</tr>
+						<tr>
+							<td>i18n, zero plugins</td>
+							<td class="us yes">&check;</td>
+							<td class="yes" style="color:var(--muted)">&check;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="yes" style="color:var(--muted)">&check;</td>
+						</tr>
+						<tr>
+							<td>One-command deploy (S3, Cloudflare, FTP&hellip;)</td>
+							<td class="us yes">&check;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="yes" style="color:var(--muted)">&check;</td>
+						</tr>
+						<tr>
+							<td>Responsive &lt;picture&gt; + WebP generated from every image</td>
+							<td class="us yes">&check;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="no">&cross;</td>
+							<td class="yes" style="color:var(--muted)">&check;</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: theme gallery strip (same content, ten looks) --->
+	<section>
+		<div class="bxh-wrap">
+			<div class="section-head">
+				<span class="eyebrow">Gallery</span>
+				<h2>Ten themes. Same content, every look.</h2>
+			</div>
+			<div class="themes-strip themes-strip--shots">
+				<a class="theme-chip" href="#variables.basePath#guides/themes/"><img class="theme-shot" src="#variables.basePath#assets/home/themes/bootstrap.png" width="1280" height="800" loading="lazy" alt="Bootstrap theme, dark mode"><div class="label">bootstrap</div></a>
+				<a class="theme-chip" href="#variables.basePath#guides/themes/"><img class="theme-shot" src="#variables.basePath#assets/home/themes/material.png" width="1280" height="800" loading="lazy" alt="Material theme, dark mode"><div class="label">material</div></a>
+				<a class="theme-chip" href="#variables.basePath#guides/themes/"><img class="theme-shot" src="#variables.basePath#assets/home/themes/tailwind.png" width="1280" height="800" loading="lazy" alt="Tailwind theme, dark mode"><div class="label">tailwind</div></a>
+				<a class="theme-chip" href="#variables.basePath#guides/themes/"><img class="theme-shot" src="#variables.basePath#assets/home/themes/docsy.png" width="1280" height="800" loading="lazy" alt="Docsy theme, dark mode"><div class="label">docsy</div></a>
+				<a class="theme-chip" href="#variables.basePath#guides/themes/"><img class="theme-shot" src="#variables.basePath#assets/home/themes/slate.png" width="1280" height="800" loading="lazy" alt="Slate theme, dark mode"><div class="label">slate</div></a>
+				<a class="theme-chip" href="#variables.basePath#guides/themes/"><img class="theme-shot" src="#variables.basePath#assets/home/themes/docusaurus.png" width="1280" height="800" loading="lazy" alt="Docusaurus theme, dark mode"><div class="label">docusaurus</div></a>
+				<a class="theme-chip" href="#variables.basePath#guides/themes/"><img class="theme-shot" src="#variables.basePath#assets/home/themes/justthedocs.png" width="1280" height="800" loading="lazy" alt="Just the Docs theme, dark mode"><div class="label">justthedocs</div></a>
+				<a class="theme-chip" href="#variables.basePath#guides/themes/"><img class="theme-shot" src="#variables.basePath#assets/home/themes/vuepress.png" width="1280" height="800" loading="lazy" alt="VuePress theme, dark mode"><div class="label">vuepress</div></a>
+				<a class="theme-chip" href="#variables.basePath#guides/themes/"><img class="theme-shot" src="#variables.basePath#assets/home/themes/gitbook.png" width="1280" height="800" loading="lazy" alt="GitBook theme, dark mode"><div class="label">gitbook</div></a>
+				<a class="theme-chip" href="#variables.basePath#guides/themes/"><img class="theme-shot" src="#variables.basePath#assets/home/themes/notion.png" width="1280" height="800" loading="lazy" alt="Notion theme, dark mode"><div class="label">notion</div></a>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: tutorial course (the real "Getting Started with bx-sites" course,
+	      docs/data/courses.yaml's "getting-started" entry - title/description/lesson
+	      titles are hardcoded here on purpose rather than read from variables.data,
+	      since this is homepage marketing copy, not a rendering of the ::: course :::
+	      content-block (CourseBuilder.bx/DirectiveBlockProcessor.bx), which stays
+	      untouched and keeps rendering docs/course/index.md's own course block). --->
+	<section>
+		<div class="bxh-wrap">
+			<div class="section-head">
+				<span class="eyebrow">Tutorial course</span>
+				<h2>Getting Started with bx-sites</h2>
+				<p>A guided, 20-lesson walkthrough from install to a deployed site &mdash; the fastest way to learn bx-sites end to end.</p>
+				<div class="hero-actions">
+					<a class="bxh-btn bxh-btn-primary" href="#variables.basePath#course/01-introduction/">Start lesson 1 &rarr;</a>
+				</div>
+			</div>
+			<div class="course-grid">
+				<a class="course-card" href="#variables.basePath#course/01-introduction/"><span class="course-num">01</span><span class="course-card-title">Introduction</span></a>
+				<a class="course-card" href="#variables.basePath#course/02-installation/"><span class="course-num">02</span><span class="course-card-title">Installation</span></a>
+				<a class="course-card" href="#variables.basePath#course/03-creating-a-new-site/"><span class="course-num">03</span><span class="course-card-title">Creating a New Site</span></a>
+				<a class="course-card" href="#variables.basePath#course/04-content-organization/"><span class="course-num">04</span><span class="course-card-title">Content Organization</span></a>
+				<a class="course-card" href="#variables.basePath#course/05-page-frontmatter/"><span class="course-num">05</span><span class="course-card-title">Page Frontmatter</span></a>
+				<a class="course-card" href="#variables.basePath#course/06-markdown-extensions/"><span class="course-num">06</span><span class="course-card-title">Markdown Extensions</span></a>
+				<a class="course-card" href="#variables.basePath#course/07-content-blocks/"><span class="course-num">07</span><span class="course-card-title">Content Blocks</span></a>
+				<a class="course-card" href="#variables.basePath#course/08-tables/"><span class="course-num">08</span><span class="course-card-title">Tables</span></a>
+				<a class="course-card" href="#variables.basePath#course/09-images-and-icons/"><span class="course-num">09</span><span class="course-card-title">Images &amp; Icons</span></a>
+				<a class="course-card" href="#variables.basePath#course/10-variables-and-magic-functions/"><span class="course-num">10</span><span class="course-card-title">Variables &amp; Magic Functions</span></a>
+				<a class="course-card" href="#variables.basePath#course/11-data-files/"><span class="course-num">11</span><span class="course-card-title">Data Files</span></a>
+				<a class="course-card" href="#variables.basePath#course/12-loops-and-conditionals/"><span class="course-num">12</span><span class="course-card-title">Loops &amp; Conditionals</span></a>
+				<a class="course-card" href="#variables.basePath#course/13-interactivity-with-alpine/"><span class="course-num">13</span><span class="course-card-title">Interactivity with Alpine.js</span></a>
+				<a class="course-card" href="#variables.basePath#course/14-choosing-a-theme/"><span class="course-num">14</span><span class="course-card-title">Choosing a Theme</span></a>
+				<a class="course-card" href="#variables.basePath#course/15-search/"><span class="course-num">15</span><span class="course-card-title">Search</span></a>
+				<a class="course-card" href="#variables.basePath#course/16-openapi-documentation/"><span class="course-num">16</span><span class="course-card-title">OpenAPI Documentation</span></a>
+				<a class="course-card" href="#variables.basePath#course/17-blog-versioning-i18n/"><span class="course-num">17</span><span class="course-card-title">Blog, Versioning &amp; i18n</span></a>
+				<a class="course-card" href="#variables.basePath#course/18-redirects-and-site-structure/"><span class="course-num">18</span><span class="course-card-title">Redirects &amp; Site Structure</span></a>
+				<a class="course-card" href="#variables.basePath#course/19-plugins-and-cli-providers/"><span class="course-num">19</span><span class="course-card-title">Plugins &amp; CLI Providers</span></a>
+				<a class="course-card" href="#variables.basePath#course/20-building-deploying-publishing/"><span class="course-num">20</span><span class="course-card-title">Building, Deploying &amp; Publishing</span></a>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: primary CTA (Get Started / Read the docs) --->
+	<section>
+		<div class="bxh-wrap">
+			<div class="cta">
+				<span class="eyebrow">Free &amp; open source</span>
+				<h2>Static to build. AI-ready from day one.</h2>
+				<p>Install the module, scaffold a project, and have a themed, searchable site running locally in under a minute. Host it anywhere you like.</p>
+				<div class="hero-actions">
+					<a class="bxh-btn bxh-btn-primary" href="#variables.basePath#getting-started/">Get Started &rarr;</a>
+					<a class="bxh-btn bxh-btn-ghost" href="#variables.basePath#getting-started/">Read the docs</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: BoxLang ecosystem (same cards and icons as bxaudio.boxlang.io) --->
+	<section>
+		<div class="bxh-wrap">
+			<div class="section-head" style="text-align:center;margin-inline:auto">
+				<span class="eyebrow" style="justify-content:center">Part of the BoxLang ecosystem</span>
+				<h2>Built with <span class="grad">BoxLang</span>. A whole platform.</h2>
+			</div>
+			<div class="eco-grid">
+				<a class="eco-card" style="--d:0.0s" href="https://boxlang.io" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/boxlang.svg" width="52" height="52" loading="lazy" alt="BoxLang"></div>
+					<b>BoxLang <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>The dynamic JVM language bxSites is built on.</span>
+				</a>
+				<a class="eco-card" style="--d:0.05s" href="https://bxaudio.boxlang.io" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/bxaudio.png" width="52" height="52" loading="lazy" alt="BxAudio"></div>
+					<b>BxAudio <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>Make, mix, master and speak audio from BoxLang, with no native tools.</span>
+				</a>
+				<a class="eco-card" style="--d:0.1s" href="https://ai.boxlang.io" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/boxlang-ai.svg" width="52" height="52" loading="lazy" alt="BoxLang AI"></div>
+					<b>BoxLang AI <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>The AI layer of the BoxLang platform.</span>
+				</a>
+				<a class="eco-card" style="--d:0.15s" href="https://matchbox.boxlang.io" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/matchbox.svg" width="52" height="52" loading="lazy" alt="MatchBox"></div>
+					<b>MatchBox <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>A native Rust implementation of BoxLang for WASM, ESP32 and native.</span>
+				</a>
+				<a class="eco-card" style="--d:0.2s" href="https://www.coldbox.org" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/coldbox.svg" width="52" height="52" loading="lazy" alt="ColdBox"></div>
+					<b>ColdBox <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>A conventions-based HMVC framework for web applications.</span>
+				</a>
+				<a class="eco-card" style="--d:0.25s" href="https://commandbox.ortusbooks.com" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/commandbox.svg" width="52" height="52" loading="lazy" alt="CommandBox"></div>
+					<b>CommandBox <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>The CLI and Package Manager for BoxLang.</span>
+				</a>
+				<a class="eco-card" style="--d:0.3s" href="https://bxplaywright.boxlang.io" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/bxplaywright.svg" width="52" height="52" loading="lazy" alt="BxPlaywright"></div>
+					<b>BxPlaywright <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>Browser automation and testing for BoxLang.</span>
+				</a>
+				<a class="eco-card" style="--d:0.35s" href="https://bxlens.boxlang.io" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/bxlens.svg" width="52" height="52" loading="lazy" alt="BxLens"></div>
+					<b>BxLens <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>The debug bar and ops console for BoxLang apps.</span>
+				</a>
+				<a class="eco-card" style="--d:0.4s" href="https://bxagents.ai" target="_blank" rel="noopener noreferrer">
+					<div class="ic"><img src="#variables.basePath#assets/home/ecosystem/bxagents.svg" width="52" height="52" loading="lazy" alt="BxAgents"></div>
+					<b>BxAgents <span class="eco-arrow" aria-hidden="true">&nearr;</span></b>
+					<span>Build AI agents by convention, powered by BoxLang AI.</span>
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<!--- Section: consulting and support (Ortus professional services); same layout as bxaudio.boxlang.io --->
+	<section>
+		<div class="bxh-wrap">
+			<div class="consult">
+				<div class="consult-main">
+					<span class="eyebrow eyebrow--icon">#homeIcon( "handshake" )# Consulting and support</span>
+					<h2>Need help with your site? <span class="grad">Talk to the people who build BoxLang.</span></h2>
+					<p>Ortus Solutions offers professional support, architecture reviews and custom development, including documentation sites, marketing sites, migrations and anything built with bxSites.</p>
+					<div class="hero-actions">
+						<a class="bxh-btn bxh-btn-primary" href="https://www.ortussolutions.com/services" target="_blank" rel="noopener noreferrer">Talk to Ortus &rarr;</a>
+						<a class="bxh-btn bxh-btn-ghost" href="https://boxlang.io/plans" target="_blank" rel="noopener noreferrer">See BoxLang+ plans</a>
+						<a class="bxh-btn bxh-btn-ghost" href="mailto:consulting@ortussolutions.com">#bxsitesIcon( "email" )# consulting@ortussolutions.com</a>
+					</div>
+				</div>
+				<ul class="consult-points">
+					<li>
+						<span class="consult-icon">#homeIcon( "headset" )#</span>
+						<div><h3>Priority support</h3><p>Answers from the team that wrote the runtime.</p></div>
+					</li>
+					<li>
+						<span class="consult-icon">#homeIcon( "wrench" )#</span>
+						<div><h3>Custom development</h3><p>Themes, plugins, migrations and integrations built to your brief.</p></div>
+					</li>
+					<li>
+						<span class="consult-icon">#homeIcon( "training" )#</span>
+						<div><h3>Training and review</h3><p>Get your team productive and your site setup checked.</p></div>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</section>
+
+	<!--- Footer: brand, social, link columns, bottom bar --->
+	<footer class="bxh-footer">
+		<div class="bxh-wrap footer-top">
+			<!--- Footer brand block --->
+			<div class="footer-brand">
+				<a class="bxh-brand" href="#variables.basePath#">#renderBrandMark()#</a>
+				<p>The AI-first static site generator. Markdown in, a fast site out. Host it anywhere.</p>
+				<!--- Social links --->
+				<bx:if variables.socialLinks.len() gt 0>
+					<div class="social-row">#renderSocialLinks( variables.socialLinks )#</div>
+				</bx:if>
+				<div class="madeby"><span>Developed by</span> Ortus Solutions</div>
+			</div>
+			<!--- Footer link columns --->
+			<div class="footer-col">
+				<h4>Discover bxSites</h4>
+				<a href="#variables.basePath#">Why bxSites?</a>
+				<a href="#variables.basePath#guides/">Key Features</a>
+				<a href="#variables.basePath#releases/">Releases</a>
+			</div>
+			<div class="footer-col">
+				<h4>Docs &amp; Learning</h4>
+				<a href="#variables.basePath#getting-started/">Getting Started</a>
+				<a href="#variables.basePath#guides/themes/">Theming Guide</a>
+				<a href="#variables.basePath#cli-reference/">CLI Reference</a>
+				<a href="#variables.basePath#configuration/">Configuration</a>
+			</div>
+			<div class="footer-col">
+				<h4>Get bxSites</h4>
+				<a href="#variables.basePath#getting-started/">CommandBox Install</a>
+				<a href="#variables.basePath#guides/gradle-plugin/">Gradle Plugin</a>
+				<a href="#variables.basePath#guides/maven-plugin/">Maven Plugin</a>
+				<bx:if len( variables.repoUrl )>
+					<a href="#bxsitesUrlAttr( variables.repoUrl )#/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+				</bx:if>
+			</div>
+			<div class="footer-col">
+				<h4>Community</h4>
+				<a href="https://www.ortussolutions.com/community/slack" target="_blank" rel="noopener noreferrer">Slack</a>
+				<bx:if len( variables.repoUrl )>
+					<a href="#bxsitesUrlAttr( variables.repoUrl )#/issues" target="_blank" rel="noopener noreferrer">Bug Tracker</a>
+				</bx:if>
+				<a href="#variables.basePath#contribute/">Contribute</a>
+				<a href="#variables.basePath#services/">Professional Services</a>
+			</div>
+		</div>
+		<!--- Footer bottom bar --->
+		<div class="bxh-wrap footer-bottom footrow">
+			<span>&copy; #year( now() )# #encodeForHTML( variables.siteConfig.name )#</span>
+			<div class="footlinks">
+				<a class="footverse" href="https://www.bible.com/bible/59/JHN.14.6.ESV" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">&##10084;&##65039;</span> He is the truth and the life</a>
+				<a class="poweredby" href="https://boxlang.io" target="_blank" rel="noopener noreferrer">Part of the <b>BoxLang</b> ecosystem</a>
+			</div>
+		</div>
+	</footer>
+
+	<!--- Extra JS --->
+	#renderExtraJs( variables.siteConfig.extraJs ?: [] )#
+</body>
+</html>
+</bx:output>

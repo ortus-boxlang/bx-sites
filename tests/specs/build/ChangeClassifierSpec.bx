@@ -1,0 +1,85 @@
+class extends="testbox.system.BaseSpec" {
+
+	function run() {
+		describe( "build.ChangeClassifier", function() {
+
+			beforeEach( function() {
+				variables.classifier = new "models.build.ChangeClassifier@bxsites"();
+				variables.tempDirs = [];
+			} );
+
+			afterEach( function() {
+				for ( var dir in tempDirs ) {
+					if ( directoryExists( dir ) ) {
+						directoryDelete( dir, true );
+					}
+				}
+			} );
+
+			private string function docsDir() {
+				return "/proj/docs";
+			}
+
+			private struct function classify( required string path, string themeDir = "" ) {
+				return classifier.classify( arguments.path, docsDir(), arguments.themeDir );
+			}
+
+			it( "treats a Markdown file under the content root as a page edit", function() {
+				var change = classify( "/proj/docs/guides/setup.md" );
+				expect( change.kind ).toBe( "page" );
+				expect( change.clearCache ).toBeFalse();
+			} );
+
+			it( "accepts Windows separators", function() {
+				expect( classify( "C:\proj\docs\guides\setup.md" ).kind ).toBe( "full" );
+				expect( classifier.classify( "C:\proj\docs\guides\setup.md", "C:\proj\docs" ).kind ).toBe( "page" );
+			} );
+
+			it( "ignores editor scratch and hidden files", function() {
+				var names = [ ".setup.md.swp", "setup.md~", char( 35 ) & "setup.md" & char( 35 ), "." & char( 35 ) & "setup.md", "4913", ".DS_Store", "setup.md.tmp", "setup.md.bak", "setup.md.crswap" ];
+				for ( var name in names ) {
+					expect( classify( "/proj/docs/guides/" & name ).kind ).toBe( "ignore", name );
+				}
+			} );
+
+			it( "ignores anything inside a hidden folder such as .git", function() {
+				expect( classify( "/proj/docs/.git/index.md" ).kind ).toBe( "ignore" );
+			} );
+
+			it( "ignores a directory event", function() {
+				var dir = createTempDirectory( prefix = "bxsites-classify-" );
+				tempDirs.append( dir );
+				directoryCreate( dir & "/docs/newfolder", true, true );
+				expect( classifier.classify( dir & "/docs/newfolder", dir & "/docs" ).kind ).toBe( "ignore" );
+			} );
+
+			it( "treats a non-Markdown file under the content root as a full rebuild with a cache clear", function() {
+				var change = classify( "/proj/docs/assets/logo.png" );
+				expect( change.kind ).toBe( "full" );
+				expect( change.reason ).toBe( "non-page file changed" );
+				expect( change.clearCache ).toBeTrue();
+			} );
+
+			it( "treats a project theme file as a full rebuild, even a Markdown one", function() {
+				for ( var path in [ "/proj/docs/.theme/layout.bxm", "/proj/docs/.overrides/bootstrap/slots/footer.bxm", "/proj/docs/.theme/readme.md" ] ) {
+					var change = classify( path );
+					expect( change.kind ).toBe( "full", path );
+					expect( change.reason ).toBe( "theme file changed" );
+					expect( change.clearCache ).toBeTrue();
+				}
+			} );
+
+			it( "treats a built-in theme file as a full rebuild, keeping the cache for shared assets", function() {
+				var theme = classify( "/mod/resources/themes/bootstrap/layout.bxm", "/mod/resources/themes/bootstrap" );
+				expect( theme.kind ).toBe( "full" );
+				expect( theme.clearCache ).toBeTrue();
+
+				var shared = classifier.classify( "/mod/resources/themes/bootstrap/resources/assets/app.js", docsDir(), "/mod/resources/themes/bootstrap" );
+				expect( shared.kind ).toBe( "full" );
+				expect( shared.clearCache ).toBeFalse();
+			} );
+
+		} );
+	}
+
+}

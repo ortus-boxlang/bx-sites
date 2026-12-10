@@ -8,14 +8,41 @@ class {
 	/**
 	 * The theme names this module ships built-in support for (module spec section 6).
 	 */
+	variables.confirm = new "models.cli.Confirm@bxsites"()
+
 	variables.builtInThemes = [ "bootstrap", "material", "tailwind", "docsy", "slate", "docusaurus", "justthedocs", "vuepress", "gitbook", "notion" ]
 
 	/**
+	 * Replaces the confirmation prompt - specs use this, since the default
+	 * reads stdin.
+	 *
+	 * @prompter Closure taking the prompt text and returning the user's answer
+	 */
+	void function setPrompter( required any prompter ) {
+		variables.confirm.setPrompter( arguments.prompter )
+	}
+
+	/**
 	 * Dispatches the `new` verb to ProjectScaffolder.scaffold(), after
-	 * validating `--theme` and `--source` against the supported values.
+	 * validating `--theme` and `--source` against the supported values. Also
+	 * writes the project's `.markdownlint.json` and, by default, an
+	 * AGENTS.md content-authoring cheat sheet (AgentsFileGenerator.bx) -
+	 * `--agents=<comma-list>` picks specific targets (`agents`, `claude`,
+	 * `cursor`), `--no-agents`/`--agents=none` skips the instruction
+	 * file(s) entirely (the lint config is still written either way).
 	 *
 	 * @options { projectRoot (required, absolute path), name, theme (defaults to "bootstrap"), description, format ("yaml" default, "toml", or "json") }
 	 * @options { projectRoot (required, absolute path), name, theme (defaults to "bootstrap"), description, format ("yaml" default, "toml", or "json"), source ("docs" default or "src") }
+	 * @options { ..., agents (comma-list of "agents"/"claude"/"cursor", default "agents"; `false`/"none" to skip) }
+	 * @options { ..., force (boolean - when the folder already holds a project, replace it without asking) }
+	 *
+	 * A folder that already holds a `bxsites.*` config is never replaced silently: the
+	 * user is asked first (default no), or passes `--force`. "Replace" means exactly what
+	 * a brand new project writes - the config, the starter `index.md`, `.markdownlint.json`
+	 * and the agent instruction files - and nothing else; other pages, `theme/`, assets and
+	 * plugins are left alone. The starter `functions.bxs` is the one file written only when it
+	 * is missing, since it is code the author edits; `--force` replaces it too. With no terminal to answer on (CI, piped), it refuses with
+	 * exit code 1 and a `--force` hint rather than guessing.
 	 */
 	struct function run( struct options = {} ) {
 		var projectRoot = trim( arguments.options.projectRoot ?: "" )
@@ -33,7 +60,7 @@ class {
 
 		var name = trim( arguments.options.name ?: "" )
 		if ( !len( name ) ) {
-			var segments = listToArray( projectRoot.reReplace( "[\/]+$", "" ), "/" )
+			var segments = listToArray( projectRoot.reReplace( "[\\\/]+$", "" ), "/" )
 			name = segments.len() ? segments[ segments.len() ] : "bx-sites-site"
 		}
 
@@ -61,11 +88,45 @@ class {
 		}
 
 		var scaffolder = new "models.build.ProjectScaffolder@bxsites"()
-		var result = scaffolder.scaffold( projectRoot, name, theme, arguments.options.description ?: "", format, source )
 
+		var existingConfig = scaffolder.findExistingConfig( projectRoot )
+		var replacing = len( existingConfig ) > 0
+		if ( replacing && !( arguments.options.force ?: false ) ) {
+			var answer = variables.confirm.ask(
+				"[#projectRoot#] already contains #existingConfig#. Replace it and regenerate the starter files (config, index page, lint config, agent instructions)?"
+			)
+			if ( answer == "unanswered" ) {
+				return {
+					exitCode : 1,
+					message  : "[#projectRoot#] already contains #existingConfig#. No answer to the confirmation prompt, so nothing was changed - pass --force to replace it."
+				}
+			}
+			if ( answer != "yes" ) {
+				return { exitCode : 0, message : "Cancelled. Nothing was changed." }
+			}
+		}
+
+		var result = scaffolder.scaffold( projectRoot, name, theme, arguments.options.description ?: "", format, source, replacing, arguments.options.force ?: false )
+
+		var agentsGenerator = new "models.build.AgentsFileGenerator@bxsites"()
+		agentsGenerator.writeMarkdownLintConfig( result.projectRoot )
+
+		var requestedAgents = agentsGenerator.resolveTargets( arguments.options.agents ?: "" )
+		if ( requestedAgents.len() ) {
+			agentsGenerator.scaffold( result.projectRoot, name, theme, source, requestedAgents )
+		}
+
+		var summary = " (theme: #theme#, config: #result.configPath.listLast( '/' )#)"
+		if ( replacing && result.functionsKept ) {
+			summary &= " - kept your existing functions.bxs (pass --force to replace it too)"
+		}
 		return {
 			exitCode : 0,
-			message  : "Created new BX Sites project [#name#] at #result.projectRoot# (theme: #theme#, config: #result.configPath.listLast( '/' )#)"
+			message  : ( replacing
+				? "Replaced the project at #result.projectRoot# with a new BX Sites project [#name#]"
+				: "Created new BX Sites project [#name#] at #result.projectRoot#" ) &
+				summary &
+				( requestedAgents.len() ? " + " & requestedAgents.toList( "/" ) & " instructions" : "" )
 		}
 	}
 

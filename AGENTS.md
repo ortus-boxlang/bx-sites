@@ -18,7 +18,12 @@ contracts.
   `models/publish/` contains the bxSites Cloud publisher.
 - `resources/assets/` and `resources/themes/` are packaged runtime resources.
 - `docs/` is this repository's site source, `tests/specs/` contains TestBox
-  specs, and `tests/support/` contains test doubles and fixtures.
+  specs, and `tests/support/` contains test doubles and fixtures. The docs
+  are one authored tree, `docs/versions/1.x/`, published at the site root
+  (`versions.default: "1.x"`, `versions.next: false`); only `blog/`,
+  `assets/`, `data/`, `functions.bxs` and `.overrides/` live directly in
+  `docs/`. A minor release edits that tree in place; only a new major version
+  cuts a new `docs/versions/<name>/` folder.
 - Keep implementation BoxLang-first. Add Java libraries or compiled classes
   only when they are genuinely required as packaged runtime input.
 
@@ -30,9 +35,10 @@ contracts.
   unset, `docs/` then `src/` are auto-detected; when neither exists AND
   `source` is unset, resolving throws `BxSites.SourceNotConfigured` instead of
   silently falling back to the project root - see docs/guides/content-source.md.
-- A project's `.theme/` (an authored override) and `.themes/<name>/` (an
-  `install:theme`-installed theme) both live inside that resolved content
-  root, not at the project root.
+- A project's `.theme/` (an authored, complete theme), `.overrides/<theme>/`
+  (files layered over the theme named in `theme.name`: layouts, slots,
+  assets) and `.themes/<name>/` (an `install:theme`-installed theme) all
+  live inside that resolved content root, not at the project root.
 - `site/` is always generated build output. Never treat it as a source folder;
   builds remove and recreate it.
 - Deployment configuration belongs under `deployments/`, not `deploy/`, to
@@ -51,7 +57,7 @@ like this (idempotent - safe to re-run):
 #    /usr/local/boxlang, and bx-cli's own launcher scripts to /root/.boxlang/bin.
 /bin/bash -c "$(curl -fsSL https://install.boxlang.io)"
 
-# 2. install-boxlang/install-bx-module need these two vars in the SAME shell
+# 2. install-boxlang and bx-module need these two vars in the SAME shell
 #    invocation that calls them - the installer appends them to ~/.bashrc, but
 #    most non-interactive shells (including how Bash tool calls run here) hit
 #    Ubuntu's default `[ -z "$PS1" ] && return` guard near the top of
@@ -66,8 +72,8 @@ export PATH="/root/.boxlang/bin:/usr/local/bin:$PATH"
 #    launcher at /root/.boxlang/bin/box must come FIRST (see the export
 #    above) or the wrong `box` wins silently. `box version` should report
 #    "CommandBox 7.x" (bx-cli), not "CommandBox 6.x" (Lucee) - verify this
-#    before trusting any following `box`/`install-bx-module` output.
-install-bx-module bx-cli
+#    before trusting any following `box`/`bx-module` output.
+bx-module install bx-cli
 
 # 4. Project-local dependencies (testbox, coldbox modules, etc. - box.json's
 #    own devDependencies), plus the global BoxLang modules CI installs via
@@ -75,7 +81,7 @@ install-bx-module bx-cli
 #    are runtime deps of the module itself, not the test tooling).
 cd /path/to/bx-sites
 box install --verbose --nosave
-install-bx-module bx-esapi,bx-yaml,bx-toml,bx-markdown,bx-image,bx-docbox
+bx-module install bx-esapi,bx-yaml,bx-toml,bx-markdown,bx-image,bx-docbox
 
 # 5. BoxLang looks for modules under $BOXLANG_HOME/modules (default
 #    ~/.boxlang/modules) by name, matching @bxsites references throughout
@@ -135,10 +141,13 @@ rm -rf "${BOXLANG_HOME}/classes/$(pwd | tr '/' '_')"
 
 ## Documentation And Locales
 
-- Keep `docs/i18n/{de,es,it}/` synchronized with the English documentation
-  tree. Any documentation change under `docs/` needs the equivalent translated
-  update in each locale mirror unless the task explicitly scopes the change to
-  English.
+- Keep `docs/versions/1.x/i18n/{de,es,it}/` synchronized with the English
+  documentation tree in `docs/versions/1.x/`. Any documentation change under
+  `docs/` needs the equivalent translated update in each locale mirror unless
+  the task explicitly scopes the change to English.
+- `docs/versions/1.x/includes/changelog.md` is a copy of `changelog.md` (minus
+  its title) that the Release History page includes; `pages.yml` and
+  `release.yml` refresh it. Update it when you edit `changelog.md`.
 - New examples should use YAML by default and should match the behavior of a
   freshly scaffolded `bxSites new` project.
 - Preserve the distinction between authored source under `docs/` or `src/` and
@@ -146,6 +155,17 @@ rm -rf "${BOXLANG_HOME}/classes/$(pwd | tr '/' '_')"
 
 ## BoxLang Conventions
 
+- Use the BoxLang ecosystem first: a built-in function, a component or an
+  installed module (`bx-image` for images, `bx-yaml`, `bx-toml`,
+  `bx-markdown`, `bx-esapi`, `bx-ftp`...) before reaching for Java. Only go
+  down to `createObject( "java", ... )` when no BoxLang module can do the
+  job, and when a module is missing a capability, say so so it can be added
+  to the module rather than working around it in this repo.
+- Cast with the `castAs` operator (`value castAs int`, `value castAs
+  String[]`), never the `javaCast()` BIF. BoxLang already auto-casts
+  arguments and interpolates strings, so only cast when a call is genuinely
+  ambiguous (for example a Java class with overloaded constructors where a
+  number could match more than one).
 - Avoid private helper names that collide with built-in functions, and qualify
   helper calls when name resolution could be ambiguous.
 - An arrow closure has its own `arguments` scope. Capture outer arguments in a
@@ -171,8 +191,8 @@ rm -rf "${BOXLANG_HOME}/classes/$(pwd | tr '/' '_')"
   JUnit results.
 - `.github/workflows/pages.yml` builds the ten built-in themes in a matrix,
   verifies each `site/` before publishing, and assembles the theme gallery.
-  The workflow detects whether `main` exists before splitting ownership of the
-  published root and `/next/` content between `main` and `development`.
+  Both `main` and `development` deploy the whole site, so a docs change on
+  `development` is published without waiting for a release.
 - Keep workflow changes aligned with the module's actual packaging and build
   behavior; do not rely on a green CLI exit code alone for site builds.
 

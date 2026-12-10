@@ -16,23 +16,31 @@ env:
 
 jobs:
   tests:
-    name: Tests ${{ github.event.repository.name }}
+    # The Linux job keeps its original name (required-check settings key on it)
+    name: Tests ${{ github.event.repository.name }}${{ matrix.os != 'ubuntu-latest' && format(' ({0})', matrix.os) || '' }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      checks: write
     env:
       DB_USER: root
       DB_PASSWORD: root
-    continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
       matrix:
-        os: ["ubuntu-latest"]
-        experimental: [false]
+        # Windows runs the full suite and the CLI smoke test too: path
+        # handling (backslashes, drive letters) has to keep working there.
+        os: ["ubuntu-latest", "windows-latest"]
+    defaults:
+      run:
+        # Git Bash on Windows - steps that need boxlang.bat use cmd/pwsh below
+        shell: bash
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
       - name: Setup BoxLang
-        uses: ortus-boxlang/setup-boxlang@1.4.0
+        uses: ortus-boxlang/setup-boxlang@1.6.0
         with:
           with-commandbox: true
           # bx-docbox is a test-only prerequisite: DocBoxRunnerSpec and
@@ -42,18 +50,29 @@ jobs:
           modules: bx-esapi bx-yaml bx-toml bx-markdown bx-image bx-docbox
 
       - name: Check BoxLang Version
+        shell: pwsh
         run: boxlang --version
 
       - name: Install Dev Dependencies
         run: box install --verbose --nosave
 
       - name: Test Module
+        shell: pwsh
         run: |
           # setup-boxlang points BOXLANG_HOME at ${GITHUB_WORKSPACE}/.boxlang
           # (already owned by the runner user) - that's where BoxLang actually
-          # looks for modules/, not under ${HOME}.
-          mkdir -p "${BOXLANG_HOME}/modules"
-          ln -s "$(pwd)" "${BOXLANG_HOME}/modules/$(basename "$(pwd)")"
+          # looks for modules/, not under ${HOME}. A junction on Windows,
+          # since a symlink there needs admin rights.
+          $modules = Join-Path $env:BOXLANG_HOME "modules"
+          New-Item -ItemType Directory -Force -Path $modules | Out-Null
+          $link = Join-Path $modules (Split-Path -Leaf (Get-Location))
+          $type = if ( $IsWindows ) { "Junction" } else { "SymbolicLink" }
+          New-Item -ItemType $type -Path $link -Target (Get-Location).Path | Out-Null
+
+      - name: Run Tests (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call testbox\run.bat --reporter=ANTJunit --verbose
 
       - name: Run Tests
         run: |
@@ -70,9 +89,11 @@ jobs:
           # TestBox's own JSON serialization once masked from the
           # end-of-run-only report, once with --reporter=ANTJunit for the
           # JUnit XML this step's own failure check and the
-          # publish-test-results job both need) - not worth doubling every
+          # test reporter step below both need) - not worth doubling every
           # CI run's wall-clock time for that.
-          ./testbox/run --reporter=ANTJunit --verbose
+          if [ "${RUNNER_OS}" != "Windows" ]; then
+            ./testbox/run --reporter=ANTJunit --verbose
+          fi
           # BoxLang's TestBox runner never sets a nonzero process exit code
           # based on spec failures - the step above "succeeds" even when
           # specs failed, the same silent-green gap that let a real
@@ -108,9 +129,59 @@ jobs:
           errors=$(grep -ohE 'errors="[0-9]+"' "${resultFiles[@]}" | grep -oE '[0-9]+' | awk '{s+=$1} END {print s+0}')
           echo "Tests: ${totalTests}, Failures: ${failures}, Errors: ${errors}"
           if [ "${failures}" -gt 0 ] || [ "${errors}" -gt 0 ]; then
-            echo "::error::${failures} failing / ${errors} erroring spec(s) - see tests/results/*.xml (uploaded as this job's tests-${{ matrix.os }} artifact) for exactly which ones"
+            # Name every failing spec right here in the log, not just in the artifact
+            "$(command -v python3 || command -v python)" - "${resultFiles[@]}" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          seen = set()
+          for path in sys.argv[1:]:
+              for case in ET.parse(path).iter("testcase"):
+                  for problem in list(case.iter("failure")) + list(case.iter("error")):
+                      key = (case.get("classname"), case.get("name"))
+                      if key in seen:
+                          continue
+                      seen.add(key)
+                      message = " ".join((problem.get("message") or problem.text or "").split())[:300]
+                      print(f"{problem.tag.upper()}: {key[0]} > {key[1]}\n    {message}")
+          PY
+            echo "::error::${failures} failing / ${errors} erroring spec(s) - listed above, and in tests/results/*.xml (uploaded as this job's tests-${{ matrix.os }} artifact)"
             exit 1
           fi
+
+      - name: Smoke Test - Real CLI Build
+        shell: pwsh
+        run: |
+          # A real `new` + `build` + `page:rename` through the CLI, not the
+          # TestBox fakes - redirects and page:rename are the path-heavy
+          # code that has broken on Windows before.
+          $ErrorActionPreference = "Stop"
+          function Invoke-BxSites {
+            boxlang bxSites @args
+            if ( $LASTEXITCODE -ne 0 ) { throw "bxSites $args exited $LASTEXITCODE" }
+          }
+          function Assert-File( $path ) {
+            if ( -not ( Test-Path $path ) ) { throw "Expected $path to exist" }
+          }
+          $project = Join-Path $env:RUNNER_TEMP "bxsites-smoke"
+          Invoke-BxSites new $project --name=Smoke
+          Set-Location $project
+          New-Item -ItemType Directory -Force -Path docs/guides | Out-Null
+          Set-Content -Path docs/guides/setup.md -Value "---`ntitle: Setup`nredirect_from:`n  - old-setup`n---`n# Setup`n"
+          Set-Content -Path docs/guides/other.md -Value "---`ntitle: Other`n---`n# Other`n`nSee [setup](setup.md).`n"
+
+          Invoke-BxSites build
+          Assert-File site/index.html
+          Assert-File site/guides/setup/index.html
+          Assert-File site/old-setup/index.html
+
+          Invoke-BxSites page:rename --from=guides/setup.md --to=guides/installing.md
+          Assert-File docs/guides/installing.md
+          if ( Test-Path docs/guides/setup.md ) { throw "page:rename left docs/guides/setup.md behind" }
+          if ( -not ( Select-String -Path docs/guides/other.md -Pattern "installing.md" -Quiet ) ) { throw "page:rename didn't rewrite the link in other.md" }
+
+          Invoke-BxSites build
+          Assert-File site/guides/installing/index.html
+          Assert-File site/guides/setup/index.html
+          Write-Host "Smoke test passed"
 
       - name: Upload Test Results
         if: always()
@@ -119,6 +190,22 @@ jobs:
           name: tests-${{ matrix.os }}
           path: |
             tests/results/**
+
+      # Publishes a "Test Report" check run per OS with every spec, its error and
+      # stack trace, annotations on the PR diff, and a summary on the run page
+      # (same reporter saas-forgebox uses). The "Run Tests" step above already
+      # fails the job on any failing/erroring spec, so this one never does.
+      - name: Publish Test Report
+        if: always()
+        uses: dorny/test-reporter@v2
+        with:
+          name: Test Report (${{ matrix.os }})
+          path: tests/results/**/*.xml
+          reporter: java-junit
+          list-suites: all
+          list-tests: failed
+          fail-on-error: false
+          fail-on-empty: false
 
       # UNCOMMENT THE FOLLOWING LINES TO ENABLE SLACK NOTIFICATIONS
       # - name: Inform Slack
@@ -132,25 +219,3 @@ jobs:
       #     SLACK_TITLE: "${{ env.MODULE_ID }} Build Failure"
       #     SLACK_USERNAME: CI
       #     SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-
-  publish-test-results:
-    name: Publish Test Results
-    runs-on: ubuntu-latest
-    needs: tests
-    if: always()
-    permissions:
-      checks: write
-      pull-requests: write
-      contents: read
-      issues: read
-    steps:
-      - name: Download Artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: artifacts
-
-      - name: Publish Test Results
-        uses: EnricoMi/publish-unit-test-result-action@v2
-        with:
-          files: |
-            artifacts/**/*.xml
