@@ -1829,8 +1829,9 @@ class {
 
 	/**
 	 * rebuildPage()'s blog branch: re-renders the edited post and refreshes
-	 * its search and MCP entries. The listing, archive and stats pages and the
-	 * feeds are left for the next full rebuild (the returned note says so).
+	 * its search and MCP entries and the blog listing pages (main list, categories,
+	 * archive years, authors, stats). The feeds are left for the next full
+	 * rebuild (the returned note says so).
 	 * Same eligibility rule as a docs page: body edits only.
 	 *
 	 * @snap variables.lastBuild
@@ -1873,10 +1874,17 @@ class {
 			variables.markdownPublisher.publish( [ enriched ], snap.siteDir )
 			var written = snap.siteDir & "/" & enriched.urlPath
 
-			// Listing, archive and stats pages and the feeds are left for the next full rebuild.
 			// Keep the snapshot's enriched list current so search and MCP see the new text.
 			snap.blogPosts[ arguments.index ] = enriched
 			snap.blogResult.posts[ arguments.index ] = enriched
+
+			// Any post edit refreshes the listing pages that show the post (main list, its
+			// category, year and author pages) and the stats page. Their cards and counts come
+			// from the enriched posts we already hold; the other listing pages cannot differ.
+			var listings = variables.blogBuilder.buildIndexPages( snap.blogResult.posts, snap.blogAuthors, snap.config.blog.postsPerPage, snap.basePath, snap.imageManifest, enriched.urlPath )
+			for ( var indexPage in listings.indexPages ) {
+				writeRenderedPage( indexPage, snap.nav, snap.config, snap.themeDir, snap.siteDir, snap.basePath, snap.versions, snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.siteOrigin, snap.functions, snap.versionLabel, snap.data, "blog", "" )
+			}
 			var indexed = duplicate( snap.pages )
 			indexed.append( snap.blogPosts, true )
 			if ( searchNeedsLocalIndex( snap.config ) ) {
@@ -1884,7 +1892,7 @@ class {
 			}
 			writeMcpIndex( indexed, snap.siteDir, snap.config, snap.nav )
 
-			return { rebuilt : true, urlPath : enriched.urlPath, file : written, note : "blog listing pages refresh on the next full rebuild" }
+			return { rebuilt : true, urlPath : enriched.urlPath, file : written, note : "blog feeds refresh on the next full rebuild" }
 		} catch ( any e ) {
 			return { rebuilt : false, reason : "single-page rebuild failed: " & ( e.message ?: "unknown error" ) }
 		}
