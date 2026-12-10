@@ -1753,10 +1753,6 @@ class {
 		if ( !fileExists( snap.pages[ index ].sourcePath ) ) {
 			return { rebuilt : false, reason : "page was removed" }
 		}
-		var pluginReason = static.pluginBlocker( snap.plugins )
-		if ( len( pluginReason ) ) {
-			return { rebuilt : false, reason : pluginReason }
-		}
 		if ( snap.config.search && variables.searchProviderRegistry.usesPagefind( snap.config.searchProvider.provider ) ) {
 			return { rebuilt : false, reason : "the Pagefind index needs a full build" }
 		}
@@ -1846,10 +1842,6 @@ class {
 		var original = snap.blogInputs[ arguments.index ]
 		if ( !fileExists( original.sourcePath ) ) {
 			return { rebuilt : false, reason : "post was removed" }
-		}
-		var pluginReason = static.pluginBlocker( snap.plugins )
-		if ( len( pluginReason ) ) {
-			return { rebuilt : false, reason : pluginReason }
 		}
 		if ( snap.config.search && variables.searchProviderRegistry.usesPagefind( snap.config.searchProvider.provider ) ) {
 			return { rebuilt : false, reason : "the Pagefind index needs a full build" }
@@ -1954,26 +1946,6 @@ class {
 		var named = changed.filter( ( key ) => !key.startsWith( "frontmatter." ) )
 		changed = changed.filter( ( key ) => !key.startsWith( "frontmatter." ) || !named.contains( key.mid( 13, key.len() ) ) )
 		return changed.sort( "textnocase" )
-	}
-
-	/**
-	 * Why the single-page fast path cannot be used with these plugins, or ""
-	 * when it can. The per-page hooks (`onPageMarkdown`, `onPageHtml`) run for
-	 * the rebuilt page, and the nav, config and search hooks' results are
-	 * already part of the snapshot. `onBuildComplete` and `onSitemap` work on
-	 * the whole site, so a plugin with either one needs a full build.
-	 *
-	 * @plugins PluginLoader.discover()'s own output
-	 */
-	static string function pluginBlocker( required array plugins ) {
-		for ( var plugin in arguments.plugins ) {
-			for ( var hook in [ "onBuildComplete", "onSitemap" ] ) {
-				if ( structKeyExists( plugin.instance, hook ) ) {
-					return "plugin " & plugin.name & " runs " & hook & " over the whole site"
-				}
-			}
-		}
-		return ""
 	}
 
 	/**
