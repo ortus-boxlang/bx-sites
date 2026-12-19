@@ -61,8 +61,11 @@ imageGallery: true
 pageActions: true
 ogImage: "assets/og-image.png"
 generateOgImages: true
+extraCss:
+    - "assets/platform-menu.css"
 extraJs:
     - "assets/theme-switcher.js"
+    - "assets/platform-menu.js"
 i18n:
     defaultLocale: { code: en, label: English }
     locales:
