@@ -224,6 +224,7 @@
 			<nav class="bxh-navlinks">
 				<a href="#variables.basePath#getting-started/">Docs</a>
 				<a href="#variables.basePath#guides/themes/">Themes</a>
+				<bx:include template="includes/platform-menu.bxm">
 				<bx:if variables.hasBlogPage>
 					<a href="#variables.basePath#blog/">Blog</a>
 				</bx:if>

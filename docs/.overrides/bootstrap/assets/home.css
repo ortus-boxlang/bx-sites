@@ -278,9 +278,16 @@
 }
 
 @media (max-width: 760px) {
-	.bxh-navlinks {
+	/* Keep the Platform menu reachable on phones: hide only the plain links. */
+	.bxh-navlinks > a {
 		display: none;
 	}
+	.bxh-navrow { gap: 10px; }
+}
+
+@media (max-width: 480px) {
+	.bxh-navrow { gap: 6px; }
+	.bxh-navcta, .bxh-nav-utils { gap: 6px; }
 }
 
 .bxh-btn {
