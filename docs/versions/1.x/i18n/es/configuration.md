@@ -238,6 +238,16 @@ al archivo `.md` original e incluye además un enlace `[HTML]` a la página
 renderizada. Las páginas sin una fuente Markdown publicada se incluyen con
 su URL HTML.
 
+## `server`
+
+La dirección en la que escucha `bxSites serve`. `--host` y `--port` tienen prioridad. Si la cambias mientras `serve` está activo, hay que reiniciarlo.
+
+```yaml title="bxsites.yaml"
+server:
+  host: 127.0.0.1
+  port: 8080
+```
+
 ## `sitemap.xml`
 
 Se escribe en la raíz del sitio, pero solo cuando `baseURL` es una URL

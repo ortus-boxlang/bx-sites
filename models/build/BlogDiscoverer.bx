@@ -48,10 +48,11 @@ class {
 	 *
 	 * @docsDir Absolute path to the project's docs/ directory
 	 * @includeDrafts Include posts whose frontmatter sets `draft: true`
+	 * @includeFuture Include posts dated after today (`blog.futurePosts`)
 	 *
 	 * @return Array of post structs, newest first: { relativePath, sourcePath, urlPath, slug, title, description, hidden, showToc, tags, frontmatter, icon, summary, ogImage, layout, body, date, authors, categories, draft, image }
 	 */
-	array function load( required string docsDir, boolean includeDrafts = false ) {
+	array function load( required string docsDir, boolean includeDrafts = false, boolean includeFuture = true ) {
 		var postsDir = arguments.docsDir.reReplace( "[\\\/]+$", "" ) & "/blog/posts"
 
 		if ( !directoryExists( postsDir ) ) {
@@ -64,9 +65,13 @@ class {
 		// closure below would look up a key that was never there.
 		var includeDrafts = arguments.includeDrafts
 
+		var includeFuture = arguments.includeFuture
+		var today = dateFormat( now(), "yyyy-MM-dd" )
+
 		var posts = directoryList( postsDir, true, "path", "*.md" )
 			.map( path => loadFile( postsDir, path ) )
 			.filter( post => includeDrafts || !post.draft )
+			.filter( post => includeFuture || dateFormat( post.date, "yyyy-MM-dd" ) <= today )
 
 		assertUniqueSlugs( posts )
 

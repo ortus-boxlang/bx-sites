@@ -26,7 +26,8 @@ class {
 		string authors = "",
 		string categories = "",
 		string tags = "",
-		boolean draft = true
+		boolean draft = true,
+		string pathPattern = "{year}/{date}-{slug}"
 	) {
 		var trimmedTitle = trim( arguments.title )
 		if ( !len( trimmedTitle ) ) {
@@ -35,20 +36,30 @@ class {
 
 		var computedSlug = len( trim( arguments.slug ) ) ? computeSlug( arguments.slug ) : computeSlug( trimmedTitle )
 		var postsDir = arguments.docsDir.reReplace( "[\\\/]+$", "" ) & "/blog/posts"
-		var path = postsDir & "/" & computedSlug & ".md"
-
-		if ( fileExists( path ) ) {
-			throw( type = "BxSites.PostAlreadyExists", message = "A post already exists at [#path#] - pick a different title/slug" )
+		var effectiveDate = len( trim( arguments.date ) ) ? trim( arguments.date ) : dateFormat( now(), "yyyy-MM-dd" )
+		if ( !isDate( effectiveDate ) ) {
+			throw( type = "BxSites.InvalidPostDate", message = "[#effectiveDate#] is not a date - use YYYY-MM-DD" )
 		}
 
-		directoryCreate( postsDir, true, true )
+		var relativePath = arguments.pathPattern
+			.replace( "{year}", dateFormat( effectiveDate, "yyyy" ), "all" )
+			.replace( "{date}", dateFormat( effectiveDate, "yyyy-MM-dd" ), "all" )
+			.replace( "{slug}", computedSlug, "all" )
+		var path = postsDir & "/" & relativePath & ".md"
 
-		var effectiveDate = len( trim( arguments.date ) ) ? arguments.date : dateFormat( now(), "yyyy-MM-dd" )
+		var existing = postWithSlug( postsDir, computedSlug )
+		if ( len( existing ) ) {
+			throw( type = "BxSites.PostAlreadyExists", message = "A post with the slug [#computedSlug#] already exists at [#existing#] - pick a different title/slug" )
+		}
+
+		directoryCreate( getDirectoryFromPath( path ), true, true )
 
 		var lines = [ "---" ]
 		// quoted, so a title holding ": " or a leading "[" is still valid YAML
 		lines.append( 'title: "' & trimmedTitle.replace( "\", "\\", "all" ).replace( '"', '\"', "all" ) & '"' )
 		lines.append( "date: " & effectiveDate )
+		// the URL comes from here, whatever the file is called
+		lines.append( "slug: " & computedSlug )
 		if ( len( trim( arguments.authors ) ) ) {
 			lines.append( "authors: [" & normalizeList( arguments.authors ) & "]" )
 		}
@@ -74,6 +85,23 @@ class {
 		fileWrite( path, lines.toList( char( 10 ) ) )
 
 		return { path : path, slug : computedSlug }
+	}
+
+	/**
+	 * The path of the post already using this slug, at any folder depth, or "".
+	 */
+	private string function postWithSlug( required string postsDir, required string slug ) {
+		if ( !directoryExists( arguments.postsDir ) ) {
+			return ""
+		}
+		var parser = new "models.build.FrontmatterParser@bxsites"()
+		for ( var file in directoryList( arguments.postsDir, true, "path", "*.md" ) ) {
+			var declared = trim( parser.parse( fileRead( file ) ).frontmatter.slug ?: "" )
+			if ( computeSlug( len( declared ) ? declared : getFileFromPath( file ).reReplaceNoCase( "\.md$", "" ) ) == arguments.slug ) {
+				return file
+			}
+		}
+		return ""
 	}
 
 	/**

@@ -21,6 +21,11 @@ class {
 		var draft = isBoolean( draftOption ) ? ( draftOption ? true : false ) : true
 
 		var scaffolder = new "models.build.PostScaffolder@bxsites"()
+		var configLoader = new "models.config.ConfigLoader@bxsites"()
+		var pathPattern = fileExists( configLoader.configPathFor( projectRoot ) )
+			? configLoader.load( projectRoot ).blog.newPostPath ?: "{year}/{date}-{slug}"
+			: "{year}/{date}-{slug}"
+
 		var result = scaffolder.scaffold(
 			docsDir    : new "models.config.SourceDirResolver@bxsites"().resolveConfigured( projectRoot ),
 			title      : title,
@@ -29,7 +34,8 @@ class {
 			authors    : trim( arguments.options.authors ?: "" ),
 			categories : trim( arguments.options.categories ?: "" ),
 			tags       : trim( arguments.options.tags ?: "" ),
-			draft      : draft
+			draft      : draft,
+			pathPattern : pathPattern
 		)
 
 		return {

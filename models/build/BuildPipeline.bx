@@ -280,7 +280,13 @@ class {
 		// the main tree (and every version/locale tree) is done, alongside
 		// the tags page/sitemap/llms.txt/search index, all of which fold
 		// blog posts in too.
-		var blogPosts = variables.blogDiscoverer.load( docsDir, arguments.includeDrafts )
+		// a post dated after today waits for its date, unless `blog.futurePosts`
+		// is on or this is a preview that also shows drafts (`serve`)
+		var blogPosts = variables.blogDiscoverer.load( docsDir, arguments.includeDrafts, arguments.includeDrafts || config.blog.futurePosts )
+		// lets a theme advertise the feed from every page's <head>
+		if ( blogPosts.len() && len( urls.absolute ) && config.blog.feed ) {
+			config.blogFeedUrl = urls.basePath & "blog/feed.xml"
+		}
 		var blogSignatures = {}
 		for ( var loadedPost in blogPosts ) {
 			blogSignatures[ loadedPost.sourcePath ] = static.pageFields( loadedPost )
@@ -1300,7 +1306,7 @@ class {
 
 		var renderingStartedAt = getTickCount()
 		for ( var page in pages ) {
-			page.canonicalUrl = canonicalUrlFor( page.urlPath, arguments.basePath, arguments.siteOrigin )
+			page.canonicalUrl = pageCanonicalUrl( page, arguments.basePath, arguments.siteOrigin )
 			// No lock - ThemeRenderer.renderPage() renders every page through
 			// its own fresh, isolated RendererEncapsulator instance rather
 			// than shared instance state, so concurrent calls into this one
@@ -1789,7 +1795,7 @@ class {
 			assignIconHtml( one, snap.rootDocsDir )
 			variables.implicitLayouts.apply( one, snap.config.layouts ?: [] )
 
-			page.canonicalUrl = canonicalUrlFor( page.urlPath, snap.basePath, snap.siteOrigin )
+			page.canonicalUrl = pageCanonicalUrl( page, snap.basePath, snap.siteOrigin )
 			var html = variables.themeRenderer.renderPage(
 				page, snap.nav, snap.config, snap.themeDir, snap.basePath, snap.versions, snap.versionLabel,
 				snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.functions, snap.data, page.layout
@@ -2419,6 +2425,18 @@ class {
 	 * @relativePath The page's docs/-relative source path, e.g. "guides/setup.md"
 	 */
 	/**
+	 * A page's canonical URL: an absolute `canonical:` in its front matter
+	 * (content first published elsewhere), else the page's own address.
+	 */
+	private string function pageCanonicalUrl( required struct page, required string basePath, required string siteOrigin ) {
+		var own = trim( arguments.page.frontmatter.canonical ?: "" )
+		if ( reFindNoCase( "^https?://", own ) ) {
+			return own
+		}
+		return canonicalUrlFor( arguments.page.urlPath, arguments.basePath, arguments.siteOrigin )
+	}
+
+	/**
 	 * A page's own absolute canonical URL - `siteOrigin & basePath & urlPath`,
 	 * e.g. `"https://example.com" & "/de/" & "guides/setup/index.html"` ->
 	 * `"https://example.com/de/guides/setup/index.html"`. `basePath` here is
@@ -2474,7 +2492,7 @@ class {
 	 * @bodyHint ThemeRenderer.renderPage()'s own `bodyHint` - `"blog-page"` for an individual blog post, "" (the default) for an index page (its own `contentHtml` is already fully built by BlogBuilder.bx, so it renders through the theme's normal `page.bxm` body unless a project's own theme overrides that)
 	 */
 	private void function writeRenderedPage( required struct page, required array nav, required struct config, required string themeDir, required string siteDir, required string basePath, required array versions, required array locales, required string currentLocale, required string currentLocaleDir, string siteOrigin = "", struct functions = {}, string currentVersion = "Latest", struct data = {}, string layoutHint = "", string bodyHint = "" ) {
-		arguments.page.canonicalUrl = canonicalUrlFor( arguments.page.urlPath, arguments.basePath, arguments.siteOrigin )
+		arguments.page.canonicalUrl = pageCanonicalUrl( arguments.page, arguments.basePath, arguments.siteOrigin )
 		var html = variables.themeRenderer.renderPage(
 			arguments.page, arguments.nav, arguments.config, arguments.themeDir, arguments.basePath, arguments.versions, arguments.currentVersion,
 			arguments.locales, arguments.currentLocale, arguments.currentLocaleDir, arguments.functions, arguments.data,

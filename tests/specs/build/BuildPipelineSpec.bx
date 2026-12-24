@@ -3181,6 +3181,26 @@ class extends="testbox.system.BaseSpec" {
 				expect( htmlDecode( fileRead( root & "/site/de/index.html" ) ) ).toInclude( '<link rel="canonical" href="https://example.com/docs/de/">' );
 			} );
 
+			it( "keeps a future post out of the build, honors canonical front matter and advertises the feed", function() {
+				var root = newTempDirWithConfig( '{"name":"Test Site","baseURL":"https://example.com/","theme":{"name":"bootstrap"}}' );
+				var nl = char( 10 );
+				fileWrite( root & "/docs/index.md", "---" & nl & "title: Test Site" & nl & "---" & nl & "Home" );
+				directoryCreate( root & "/docs/blog/posts", true, true );
+				fileWrite( root & "/docs/blog/posts/moved.md", "---" & nl & "title: Moved" & nl & "date: 2020-01-01" & nl & "canonical: https://other.example/moved/" & nl & "image: /assets/cover.png" & nl & "---" & nl & "Body" );
+				fileWrite( root & "/docs/blog/posts/later.md", "---" & nl & "title: Later" & nl & "date: 2999-01-01" & nl & "---" & nl & "Body" );
+
+				pipeline.build( root );
+
+				expect( directoryExists( root & "/site/blog/later" ) ).toBeFalse();
+				var post = htmlDecode( fileRead( root & "/site/blog/moved/index.html" ) );
+				expect( post ).toInclude( '<link rel="canonical" href="https://other.example/moved/">' );
+				expect( post ).toInclude( 'property="og:url" content="https://other.example/moved/"' );
+				expect( post ).toInclude( 'property="og:image" content="https://example.com/assets/cover.png"' );
+				var home = htmlDecode( fileRead( root & "/site/index.html" ) );
+				expect( home ).toInclude( "<title>Test Site</title>" );
+				expect( home ).toInclude( 'type="application/rss+xml"' );
+			} );
+
 			it( 'omits <link rel="canonical"> entirely when baseURL has no absolute domain', function() {
 				var root = newProject();
 				fileWrite( root & "/docs/index.md", "Home" );

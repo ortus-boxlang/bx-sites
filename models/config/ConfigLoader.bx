@@ -67,7 +67,8 @@ class {
 			"redirects"    : [],
 			"variables"    : {},
 			"i18n"         : { "defaultLocale" : { "code" : "en", "label" : "English" }, "locales" : [] },
-			"blog"         : { "postsPerPage" : 10, "feed" : true, "feedLimit" : 25 },
+			"blog"         : { "postsPerPage" : 10, "feed" : true, "feedLimit" : 25, "futurePosts" : false, "newPostPath" : "{year}/{date}-{slug}" },
+			"server"       : { "host" : "127.0.0.1", "port" : 8080 },
 			"versions"     : { "default" : "", "next" : true },
 			"cloud"        : { "siteId" : "", "apiUrl" : "", "contentBlocks" : false, "contentBlocksOnError" : "fail", "comments" : false },
 			"docbox"       : {
@@ -254,6 +255,25 @@ class {
 	}
 
 	/**
+	 * Validates `server:`, the address `serve` listens on.
+	 *
+	 * @server The raw `server` value from the merged config
+	 */
+	private void function validateServer( required any server ) {
+		if ( !isStruct( arguments.server ) ) {
+			throw( type = "BxSites.InvalidConfig", message = "#variables.configFileName# [server] must be an object with [host] and/or [port]" )
+		}
+		var port = arguments.server.port ?: 8080
+		if ( !isSimpleValue( port ) || !reFind( "^\d{1,5}$", trim( port ) ) || val( port ) > 65535 ) {
+			throw( type = "BxSites.InvalidConfig", message = "#variables.configFileName# [server.port] must be a whole number from 0 to 65535" )
+		}
+		var host = arguments.server.host ?: "127.0.0.1"
+		if ( !isSimpleValue( host ) || !len( trim( host ) ) ) {
+			throw( type = "BxSites.InvalidConfig", message = "#variables.configFileName# [server.host] must be a host name or IP address" )
+		}
+	}
+
+	/**
 	 * Validates the implicit-layouts rules (`layouts:` in bxsites.yaml): an
 	 * array of `{ layout, match }` entries, where `layout` is a bare template
 	 * name and `match` is one glob or an array of globs matched against each
@@ -328,6 +348,7 @@ class {
 		}
 
 		validateLayouts( arguments.config.layouts ?: [] )
+		validateServer( arguments.config.server ?: {} )
 
 		var colorMode = theme.options.colorMode ?: "auto"
 		if ( !listFindNoCase( "light,dark,auto", colorMode ) ) {
@@ -906,6 +927,23 @@ class {
 				type    = "BxSites.InvalidConfig",
 				message = "#variables.configFileName# [blog.postsPerPage], when present, must be a positive whole number"
 			)
+		}
+
+		if ( arguments.blog.keyExists( "futurePosts" ) && !isBoolean( arguments.blog.futurePosts ) ) {
+			throw(
+				type    = "BxSites.InvalidConfig",
+				message = "#variables.configFileName# [blog.futurePosts], when present, must be a boolean"
+			)
+		}
+
+		if ( arguments.blog.keyExists( "newPostPath" ) ) {
+			var newPostPath = isSimpleValue( arguments.blog.newPostPath ) ? trim( arguments.blog.newPostPath ) : ""
+			if ( !find( "{slug}", newPostPath ) || find( "..", newPostPath ) || reFind( "^([\\/]|[A-Za-z]:)", newPostPath ) ) {
+				throw(
+					type    = "BxSites.InvalidConfig",
+					message = "#variables.configFileName# [blog.newPostPath] must be a relative path holding {slug}, such as {year}/{date}-{slug}"
+				)
+			}
 		}
 
 		if ( arguments.blog.keyExists( "feed" ) && !isBoolean( arguments.blog.feed ) ) {

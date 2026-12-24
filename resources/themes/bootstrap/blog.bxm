@@ -53,7 +53,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>#encodeForHTML( variables.page.title )# - #encodeForHTML( variables.siteConfig.name )#</title>
+	<title>#renderTitle()#</title>
 	<meta property="og:type" content="#encodeForHTML( len( trim( variables.page.ogType ?: '' ) ) ? variables.page.ogType : 'website' )#">
 	<meta property="og:site_name" content="#encodeForHTML( variables.siteConfig.name )#">
 	<meta property="og:title" content="#encodeForHTML( variables.page.title )#">
@@ -74,7 +74,7 @@
 
 	<!--- Open Graph image and Twitter card --->
 	<bx:if len( variables.ogImageUrl )>
-		<meta property="og:image" content="#resolveAssetUrl( variables.ogImageUrl )#">
+		<meta property="og:image" content="#absoluteUrl( resolveAssetUrl( variables.ogImageUrl ) )#">
 		<meta name="twitter:card" content="summary_large_image">
 	</bx:if>
 
@@ -178,6 +178,7 @@
 
 	<!--- Alpine JS --->
 	<script src="#variables.basePath#assets/vendor/alpine/cdn.min.js" defer></script>
+	#renderSeoLinks()#
 </head>
 <body
 	x-data="{ dark: document.documentElement.getAttribute( 'data-theme' ) === 'dark', navOpen: window.matchMedia( '(min-width: 992px)' ).matches ? ( localStorage.getItem( 'bxsites-nav-open' ) !== null ? localStorage.getItem( 'bxsites-nav-open' ) === 'true' : true ) : false }"
