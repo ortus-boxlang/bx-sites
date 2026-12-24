@@ -13,6 +13,28 @@ class extends="testbox.system.BaseSpec" {
 				variables.verb = new "models.cli.Serve@bxsites"();
 			} );
 
+			it( "resolves the address: flag, then config, then default", function() {
+				var root = createTempDirectory( prefix = "bxsites-cli-serve-" );
+				try {
+					expect( verb.resolveAddress( root, {} ) ).toBe( { host : "127.0.0.1", port : 8080 } );
+
+					fileWrite( root & "/bxsites.json", '{"name":"T","theme":{"name":"bootstrap"},"server":{"port":9001,"host":"docs.local"}}' );
+					expect( verb.resolveAddress( root, {} ) ).toBe( { host : "docs.local", port : 9001 } );
+					expect( verb.resolveAddress( root, { port : "9002", host : "0.0.0.0" } ) ).toBe( { host : "0.0.0.0", port : 9002 } );
+
+					// a broken config must not stop serve
+					fileWrite( root & "/bxsites.json", "{ not json" );
+					expect( verb.resolveAddress( root, {} ).port ).toBe( 8080 );
+
+					fileWrite( root & "/bxsites.json", '{"name":"T","theme":{"name":"bootstrap"},"server":{"port":"abc"}}' );
+					expect( function() {
+						new "models.config.ConfigLoader@bxsites"().load( root );
+					} ).toThrow( "BxSites.InvalidConfig" );
+				} finally {
+					directoryDelete( root, true );
+				}
+			} );
+
 			it( "throws BxSites.MissingProjectRoot when projectRoot is blank", function() {
 				expect( function() {
 					verb.run( {} );

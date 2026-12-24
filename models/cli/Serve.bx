@@ -12,7 +12,7 @@ class {
 	 * Dispatches the `serve` verb to DevServer.start(), blocking until
 	 * interrupted.
 	 *
-	 * @options { projectRoot (required, absolute path), port (default 8080), host (default 127.0.0.1) }
+	 * @options { projectRoot (required, absolute path), port, host }. Without them, `server.port`/`server.host` from the site config apply, then 8080 and 127.0.0.1
 	 */
 	struct function run( struct options = {} ) {
 		var projectRoot = trim( arguments.options.projectRoot ?: "" )
@@ -20,15 +20,14 @@ class {
 			throw( type = "BxSites.MissingProjectRoot", message = "`serve` requires a project root" )
 		}
 
-		var port = isNumeric( arguments.options.port ?: "" ) ? val( arguments.options.port ) : 8080
-		var host = len( trim( arguments.options.host ?: "" ) ) ? arguments.options.host : "127.0.0.1"
+		var address = resolveAddress( projectRoot, arguments.options )
 
 		// The banner comes before any other output (terminal only; BXSITES_BANNER=off hides it)
 		new "models.cli.Banner@bxsites"().show( "dev server with live reload" )
 
 		var devServer = new "models.build.DevServer@bxsites"()
 		devServer.setVerbose( arguments.options.verbose ?: false )
-		var started = devServer.start( projectRoot, port, host )
+		var started = devServer.start( projectRoot, address.port, address.host )
 		devServer.startWatching()
 
 		println( "Serving #projectRoot# at #started.url# (Ctrl+C to stop)" )
@@ -48,6 +47,35 @@ class {
 		}
 
 		return { exitCode : 0, message : "" }
+	}
+
+	/**
+	 * Where to listen: the command flag, then `server:` in the site config,
+	 * then the default. A missing or broken config never stops `serve` here:
+	 * the first build reports it, and the watcher picks up the fix.
+	 *
+	 * @projectRoot Absolute path to the project
+	 * @options The verb's own options
+	 *
+	 * @return { host, port }
+	 */
+	struct function resolveAddress( required string projectRoot, struct options = {} ) {
+		var address = { host : "127.0.0.1", port : 8080 }
+		try {
+			// not named `server`: that is a BoxLang scope
+			var listen = new "models.config.ConfigLoader@bxsites"().load( arguments.projectRoot ).server
+			address.host = trim( listen.host ?: address.host )
+			address.port = val( listen.port ?: address.port )
+		} catch ( any e ) {
+			// reported by the build that follows
+		}
+		if ( isNumeric( arguments.options.port ?: "" ) ) {
+			address.port = val( arguments.options.port )
+		}
+		if ( len( trim( arguments.options.host ?: "" ) ) ) {
+			address.host = trim( arguments.options.host )
+		}
+		return address
 	}
 
 }
