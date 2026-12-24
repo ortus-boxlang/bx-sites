@@ -367,3 +367,13 @@ Autoren-Profil selbst gegen ein eigenes auszutauschen - es wird einmal
 von `BlogBuilder.bx` erzeugt, nicht aus einer Vorlagendatei in `.theme/`
 gelesen, sodass das Umgestalten mit CSS (oben) der unterstützte Weg ist,
 statt eine Pro-Komponenten-Überschreibung.
+
+## Beiträge planen
+
+Ein Beitrag mit einem Datum nach heute bleibt bis zu diesem Tag aus `bxSites build` heraus. Führen Sie den Build täglich aus (zum Beispiel per `schedule` in der CI), dann erscheint er von selbst. `bxSites serve` zeigt ihn sofort. Mit `blog.futurePosts: true` werden Beiträge unabhängig vom Datum veröffentlicht.
+
+## Zuerst anderswo veröffentlichte Beiträge
+
+Setzen Sie `canonical:` im Front Matter auf die ursprüngliche absolute URL. Sie wird zum `<link rel="canonical">` und `og:url` der Seite.
+
+`post:new` legt `blog/posts/<year>/<date>-<slug>.md` an und schreibt `slug:` in den Beitrag, sodass die URL `/blog/<slug>/` bleibt. Ein bereits verwendeter Slug wird abgelehnt. Das Muster ändern Sie mit `blog.newPostPath` (Standard `{year}/{date}-{slug}`; `{slug}` ist erforderlich).

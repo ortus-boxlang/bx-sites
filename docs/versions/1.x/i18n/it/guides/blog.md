@@ -356,3 +356,13 @@ card-post/paginatore/profilo-autore con uno tuo - viene generato una sola
 volta da `BlogBuilder.bx`, non letto da un file template in `.theme/`,
 quindi ridisegnarlo con CSS (sopra) è il percorso supportato invece di una
 sovrascrittura per singolo componente.
+
+## Programmare un articolo
+
+Un articolo con una data successiva a oggi resta fuori da `bxSites build` fino a quella data. Esegui il build ogni giorno (per esempio con uno `schedule` in CI) e verrà pubblicato da solo. `bxSites serve` lo mostra subito. Con `blog.futurePosts: true` gli articoli vengono pubblicati qualunque sia la data.
+
+## Articoli pubblicati prima altrove
+
+Imposta `canonical:` nel front matter con l'URL assoluto originale. Diventa il `<link rel="canonical">` e l'`og:url` della pagina.
+
+`post:new` crea `blog/posts/<year>/<date>-<slug>.md` e scrive `slug:` nell'articolo, così l'URL resta `/blog/<slug>/`. Uno slug già usato viene rifiutato. Cambia lo schema con `blog.newPostPath` (predefinito `{year}/{date}-{slug}`; `{slug}` è obbligatorio).

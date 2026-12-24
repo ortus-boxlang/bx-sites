@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **A blog post dated after today is no longer published** until that date. Set `blog.futurePosts: true` for the old behavior.
+- **`post:new` creates `blog/posts/<year>/<date>-<slug>.md`** and writes `slug:` into the post, so URLs are unchanged. Set `blog.newPostPath: "{slug}"` for the old layout.
+
+### Added
+
+- `server.host` and `server.port` set the address `serve` listens on (contributed by @djcard).
+- `canonical:` in front matter sets a page's canonical URL.
+- Every theme emits `og:url`, a full `og:image` address and, for a blog, the RSS discovery link. A page titled like the site shows the name once.
+
 ### Fixed
 
 - An image or asset path that starts with `/` (for example a post's `image: /assets/cover.png`) no longer renders as `//assets/...`, which broke the `og:image` address. Protocol-relative `//host/...` URLs are left alone.

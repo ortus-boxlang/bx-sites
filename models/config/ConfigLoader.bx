@@ -67,8 +67,8 @@ class {
 			"redirects"    : [],
 			"variables"    : {},
 			"i18n"         : { "defaultLocale" : { "code" : "en", "label" : "English" }, "locales" : [] },
+			"blog"         : { "postsPerPage" : 10, "feed" : true, "feedLimit" : 25, "futurePosts" : false, "newPostPath" : "{year}/{date}-{slug}" },
 			"server"       : { "host" : "127.0.0.1", "port" : 8080 },
-			"blog"         : { "postsPerPage" : 10, "feed" : true, "feedLimit" : 25 },
 			"versions"     : { "default" : "", "next" : true },
 			"cloud"        : { "siteId" : "", "apiUrl" : "", "contentBlocks" : false, "contentBlocksOnError" : "fail", "comments" : false },
 			"docbox"       : {
@@ -927,6 +927,23 @@ class {
 				type    = "BxSites.InvalidConfig",
 				message = "#variables.configFileName# [blog.postsPerPage], when present, must be a positive whole number"
 			)
+		}
+
+		if ( arguments.blog.keyExists( "futurePosts" ) && !isBoolean( arguments.blog.futurePosts ) ) {
+			throw(
+				type    = "BxSites.InvalidConfig",
+				message = "#variables.configFileName# [blog.futurePosts], when present, must be a boolean"
+			)
+		}
+
+		if ( arguments.blog.keyExists( "newPostPath" ) ) {
+			var newPostPath = isSimpleValue( arguments.blog.newPostPath ) ? trim( arguments.blog.newPostPath ) : ""
+			if ( !find( "{slug}", newPostPath ) || find( "..", newPostPath ) || reFind( "^([\\/]|[A-Za-z]:)", newPostPath ) ) {
+				throw(
+					type    = "BxSites.InvalidConfig",
+					message = "#variables.configFileName# [blog.newPostPath] must be a relative path holding {slug}, such as {year}/{date}-{slug}"
+				)
+			}
 		}
 
 		if ( arguments.blog.keyExists( "feed" ) && !isBoolean( arguments.blog.feed ) ) {
