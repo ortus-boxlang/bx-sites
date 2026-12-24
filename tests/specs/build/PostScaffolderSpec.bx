@@ -36,9 +36,16 @@ class extends="testbox.system.BaseSpec" {
 				expect( result.slug ).toBe( "announcing-boxlang-3-0" );
 				expect( fileExists( result.path ) ).toBeTrue();
 				var content = fileRead( result.path );
-				expect( content ).toInclude( "title: Announcing BoxLang 3.0!" );
+				expect( content ).toInclude( 'title: "Announcing BoxLang 3.0!"' );
 				expect( content ).toInclude( "draft: true" );
 				expect( content ).toInclude( "<!-- more -->" );
+			} );
+
+			it( "quotes the title so YAML keeps a colon, quotes and backslashes", function() {
+				var result = scaffolder.scaffold( docsDir : newDocsDir(), title : 'Release: "Two" \ more' );
+
+				var frontmatter = listGetAt( fileRead( result.path ).replace( "---", "|", "all" ), 1, "|" );
+				expect( yamlDeserialize( frontmatter ).title ).toBe( 'Release: "Two" \ more' );
 			} );
 
 			it( "honors an explicit slug override, itself slugified", function() {

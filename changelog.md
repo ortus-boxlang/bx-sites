@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An image or asset path that starts with `/` (for example a post's `image: /assets/cover.png`) no longer renders as `//assets/...`, which broke the `og:image` address. Protocol-relative `//host/...` URLs are left alone.
+- `bxSites post:new` writes the title in quotes, so a title such as `Release: 2.0` no longer produces invalid front matter.
+- Blog author pages show a post's date without `12:00:00 AM`.
+- `id="page-title"` is no longer used twice on a page.
+- Canonical links and `sitemap.xml` use the clean address (`/about/`), not `/about/index.html`.
+
 - `bxSites serve` no longer rebuilds the whole site for every edit when a plugin is configured. Plugins with per-page hooks (`onPageMarkdown`, `onPageHtml`) now take the single-page fast path; only a plugin with an `onBuildComplete` or `onSitemap` hook still forces a full rebuild, and the message names it. A "front matter changed" rebuild now lists which fields changed, for example `front matter changed (date, draft)`.
 - `bxSites serve` now refreshes the blog listing pages when a blog post body changes. The main list, the post's category, year and author pages and the stats page are rebuilt along with the post (about 0.7 second on a 1000-post blog); the feeds still refresh on the next full rebuild.
 

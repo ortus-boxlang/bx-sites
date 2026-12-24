@@ -161,7 +161,7 @@ class {
 		for ( var i = 1; i <= arguments.posts.len(); i++ ) {
 			var post = duplicate( arguments.posts[ i ] )
 			post.resolvedAuthors = variables.blogAuthorsLoader.resolve( post.authors, arguments.authors )
-			post.dateDisplay = dateTimeFormat( post.date, "medium" )
+			post.dateDisplay = dateFormat( post.date, "medium" )
 
 			post.wordCount = countWords( stripTags( post.contentHtml ) )
 			post.readingTimeMinutes = max( 1, round( post.wordCount / variables.wordsPerMinute ) )

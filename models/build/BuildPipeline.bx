@@ -2432,7 +2432,7 @@ class {
 	 * @siteOrigin The scheme+host portion of the site's own absolute URL, or "" if unknown (build()'s own `siteOrigin`) - returns "" right back when empty, same as sitemap.xml/feed.xml are simply skipped rather than emitting an invalid URL
 	 */
 	private string function canonicalUrlFor( required string urlPath, required string basePath, required string siteOrigin ) {
-		return len( arguments.siteOrigin ) ? ( arguments.siteOrigin & arguments.basePath & arguments.urlPath ) : ""
+		return len( arguments.siteOrigin ) ? ( arguments.siteOrigin & arguments.basePath & arguments.urlPath.reReplace( "(^|/)index\.html$", "\1" ) ) : ""
 	}
 
 	/**

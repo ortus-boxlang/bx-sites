@@ -1559,7 +1559,7 @@ class extends="testbox.system.BaseSpec" {
 
 				expect( fileExists( root & "/site/sitemap.xml" ) ).toBeTrue();
 				var xml = fileRead( root & "/site/sitemap.xml" );
-				expect( xml ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
+				expect( xml ).toInclude( "<loc>https://docs.example.com/</loc>" );
 			} );
 
 			it( "skips sitemap.xml when baseURL has no absolute URL", function() {
@@ -2075,7 +2075,7 @@ class extends="testbox.system.BaseSpec" {
 				pipeline.build( root );
 
 				var sitemap = fileRead( root & "/site/sitemap.xml" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/contact/index.html</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/contact/</loc>" );
 
 				var llmsTxt = fileRead( root & "/site/llms.txt" );
 				expect( llmsTxt ).toInclude( "[Contact](https://docs.example.com/contact/index.html)" );
@@ -2494,8 +2494,8 @@ class extends="testbox.system.BaseSpec" {
 				pipeline.build( root );
 
 				var sitemap = fileRead( root & "/site/sitemap.xml" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/versions/1.0/index.html</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/versions/1.0/</loc>" );
 
 				var llms = fileRead( root & "/site/llms.txt" );
 				expect( llms ).toInclude( "(https://docs.example.com/index.html)" );
@@ -2634,8 +2634,8 @@ class extends="testbox.system.BaseSpec" {
 				pipeline.build( root );
 
 				var sitemap = fileRead( root & "/site/sitemap.xml" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
-				expect( sitemap ).notToInclude( "<loc>https://docs.example.com/next/index.html</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/</loc>" );
+				expect( sitemap ).notToInclude( "<loc>https://docs.example.com/next/</loc>" );
 
 				var robots = fileRead( root & "/site/robots.txt" );
 				expect( robots ).toInclude( "Disallow: /next/" );
@@ -2656,7 +2656,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( fileRead( root & "/site/index.html" ) ).toInclude( "<p>1.x home</p>" );
 				expect( directoryExists( root & "/site/next" ) ).toBeFalse();
 				expect( fileRead( root & "/site/robots.txt" ) ).notToInclude( "/next/" );
-				expect( fileRead( root & "/site/sitemap.xml" ) ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
+				expect( fileRead( root & "/site/sitemap.xml" ) ).toInclude( "<loc>https://docs.example.com/</loc>" );
 			} );
 
 			it( "throws BxSites.UnknownDefaultVersion when versions.default doesn't match any docs/versions/* folder", function() {
@@ -2828,8 +2828,8 @@ class extends="testbox.system.BaseSpec" {
 				pipeline.build( root );
 
 				var sitemap = fileRead( root & "/site/sitemap.xml" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/es/index.html</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/es/</loc>" );
 
 				var llms = fileRead( root & "/site/llms.txt" );
 				expect( llms ).toInclude( "(https://docs.example.com/index.html)" );
@@ -2976,7 +2976,7 @@ class extends="testbox.system.BaseSpec" {
 				pipeline.build( root );
 
 				var sitemap = fileRead( root & "/site/sitemap.xml" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/versions/1.0/es/index.html</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/versions/1.0/es/</loc>" );
 
 				var llms = fileRead( root & "/site/llms.txt" );
 				expect( llms ).toInclude( "(https://docs.example.com/versions/1.0/es/index.html)" );
@@ -3177,8 +3177,8 @@ class extends="testbox.system.BaseSpec" {
 				// like ":"/"/" is environment-dependent (locale/JVM-charset-driven) -
 				// decoded before comparing, same reasoning
 				// DirectiveBlockProcessorSpec.bx's own htmlDecode() uses.
-				expect( htmlDecode( fileRead( root & "/site/index.html" ) ) ).toInclude( '<link rel="canonical" href="https://example.com/docs/index.html">' );
-				expect( htmlDecode( fileRead( root & "/site/de/index.html" ) ) ).toInclude( '<link rel="canonical" href="https://example.com/docs/de/index.html">' );
+				expect( htmlDecode( fileRead( root & "/site/index.html" ) ) ).toInclude( '<link rel="canonical" href="https://example.com/docs/">' );
+				expect( htmlDecode( fileRead( root & "/site/de/index.html" ) ) ).toInclude( '<link rel="canonical" href="https://example.com/docs/de/">' );
 			} );
 
 			it( 'omits <link rel="canonical"> entirely when baseURL has no absolute domain', function() {
