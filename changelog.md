@@ -33,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - 2026-12-10
 
-### Added
+### AddedAdded
 
 - First release
 - `bxSites serve` rebuilds only what a change can affect. Editing the body of a Markdown page rebuilds just that page, usually in well under a second (a 1000-post blog edit that took 10 seconds now takes about 0.1 second; a docs page takes about 100 ms). A blog post body edit rebuilds that post and its search entry; the blog listing pages, archives and feeds refresh on the next full rebuild, and `serve` says so. Front matter, a new, renamed or removed page, a theme, config or any non-page file still rebuilds the whole site. Every full rebuild prints `Major change detected (<reason>): <file> - full rebuild issued...` and a page rebuild prints `Page changed: <file>; rebuilt in <time>`; up to five files are listed, then `(+N more)`. Editor scratch files (`.swp`, `name~`, `4913`, hidden files) no longer trigger a rebuild. See the fast-versus-full table in the CLI reference.
