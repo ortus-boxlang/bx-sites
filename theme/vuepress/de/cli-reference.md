@@ -495,7 +495,7 @@ hier verändert ein Projekt - rein diagnostisch.
 
 ## `post:new`
 
-Einen neuen Blogbeitrag unter `docs/blog/posts/<slug>.md` als Gerüst
+`post:new` legt `blog/posts/<year>/<date>-<slug>.md` an und schreibt `slug:` in den Beitrag, sodass die URL `/blog/<slug>/` bleibt. Ein bereits verwendeter Slug wird abgelehnt. Das Muster ändern Sie mit `blog.newPostPath` (Standard `{year}/{date}-{slug}`; `{slug}` ist erforderlich).
 anlegen.
 
 ```bash title="Usage"

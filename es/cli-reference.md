@@ -493,7 +493,7 @@ aquí modifica un proyecto - puramente diagnóstico.
 
 ## `post:new`
 
-Genera una nueva entrada de blog en `docs/blog/posts/<slug>.md`.
+`post:new` crea `blog/posts/<year>/<date>-<slug>.md` y escribe `slug:` en la entrada, así la URL sigue siendo `/blog/<slug>/`. Se rechaza un slug que ya use otra entrada. Cambia el patrón con `blog.newPostPath` (por defecto `{year}/{date}-{slug}`; `{slug}` es obligatorio).
 
 ```bash title="Uso"
 bxSites post:new --title="My New Post" [--slug=...] [--date=...] [--authors=...] [--categories=...] [--tags=...] [--draft]

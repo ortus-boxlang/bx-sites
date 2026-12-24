@@ -22,7 +22,7 @@
 	<meta property="og:description" content="The AI-first static site generator. Turns Markdown into fast, themed, searchable websites for documentation, blogs, marketing sites, and knowledge bases. Host it anywhere.">
 
 
-	<meta property="og:image" content="/theme/material/de/assets/og-image.png">
+	<meta property="og:image" content="https://bxsites.io/theme/material/de/assets/og-image.png">
 	<meta name="twitter:card" content="summary_large_image">
 
 
@@ -85,6 +85,7 @@
 
 
 	<script src="/theme/material/de/assets/vendor/alpine/cdn.min.js" defer></script>
+<meta property="og:url" content="https&#x3a;&#x2f;&#x2f;bxsites.io&#x2f;theme&#x2f;material&#x2f;de&#x2f;tags&#x2f;"><link rel="alternate" type="application/rss+xml" title="BxSites" href="&#x2f;theme&#x2f;material&#x2f;blog&#x2f;feed.xml">
 </head>
 <body class="md-body" x-data="{ dark: document.documentElement.getAttribute( 'data-theme' ) === 'dark', navOpen: window.matchMedia( '(min-width: 900px)' ).matches ? ( localStorage.getItem( 'bxsites-nav-open' ) !== null ? localStorage.getItem( 'bxsites-nav-open' ) === 'true' : true ) : false }" x-init="$watch( 'dark', v => { document.documentElement.setAttribute( 'data-theme', v ? 'dark' : 'light' ); localStorage.setItem( 'bxsites-theme', v ? 'dark' : 'light' ) } ); $watch( 'navOpen', v => { if ( window.matchMedia( '(min-width: 900px)' ).matches ) localStorage.setItem( 'bxsites-nav-open', v ) } )">
 	<header class="md-header">

@@ -493,7 +493,7 @@ modifica un progetto - è puramente diagnostico.
 
 ## `post:new`
 
-Genera lo scheletro di un nuovo post del blog in `docs/blog/posts/<slug>.md`.
+`post:new` crea `blog/posts/<year>/<date>-<slug>.md` e scrive `slug:` nell'articolo, così l'URL resta `/blog/<slug>/`. Uno slug già usato viene rifiutato. Cambia lo schema con `blog.newPostPath` (predefinito `{year}/{date}-{slug}`; `{slug}` è obbligatorio).
 
 ```bash title="Utilizzo"
 bxSites post:new --title="My New Post" [--slug=...] [--date=...] [--authors=...] [--categories=...] [--tags=...] [--draft]

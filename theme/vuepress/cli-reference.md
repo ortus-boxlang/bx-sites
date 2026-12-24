@@ -510,7 +510,7 @@ project - purely diagnostic.
 
 ## `post:new`
 
-Scaffold a new blog post at `docs/blog/posts/<slug>.md`.
+`post:new` creates `blog/posts/<year>/<date>-<slug>.md` and writes `slug:` into the post, so the URL stays `/blog/<slug>/`. A slug already used by any post is refused. Change the layout with `blog.newPostPath` (default `{year}/{date}-{slug}`; `{slug}` is required).
 
 ```bash title="Usage"
 bxSites post:new --title="My New Post" [--slug=...] [--date=...] [--authors=...] [--categories=...] [--tags=...] [--draft]

@@ -365,3 +365,13 @@ tarjeta de entrada/paginador/perfil de autor por el tuyo - se genera una
 sola vez mediante `BlogBuilder.bx`, no se lee de un archivo de plantilla
 en `.theme/`, así que darle un nuevo estilo con CSS (arriba) es la vía
 compatible en lugar de una sobrescritura por componente.
+
+## Programar una entrada
+
+Una entrada con fecha posterior a hoy queda fuera de `bxSites build` hasta esa fecha. Ejecuta el build a diario (por ejemplo, con un `schedule` en CI) y se publicará sola. `bxSites serve` la muestra de inmediato. Con `blog.futurePosts: true` las entradas se publican sea cual sea su fecha.
+
+## Entradas publicadas antes en otro sitio
+
+Pon `canonical:` en el front matter con la URL absoluta original. Será el `<link rel="canonical">` y el `og:url` de la página.
+
+`post:new` crea `blog/posts/<year>/<date>-<slug>.md` y escribe `slug:` en la entrada, así la URL sigue siendo `/blog/<slug>/`. Se rechaza un slug que ya use otra entrada. Cambia el patrón con `blog.newPostPath` (por defecto `{year}/{date}-{slug}`; `{slug}` es obligatorio).

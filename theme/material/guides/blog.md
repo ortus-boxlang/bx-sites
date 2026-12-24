@@ -327,3 +327,13 @@ What you can't do is swap out the post-card/pager/author-profile markup
 itself for your own - it's generated once by `BlogBuilder.bx`, not read
 from a template file in `.theme/`, so restyling it with CSS (above) is the
 supported path rather than a per-component override.
+
+## Scheduling a post
+
+A post dated after today is left out of `bxSites build` until that date. Run the build daily (a CI `schedule`, for example) and it publishes itself. `bxSites serve` shows it right away. Set `blog.futurePosts: true` to publish posts whatever their date.
+
+## Posts first published elsewhere
+
+Set `canonical:` in front matter to the original absolute URL. It becomes the page's `<link rel="canonical">` and `og:url`.
+
+`post:new` creates `blog/posts/<year>/<date>-<slug>.md` and writes `slug:` into the post, so the URL stays `/blog/<slug>/`. A slug already used by any post is refused. Change the layout with `blog.newPostPath` (default `{year}/{date}-{slug}`; `{slug}` is required).

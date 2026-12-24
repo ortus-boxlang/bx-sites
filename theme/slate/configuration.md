@@ -231,6 +231,16 @@ with a published Markdown source, the page title links to the raw `.md` file
 and a separate `[HTML]` link points to the rendered page. Pages without a
 published Markdown source are listed with their HTML URL.
 
+## `server`
+
+The address `bxSites serve` listens on. `--host` and `--port` override it. Changing it while `serve` runs needs a restart.
+
+```yaml title="bxsites.yaml"
+server:
+  host: 127.0.0.1
+  port: 8080
+```
+
 ## `sitemap.xml`
 
 Written at the site root, but only when `baseURL` is a full URL (see
