@@ -24,14 +24,14 @@ class extends="testbox.system.BaseSpec" {
 
 				var xml = generator.build( pages, "https://example.com/" );
 
-				expect( xml ).toInclude( "<loc>https://example.com/index.html</loc>" );
-				expect( xml ).toInclude( "<loc>https://example.com/guides/setup/index.html</loc>" );
+				expect( xml ).toInclude( "<loc>https://example.com/</loc>" );
+				expect( xml ).toInclude( "<loc>https://example.com/guides/setup/</loc>" );
 			} );
 
 			it( "respects a sub-path site URL", function() {
 				var xml = generator.build( [ page( "index.html" ) ], "https://example.github.io/my-docs/" );
 
-				expect( xml ).toInclude( "<loc>https://example.github.io/my-docs/index.html</loc>" );
+				expect( xml ).toInclude( "<loc>https://example.github.io/my-docs/</loc>" );
 			} );
 
 			it( "excludes hidden pages", function() {
@@ -39,7 +39,7 @@ class extends="testbox.system.BaseSpec" {
 
 				var xml = generator.build( pages, "https://example.com/" );
 
-				expect( xml ).toInclude( "index.html</loc>" );
+				expect( xml ).toInclude( "<loc>https://example.com/</loc>" );
 				expect( xml ).notToInclude( "secret" );
 			} );
 

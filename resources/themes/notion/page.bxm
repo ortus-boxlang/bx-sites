@@ -166,7 +166,7 @@
 <bx:if variables.breadcrumbsEnabled and variables.page.breadcrumbs.len() gt 1>
 	#renderBreadcrumbs( variables.page.breadcrumbs )#
 </bx:if>
-				<h1 class="ntn-title" id="page-title"><a href="##page-title" id="page-title" class="anchor"></a>
+				<h1 class="ntn-title" id="page-title"><a href="##page-title" class="anchor"></a>
 <bx:if len( variables.page.iconHtml )>
 	<span class="page-icon">#variables.page.iconHtml#</span>
 </bx:if>

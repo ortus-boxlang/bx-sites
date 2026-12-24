@@ -46,7 +46,8 @@ class {
 		var effectiveDate = len( trim( arguments.date ) ) ? arguments.date : dateFormat( now(), "yyyy-MM-dd" )
 
 		var lines = [ "---" ]
-		lines.append( "title: " & trimmedTitle )
+		// quoted, so a title holding ": " or a leading "[" is still valid YAML
+		lines.append( 'title: "' & trimmedTitle.replace( "\", "\\", "all" ).replace( '"', '\"', "all" ) & '"' )
 		lines.append( "date: " & effectiveDate )
 		if ( len( trim( arguments.authors ) ) ) {
 			lines.append( "authors: [" & normalizeList( arguments.authors ) & "]" )

@@ -109,7 +109,8 @@
 	// resolves a bxsites.json asset path (logo/favicon/ogImage/extraCss/extraJs) - left
 	// alone when it's already an absolute URL, otherwise prefixed with basePath
 	function resolveAssetUrl( required string url ) {
-		return arguments.url.reFindNoCase( "^[a-z][a-z0-9+.\-]*://" ) ? arguments.url : variables.basePath & arguments.url
+		// a scheme or a protocol-relative "//host" URL is external; a root path is under basePath
+		return arguments.url.reFindNoCase( "^([a-z][a-z0-9+.\-]*:)?//" ) ? arguments.url : variables.basePath & arguments.url.reReplace( "^/", "" )
 	}
 
 	// A blog post (BlogBuilder.bx) sets `page.publishedTime`/`page.articleAuthorUrls`

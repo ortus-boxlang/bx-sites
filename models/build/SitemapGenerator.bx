@@ -25,7 +25,7 @@ class {
 			if ( page.hidden ) {
 				continue
 			}
-			lines.append( "	<url><loc>" & arguments.siteUrl & page.urlPath & "</loc></url>" )
+			lines.append( "	<url><loc>" & arguments.siteUrl & page.urlPath.reReplace( "(^|/)index\.html$", "\1" ) & "</loc></url>" )
 		}
 
 		lines.append( "</urlset>" )
