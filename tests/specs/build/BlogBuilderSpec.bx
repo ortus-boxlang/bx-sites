@@ -34,6 +34,21 @@ class extends="testbox.system.BaseSpec" {
 				return post;
 			}
 
+			it( "buildIndexPages builds only the listing pages that show the focused post, plus stats", function() {
+				var posts = [];
+				for ( var i = 1; i <= 5; i++ ) {
+					posts.append( newPost( { slug : "p#i#", urlPath : "blog/p#i#/index.html", title : "Post #i#", date : createDate( 2026, 1, 10 - i ) } ) );
+				}
+				var enriched = builder.build( posts, {}, 2, "/" ).posts;
+
+				var all = builder.buildIndexPages( enriched, {}, 2, "/" );
+				var focused = builder.buildIndexPages( enriched, {}, 2, "/", {}, "blog/p5/index.html" );
+
+				var urls = focused.indexPages.map( page => page.urlPath );
+				expect( urls ).toBe( [ "blog/page/3/index.html", "blog/archive/2026/page/3/index.html", "blog/stats/index.html" ] );
+				expect( all.indexPages.len() ).toBeGT( focused.indexPages.len() );
+			} );
+
 			it( "returns a Blog index page and a stats page even with zero posts, unchanged post count", function() {
 				var result = builder.build( [], {}, 10, "/" );
 

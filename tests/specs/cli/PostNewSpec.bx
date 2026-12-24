@@ -36,6 +36,15 @@ class extends="testbox.system.BaseSpec" {
 				} ).toThrow( "BxSites.MissingPostTitle" );
 			} );
 
+			it( "follows blog.newPostPath from the site config", function() {
+				var projectRoot = newProjectRoot();
+				fileWrite( projectRoot & "/bxsites.json", '{"name":"Test Site","theme":{"name":"bootstrap"},"blog":{"newPostPath":"{slug}"}}' );
+
+				verb.run( { projectRoot : projectRoot, title : "Flat Post" } );
+
+				expect( fileExists( projectRoot & "/docs/blog/posts/flat-post.md" ) ).toBeTrue();
+			} );
+
 			it( "exits 0 and creates the post, defaulting draft to true", function() {
 				var projectRoot = newProjectRoot();
 
@@ -44,7 +53,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( result.exitCode ).toBe( 0 );
 				expect( result.message ).toInclude( "my-first-post" );
 				expect( result.message ).toInclude( "draft: true" );
-				expect( fileExists( projectRoot & "/docs/blog/posts/my-first-post.md" ) ).toBeTrue();
+				expect( fileExists( projectRoot & "/docs/blog/posts/" & dateFormat( now(), "yyyy" ) & "/" & dateFormat( now(), "yyyy-MM-dd" ) & "-my-first-post.md" ) ).toBeTrue();
 			} );
 
 			it( "passes draft: false straight through and doesn't mention flipping a draft", function() {
@@ -54,7 +63,7 @@ class extends="testbox.system.BaseSpec" {
 
 				expect( result.exitCode ).toBe( 0 );
 				expect( result.message ).notToInclude( "draft: true" );
-				expect( fileRead( projectRoot & "/docs/blog/posts/published-now.md" ) ).notToInclude( "draft: true" );
+				expect( fileRead( projectRoot & "/docs/blog/posts/" & dateFormat( now(), "yyyy" ) & "/" & dateFormat( now(), "yyyy-MM-dd" ) & "-published-now.md" ) ).notToInclude( "draft: true" );
 			} );
 
 		} );

@@ -141,10 +141,10 @@ Dateien) werden ignoriert.
 | Sie ändern | `serve` macht |
 | --- | --- |
 | Den Text einer Markdown-Seite | Baut nur diese Seite neu, meist in deutlich unter einer Sekunde |
-| Den Text eines Blogbeitrags | Baut den Beitrag und seinen Sucheintrag neu; Blog-Listen, Archive und Feeds werden beim nächsten vollständigen Build aktualisiert (`serve` gibt einen Hinweis aus) |
+| Den Text eines Blogbeitrags | Baut den Beitrag, seinen Sucheintrag und die Listenseiten neu, die ihn zeigen (Blog-Index, Kategorie-, Jahres- und Autorenseite, Statistik); die Feeds werden beim nächsten vollständigen Build aktualisiert (`serve` gibt einen Hinweis aus) |
 | Das Front Matter einer Seite (Titel, Reihenfolge, Tags, hidden, Layout, Icon, ...) | Vollständiger Rebuild, da es Navigation, Nachbarseiten, Tags und Listen verändern kann |
 | Eine Seite wird hinzugefügt, umbenannt oder entfernt | Vollständiger Rebuild |
-| Eine Seite mit `::: course`- oder Seitenlink-Blöcken, oder eine Site mit Plugins oder Pagefind-Suche | Vollständiger Rebuild |
+| Eine Seite mit `::: course`- oder Seitenlink-Blöcken, oder eine Site mit Pagefind-Suche | Vollständiger Rebuild |
 | Eine Theme-, `.theme/`- oder `.overrides/`-Datei, die Site-Konfiguration oder jede Datei, die keine Markdown-Seite ist (Bilder, CSS, JS, Daten, `functions.bxs`, Includes) | Vollständiger Rebuild |
 | Mehr als fünf Seiten gleichzeitig (Branch-Wechsel, Massenersetzung) | Vollständiger Rebuild |
 
@@ -162,8 +162,8 @@ Major change detected (non-page file changed): /docs/assets/site.css - full rebu
 ```
 
 Der Grund ist einer von `theme file changed`, `theme asset changed`, `site
-config changed`, `non-page file changed`, `front matter changed`, `not a page
-of the main tree`, `page was removed`, `plugins are configured`, `the
+config changed`, `non-page file changed`, `front matter changed (<fields>)`, `not a page
+of the main tree`, `page was removed`, `the
 Pagefind index needs a full build`, `the page uses course or page-link
 blocks`, `previous build failed`, `<N> pages changed` oder `single-page
 rebuild failed: <Meldung>`. Bis zu fünf Dateien werden aufgelistet, danach
@@ -495,7 +495,7 @@ hier verändert ein Projekt - rein diagnostisch.
 
 ## `post:new`
 
-Einen neuen Blogbeitrag unter `docs/blog/posts/<slug>.md` als Gerüst
+`post:new` legt `blog/posts/<year>/<date>-<slug>.md` an und schreibt `slug:` in den Beitrag, sodass die URL `/blog/<slug>/` bleibt. Ein bereits verwendeter Slug wird abgelehnt. Das Muster ändern Sie mit `blog.newPostPath` (Standard `{year}/{date}-{slug}`; `{slug}` ist erforderlich).
 anlegen.
 
 ```bash title="Usage"

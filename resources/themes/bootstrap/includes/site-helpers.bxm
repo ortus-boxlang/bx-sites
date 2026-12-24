@@ -108,6 +108,40 @@
 	}
 
 	/**
+	 * The <title>: "Page - Site", or just the site name when they match.
+	 */
+	function renderTitle() {
+		var name = encodeForHTML( variables.siteConfig.name )
+		return variables.page.title == variables.siteConfig.name ? name : encodeForHTML( variables.page.title ) & " - " & name
+	}
+
+	/**
+	 * A root-relative URL made absolute with `baseURL`'s origin (social
+	 * cards need a full address). Unchanged without an absolute `baseURL`.
+	 */
+	function absoluteUrl( required string url ) {
+		var base = variables.siteConfig.baseURL ?: ""
+		if ( !reFindNoCase( "^https?://", base ) || left( arguments.url, 1 ) != "/" || left( arguments.url, 2 ) == "//" ) {
+			return arguments.url
+		}
+		return reReplaceNoCase( base, "^(https?://[^/]+).*$", "\1" ) & arguments.url
+	}
+
+	/**
+	 * `og:url` and the blog feed's discovery link.
+	 */
+	function renderSeoLinks() {
+		var html = sb{ "" }
+		if ( len( variables.page.canonicalUrl ?: "" ) ) {
+			html &= '<meta property="og:url" content="' & encodeForHTMLAttribute( variables.page.canonicalUrl ) & '">'
+		}
+		if ( len( variables.siteConfig.blogFeedUrl ?: "" ) ) {
+			html &= '<link rel="alternate" type="application/rss+xml" title="' & encodeForHTMLAttribute( variables.siteConfig.name ) & '" href="' & encodeForHTMLAttribute( variables.siteConfig.blogFeedUrl ) & '">'
+		}
+		return html
+	}
+
+	/**
 	 * Resolves a config URL (favicon/ogImage/extraCss/extraJs/theme style)
 	 * for the head's own <link>/<script> tags. Absolute URLs with a scheme
 	 * (https:, urn:, etc.) pass through untouched (regex protects scheme
@@ -115,7 +149,8 @@
 	 * site's own basePath. Used by most head-asset helpers below.
 	 */
 	function resolveAssetUrl( required string url ) {
-		return arguments.url.reFindNoCase( "^[a-z][a-z0-9+.\-]*://" ) ? arguments.url : variables.basePath & arguments.url
+		// a scheme or a protocol-relative "//host" URL is external; a root path is under basePath
+		return arguments.url.reFindNoCase( "^([a-z][a-z0-9+.\-]*:)?//" ) ? arguments.url : variables.basePath & arguments.url.reReplace( "^/", "" )
 	}
 
 	/**

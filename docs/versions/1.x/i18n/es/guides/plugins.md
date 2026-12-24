@@ -116,6 +116,8 @@ también se aplican mediante el verbo independiente `search-index` donde
 sea relevante (`onConfig`, ya que puede cambiar `markdown`/otras
 configuraciones de las que depende la construcción del índice).
 
+Mientras `bxSites serve` está en ejecución, `onBuildComplete` y `onSitemap` se disparan solo en reconstrucciones completas. Una reconstrucción de una sola página (editar el cuerpo de un Markdown) ejecuta los hooks por página, pero omite estos dos. Reinicia `serve` o haz un cambio que provoque una reconstrucción completa para ver su efecto.
+
 ## Cuándo se dispara cada hook
 
 ```mermaid

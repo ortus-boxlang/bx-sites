@@ -141,10 +141,10 @@ ignorati.
 | Modifichi | `serve` fa |
 | --- | --- |
 | Il corpo di una pagina Markdown | Ricompila solo quella pagina, di solito in molto meno di un secondo |
-| Il corpo di un articolo del blog | Ricompila l'articolo e la sua voce di ricerca; le pagine di elenco del blog, gli archivi e i feed si aggiornano alla prossima ricompilazione completa (`serve` stampa un avviso) |
+| Il corpo di un articolo del blog | Ricompila l'articolo, la sua voce di ricerca e le pagine di elenco che lo mostrano (indice del blog, pagine di categoria, anno e autore, statistiche); i feed si aggiornano alla prossima ricompilazione completa (`serve` stampa un avviso) |
 | Il front matter di una pagina (titolo, ordine, tag, hidden, layout, icona, ...) | Ricompilazione completa, perché può cambiare navigazione, pagine vicine, tag ed elenchi |
 | Una pagina viene aggiunta, rinominata o rimossa | Ricompilazione completa |
-| Una pagina con blocchi `::: course` o di link a pagine, o un sito con plugin o ricerca Pagefind | Ricompilazione completa |
+| Una pagina con blocchi `::: course` o di link a pagine, o un sito con ricerca Pagefind | Ricompilazione completa |
 | Un file di tema, `.theme/` o `.overrides/`, la configurazione del sito o qualsiasi file che non sia una pagina Markdown (immagini, CSS, JS, dati, `functions.bxs`, include) | Ricompilazione completa |
 | Più di cinque pagine insieme (cambio di branch, sostituzione di massa) | Ricompilazione completa |
 
@@ -162,8 +162,8 @@ Major change detected (non-page file changed): /docs/assets/site.css - full rebu
 ```
 
 Il motivo è uno tra `theme file changed`, `theme asset changed`, `site config
-changed`, `non-page file changed`, `front matter changed`, `not a page of the
-main tree`, `page was removed`, `plugins are configured`, `the Pagefind index
+changed`, `non-page file changed`, `front matter changed (<fields>)`, `not a page of the
+main tree`, `page was removed`, `the Pagefind index
 needs a full build`, `the page uses course or page-link blocks`, `previous
 build failed`, `<N> pages changed` o `single-page rebuild failed:
 <messaggio>`. Vengono elencati fino a cinque file, poi `(+N more)`. Anche una
@@ -493,7 +493,7 @@ modifica un progetto - è puramente diagnostico.
 
 ## `post:new`
 
-Genera lo scheletro di un nuovo post del blog in `docs/blog/posts/<slug>.md`.
+`post:new` crea `blog/posts/<year>/<date>-<slug>.md` e scrive `slug:` nell'articolo, così l'URL resta `/blog/<slug>/`. Uno slug già usato viene rifiutato. Cambia lo schema con `blog.newPostPath` (predefinito `{year}/{date}-{slug}`; `{slug}` è obbligatorio).
 
 ```bash title="Utilizzo"
 bxSites post:new --title="My New Post" [--slug=...] [--date=...] [--authors=...] [--categories=...] [--tags=...] [--draft]

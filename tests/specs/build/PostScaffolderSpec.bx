@@ -28,17 +28,25 @@ class extends="testbox.system.BaseSpec" {
 				} ).toThrow( "BxSites.MissingTitle" );
 			} );
 
-			it( "creates docs/blog/posts/<slug>.md with a slugified title", function() {
+			it( "creates a dated file in a year folder, with the slug in its front matter", function() {
 				var docsDir = newDocsDir();
 
 				var result = scaffolder.scaffold( docsDir : docsDir, title : "Announcing BoxLang 3.0!" );
 
 				expect( result.slug ).toBe( "announcing-boxlang-3-0" );
-				expect( fileExists( result.path ) ).toBeTrue();
+				expect( fileExists( docsDir & "/blog/posts/" & dateFormat( now(), "yyyy" ) & "/" & dateFormat( now(), "yyyy-MM-dd" ) & "-announcing-boxlang-3-0.md" ) ).toBeTrue();
 				var content = fileRead( result.path );
-				expect( content ).toInclude( "title: Announcing BoxLang 3.0!" );
+				expect( content ).toInclude( 'title: "Announcing BoxLang 3.0!"' );
 				expect( content ).toInclude( "draft: true" );
+				expect( content ).toInclude( "slug: announcing-boxlang-3-0" );
 				expect( content ).toInclude( "<!-- more -->" );
+			} );
+
+			it( "quotes the title so YAML keeps a colon, quotes and backslashes", function() {
+				var result = scaffolder.scaffold( docsDir : newDocsDir(), title : 'Release: "Two" \ more' );
+
+				var frontmatter = listGetAt( fileRead( result.path ).replace( "---", "|", "all" ), 1, "|" );
+				expect( yamlDeserialize( frontmatter ).title ).toBe( 'Release: "Two" \ more' );
 			} );
 
 			it( "honors an explicit slug override, itself slugified", function() {
@@ -80,6 +88,15 @@ class extends="testbox.system.BaseSpec" {
 				var result = scaffolder.scaffold( docsDir : docsDir, title : "Dated Post", date : "2020-01-01" );
 
 				expect( fileRead( result.path ) ).toInclude( "date: 2020-01-01" );
+			} );
+
+			it( "refuses a slug already used in another year", function() {
+				var docsDir = newDocsDir();
+				scaffolder.scaffold( docsDir : docsDir, title : "Same Name", date : "2020-01-01" );
+
+				expect( function() {
+					scaffolder.scaffold( docsDir : docsDir, title : "Same Name", date : "2021-01-01" );
+				} ).toThrow( "BxSites.PostAlreadyExists" );
 			} );
 
 			it( "throws BxSites.PostAlreadyExists rather than overwriting", function() {

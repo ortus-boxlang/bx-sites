@@ -115,6 +115,8 @@ ogni albero `docs/versions/<name>/`). `onConfig`/`onNav`/
 `markdown`/altre impostazioni da cui dipende la compilazione
 dell'indice).
 
+Mentre `bxSites serve` è in esecuzione, `onBuildComplete` e `onSitemap` scattano solo nelle ricompilazioni complete. Una ricompilazione di una singola pagina (modifica del corpo di un Markdown) esegue gli hook per pagina ma salta questi due. Riavvia `serve` o fai una modifica che provochi una ricompilazione completa per vederne l'effetto.
+
 ## Quando scatta ogni hook
 
 ```mermaid

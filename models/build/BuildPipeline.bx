@@ -254,7 +254,7 @@ class {
 		var mainPages = variables.docsLoader.load( rootDocsDir, config.exclude )
 		var pageSignatures = {}
 		for ( var loadedPage in mainPages ) {
-			pageSignatures[ loadedPage.sourcePath ] = static.pageSignature( loadedPage )
+			pageSignatures[ loadedPage.sourcePath ] = static.pageFields( loadedPage )
 		}
 		profile( "setup and main docs load", buildStartedAt )
 		// A `404.md` at the root of whichever tree renders at the site root
@@ -280,10 +280,16 @@ class {
 		// the main tree (and every version/locale tree) is done, alongside
 		// the tags page/sitemap/llms.txt/search index, all of which fold
 		// blog posts in too.
-		var blogPosts = variables.blogDiscoverer.load( docsDir, arguments.includeDrafts )
+		// a post dated after today waits for its date, unless `blog.futurePosts`
+		// is on or this is a preview that also shows drafts (`serve`)
+		var blogPosts = variables.blogDiscoverer.load( docsDir, arguments.includeDrafts, arguments.includeDrafts || config.blog.futurePosts )
+		// lets a theme advertise the feed from every page's <head>
+		if ( blogPosts.len() && len( urls.absolute ) && config.blog.feed ) {
+			config.blogFeedUrl = urls.basePath & "blog/feed.xml"
+		}
 		var blogSignatures = {}
 		for ( var loadedPost in blogPosts ) {
-			blogSignatures[ loadedPost.sourcePath ] = static.pageSignature( loadedPost )
+			blogSignatures[ loadedPost.sourcePath ] = static.pageFields( loadedPost )
 		}
 		// See variables.blogPostUrlsByPath's own docblock - must be set
 		// before renderDocTree()/convertMarkdown() below ever run, since a
@@ -1300,7 +1306,7 @@ class {
 
 		var renderingStartedAt = getTickCount()
 		for ( var page in pages ) {
-			page.canonicalUrl = canonicalUrlFor( page.urlPath, arguments.basePath, arguments.siteOrigin )
+			page.canonicalUrl = pageCanonicalUrl( page, arguments.basePath, arguments.siteOrigin )
 			// No lock - ThemeRenderer.renderPage() renders every page through
 			// its own fresh, isolated RendererEncapsulator instance rather
 			// than shared instance state, so concurrent calls into this one
@@ -1753,17 +1759,15 @@ class {
 		if ( !fileExists( snap.pages[ index ].sourcePath ) ) {
 			return { rebuilt : false, reason : "page was removed" }
 		}
-		if ( snap.plugins.len() ) {
-			return { rebuilt : false, reason : "plugins are configured" }
-		}
 		if ( snap.config.search && variables.searchProviderRegistry.usesPagefind( snap.config.searchProvider.provider ) ) {
 			return { rebuilt : false, reason : "the Pagefind index needs a full build" }
 		}
 
 		try {
 			var fresh = variables.docsLoader.loadOne( snap.rootDocsDir, snap.pages[ index ].sourcePath )
-			if ( static.pageSignature( fresh ) != ( snap.signatures[ snap.pages[ index ].sourcePath ] ?: "" ) ) {
-				return { rebuilt : false, reason : "front matter changed" }
+			var changedFields = static.changedFields( snap.signatures[ snap.pages[ index ].sourcePath ] ?: {}, static.pageFields( fresh ) )
+			if ( changedFields.len() ) {
+				return { rebuilt : false, reason : "front matter changed (" & changedFields.toList( ", " ) & ")" }
 			}
 
 			var page = duplicate( snap.pages[ index ] )
@@ -1791,7 +1795,7 @@ class {
 			assignIconHtml( one, snap.rootDocsDir )
 			variables.implicitLayouts.apply( one, snap.config.layouts ?: [] )
 
-			page.canonicalUrl = canonicalUrlFor( page.urlPath, snap.basePath, snap.siteOrigin )
+			page.canonicalUrl = pageCanonicalUrl( page, snap.basePath, snap.siteOrigin )
 			var html = variables.themeRenderer.renderPage(
 				page, snap.nav, snap.config, snap.themeDir, snap.basePath, snap.versions, snap.versionLabel,
 				snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.functions, snap.data, page.layout
@@ -1831,8 +1835,9 @@ class {
 
 	/**
 	 * rebuildPage()'s blog branch: re-renders the edited post and refreshes
-	 * its search and MCP entries. The listing, archive and stats pages and the
-	 * feeds are left for the next full rebuild (the returned note says so).
+	 * its search and MCP entries and the blog listing pages (main list, categories,
+	 * archive years, authors, stats). The feeds are left for the next full
+	 * rebuild (the returned note says so).
 	 * Same eligibility rule as a docs page: body edits only.
 	 *
 	 * @snap variables.lastBuild
@@ -1844,17 +1849,15 @@ class {
 		if ( !fileExists( original.sourcePath ) ) {
 			return { rebuilt : false, reason : "post was removed" }
 		}
-		if ( snap.plugins.len() ) {
-			return { rebuilt : false, reason : "plugins are configured" }
-		}
 		if ( snap.config.search && variables.searchProviderRegistry.usesPagefind( snap.config.searchProvider.provider ) ) {
 			return { rebuilt : false, reason : "the Pagefind index needs a full build" }
 		}
 
 		try {
 			var fresh = variables.blogDiscoverer.loadOne( snap.docsDir, original.sourcePath )
-			if ( static.pageSignature( fresh ) != ( snap.blogSignatures[ original.sourcePath ] ?: "" ) ) {
-				return { rebuilt : false, reason : "front matter changed" }
+			var changedFields = static.changedFields( snap.blogSignatures[ original.sourcePath ] ?: {}, static.pageFields( fresh ) )
+			if ( changedFields.len() ) {
+				return { rebuilt : false, reason : "front matter changed (" & changedFields.toList( ", " ) & ")" }
 			}
 
 			var post = duplicate( original )
@@ -1877,10 +1880,17 @@ class {
 			variables.markdownPublisher.publish( [ enriched ], snap.siteDir )
 			var written = snap.siteDir & "/" & enriched.urlPath
 
-			// Listing, archive and stats pages and the feeds are left for the next full rebuild.
 			// Keep the snapshot's enriched list current so search and MCP see the new text.
 			snap.blogPosts[ arguments.index ] = enriched
 			snap.blogResult.posts[ arguments.index ] = enriched
+
+			// Any post edit refreshes the listing pages that show the post (main list, its
+			// category, year and author pages) and the stats page. Their cards and counts come
+			// from the enriched posts we already hold; the other listing pages cannot differ.
+			var listings = variables.blogBuilder.buildIndexPages( snap.blogResult.posts, snap.blogAuthors, snap.config.blog.postsPerPage, snap.basePath, snap.imageManifest, enriched.urlPath )
+			for ( var indexPage in listings.indexPages ) {
+				writeRenderedPage( indexPage, snap.nav, snap.config, snap.themeDir, snap.siteDir, snap.basePath, snap.versions, snap.locales, snap.defaultLocaleCode, snap.defaultLocaleDir, snap.siteOrigin, snap.functions, snap.versionLabel, snap.data, "blog", "" )
+			}
 			var indexed = duplicate( snap.pages )
 			indexed.append( snap.blogPosts, true )
 			if ( searchNeedsLocalIndex( snap.config ) ) {
@@ -1888,26 +1898,60 @@ class {
 			}
 			writeMcpIndex( indexed, snap.siteDir, snap.config, snap.nav )
 
-			return { rebuilt : true, urlPath : enriched.urlPath, file : written, note : "blog listing pages refresh on the next full rebuild" }
+			return { rebuilt : true, urlPath : enriched.urlPath, file : written, note : "blog feeds refresh on the next full rebuild" }
 		} catch ( any e ) {
 			return { rebuilt : false, reason : "single-page rebuild failed: " & ( e.message ?: "unknown error" ) }
 		}
 	}
 
 	/**
-	 * A fingerprint of everything a page's loader read except its body, so
-	 * two loads of one file compare equal exactly when only the body moved.
+	 * A fingerprint per field of everything a page's loader read except its
+	 * body, so two loads of one file compare equal exactly when only the body
+	 * moved, and a difference says which field moved.
 	 *
-	 * @page A page struct straight from DocsLoader
+	 * @page A page struct straight from DocsLoader or BlogDiscoverer
+	 *
+	 * @return { fieldName: hash of that field's value }
 	 */
-	static string function pageSignature( required struct page ) {
-		var copy = duplicate( arguments.page )
-		copy.delete( "body" )
-		// The same file spells its path differently depending on how it was
-		// found (raw directory walk vs a normalized watcher path, backslashes
-		// on Windows) - never front matter.
-		copy.delete( "sourcePath" )
-		return hash( jsonSerialize( copy ) )
+	static struct function pageFields( required struct page ) {
+		var fields = {}
+		for ( var key in arguments.page ) {
+			// The body is what a fast rebuild exists to re-read. The same file
+			// spells its path differently depending on how it was found (raw
+			// directory walk vs a normalized watcher path, backslashes on
+			// Windows), and that is never front matter.
+			if ( key == "body" || key == "sourcePath" ) {
+				continue
+			}
+			if ( key == "frontmatter" && isStruct( arguments.page[ key ] ) ) {
+				// The raw front matter, field by field, so a custom field (`series:`) is named too.
+				for ( var raw in arguments.page[ key ] ) {
+					fields[ "frontmatter." & raw ] = hash( jsonSerialize( arguments.page[ key ][ raw ] ) )
+				}
+				continue
+			}
+			fields[ key ] = hash( jsonSerialize( arguments.page[ key ] ) )
+		}
+		return fields
+	}
+
+	/**
+	 * The fields that differ between two pageFields() results, sorted.
+	 */
+	static array function changedFields( required struct before, required struct after ) {
+		var changed = []
+		var all = {}
+		all.append( arguments.before )
+		all.append( arguments.after )
+		for ( var key in all ) {
+			if ( ( arguments.before[ key ] ?: "" ) != ( arguments.after[ key ] ?: "" ) ) {
+				changed.append( key )
+			}
+		}
+		// `frontmatter.title` is the same edit as `title`: name it once.
+		var named = changed.filter( ( key ) => !key.startsWith( "frontmatter." ) )
+		changed = changed.filter( ( key ) => !key.startsWith( "frontmatter." ) || !named.contains( key.mid( 13, key.len() ) ) )
+		return changed.sort( "textnocase" )
 	}
 
 	/**
@@ -2381,6 +2425,18 @@ class {
 	 * @relativePath The page's docs/-relative source path, e.g. "guides/setup.md"
 	 */
 	/**
+	 * A page's canonical URL: an absolute `canonical:` in its front matter
+	 * (content first published elsewhere), else the page's own address.
+	 */
+	private string function pageCanonicalUrl( required struct page, required string basePath, required string siteOrigin ) {
+		var own = trim( arguments.page.frontmatter.canonical ?: "" )
+		if ( reFindNoCase( "^https?://", own ) ) {
+			return own
+		}
+		return canonicalUrlFor( arguments.page.urlPath, arguments.basePath, arguments.siteOrigin )
+	}
+
+	/**
 	 * A page's own absolute canonical URL - `siteOrigin & basePath & urlPath`,
 	 * e.g. `"https://example.com" & "/de/" & "guides/setup/index.html"` ->
 	 * `"https://example.com/de/guides/setup/index.html"`. `basePath` here is
@@ -2394,7 +2450,7 @@ class {
 	 * @siteOrigin The scheme+host portion of the site's own absolute URL, or "" if unknown (build()'s own `siteOrigin`) - returns "" right back when empty, same as sitemap.xml/feed.xml are simply skipped rather than emitting an invalid URL
 	 */
 	private string function canonicalUrlFor( required string urlPath, required string basePath, required string siteOrigin ) {
-		return len( arguments.siteOrigin ) ? ( arguments.siteOrigin & arguments.basePath & arguments.urlPath ) : ""
+		return len( arguments.siteOrigin ) ? ( arguments.siteOrigin & arguments.basePath & arguments.urlPath.reReplace( "(^|/)index\.html$", "\1" ) ) : ""
 	}
 
 	/**
@@ -2436,7 +2492,7 @@ class {
 	 * @bodyHint ThemeRenderer.renderPage()'s own `bodyHint` - `"blog-page"` for an individual blog post, "" (the default) for an index page (its own `contentHtml` is already fully built by BlogBuilder.bx, so it renders through the theme's normal `page.bxm` body unless a project's own theme overrides that)
 	 */
 	private void function writeRenderedPage( required struct page, required array nav, required struct config, required string themeDir, required string siteDir, required string basePath, required array versions, required array locales, required string currentLocale, required string currentLocaleDir, string siteOrigin = "", struct functions = {}, string currentVersion = "Latest", struct data = {}, string layoutHint = "", string bodyHint = "" ) {
-		arguments.page.canonicalUrl = canonicalUrlFor( arguments.page.urlPath, arguments.basePath, arguments.siteOrigin )
+		arguments.page.canonicalUrl = pageCanonicalUrl( arguments.page, arguments.basePath, arguments.siteOrigin )
 		var html = variables.themeRenderer.renderPage(
 			arguments.page, arguments.nav, arguments.config, arguments.themeDir, arguments.basePath, arguments.versions, arguments.currentVersion,
 			arguments.locales, arguments.currentLocale, arguments.currentLocaleDir, arguments.functions, arguments.data,

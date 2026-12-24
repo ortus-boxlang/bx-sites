@@ -108,8 +108,43 @@
 
 	// resolves a bxsites.json asset path (logo/favicon/ogImage/extraCss/extraJs) - left
 	// alone when it's already an absolute URL, otherwise prefixed with basePath
+	/**
+	 * The <title>: "Page - Site", or just the site name when they match.
+	 */
+	function renderTitle() {
+		var name = encodeForHTML( variables.siteConfig.name )
+		return variables.page.title == variables.siteConfig.name ? name : encodeForHTML( variables.page.title ) & " - " & name
+	}
+
+	/**
+	 * A root-relative URL made absolute with `baseURL`'s origin (social
+	 * cards need a full address). Unchanged without an absolute `baseURL`.
+	 */
+	function absoluteUrl( required string url ) {
+		var base = variables.siteConfig.baseURL ?: ""
+		if ( !reFindNoCase( "^https?://", base ) || left( arguments.url, 1 ) != "/" || left( arguments.url, 2 ) == "//" ) {
+			return arguments.url
+		}
+		return reReplaceNoCase( base, "^(https?://[^/]+).*$", "\1" ) & arguments.url
+	}
+
+	/**
+	 * `og:url` and the blog feed's discovery link.
+	 */
+	function renderSeoLinks() {
+		var html = sb{ "" }
+		if ( len( variables.page.canonicalUrl ?: "" ) ) {
+			html &= '<meta property="og:url" content="' & encodeForHTMLAttribute( variables.page.canonicalUrl ) & '">'
+		}
+		if ( len( variables.siteConfig.blogFeedUrl ?: "" ) ) {
+			html &= '<link rel="alternate" type="application/rss+xml" title="' & encodeForHTMLAttribute( variables.siteConfig.name ) & '" href="' & encodeForHTMLAttribute( variables.siteConfig.blogFeedUrl ) & '">'
+		}
+		return html
+	}
+
 	function resolveAssetUrl( required string url ) {
-		return arguments.url.reFindNoCase( "^[a-z][a-z0-9+.\-]*://" ) ? arguments.url : variables.basePath & arguments.url
+		// a scheme or a protocol-relative "//host" URL is external; a root path is under basePath
+		return arguments.url.reFindNoCase( "^([a-z][a-z0-9+.\-]*:)?//" ) ? arguments.url : variables.basePath & arguments.url.reReplace( "^/", "" )
 	}
 
 	// A blog post (BlogBuilder.bx) sets `page.publishedTime`/`page.articleAuthorUrls`
@@ -188,7 +223,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>#encodeForHTML( variables.page.title )# - #encodeForHTML( variables.siteConfig.name )#</title>
+	<title>#renderTitle()#</title>
 	<meta property="og:type" content="#encodeForHTML( len( trim( variables.page.ogType ?: '' ) ) ? variables.page.ogType : 'website' )#">
 	<meta property="og:site_name" content="#encodeForHTML( variables.siteConfig.name )#">
 	<meta property="og:title" content="#encodeForHTML( variables.page.title )#">
@@ -201,7 +236,7 @@
 	<meta property="og:description" content="#encodeForHTML( variables.ogDescription )#">
 </bx:if>
 <bx:if len( variables.ogImageUrl )>
-	<meta property="og:image" content="#resolveAssetUrl( variables.ogImageUrl )#">
+	<meta property="og:image" content="#absoluteUrl( resolveAssetUrl( variables.ogImageUrl ) )#">
 	<meta name="twitter:card" content="summary_large_image">
 </bx:if>
 <bx:if len( variables.faviconUrl )>
@@ -276,6 +311,7 @@
 	<link rel="stylesheet" href="#variables.basePath#pagefind/pagefind-ui.css">
 </bx:if>
 	<script src="#variables.basePath#assets/vendor/alpine/cdn.min.js" defer></script>
+#renderSeoLinks()#
 #renderSlot( "head-extra" )#</head>
 <body class="slate-body" x-data="{ dark: document.documentElement.getAttribute( 'data-theme' ) === 'dark', navOpen: window.matchMedia( '(min-width: 900px)' ).matches ? ( localStorage.getItem( 'bxsites-nav-open' ) !== null ? localStorage.getItem( 'bxsites-nav-open' ) === 'true' : true ) : false }" x-init="$watch( 'dark', v => { document.documentElement.setAttribute( 'data-theme', v ? 'dark' : 'light' ); localStorage.setItem( 'bxsites-theme', v ? 'dark' : 'light' ) } ); $watch( 'navOpen', v => { if ( window.matchMedia( '(min-width: 900px)' ).matches ) localStorage.setItem( 'bxsites-nav-open', v ) } )">#renderSlot( "announcement-bar" )#
 	#renderSlot( "header" )#

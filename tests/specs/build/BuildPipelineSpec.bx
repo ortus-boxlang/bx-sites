@@ -1559,7 +1559,7 @@ class extends="testbox.system.BaseSpec" {
 
 				expect( fileExists( root & "/site/sitemap.xml" ) ).toBeTrue();
 				var xml = fileRead( root & "/site/sitemap.xml" );
-				expect( xml ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
+				expect( xml ).toInclude( "<loc>https://docs.example.com/</loc>" );
 			} );
 
 			it( "skips sitemap.xml when baseURL has no absolute URL", function() {
@@ -2075,7 +2075,7 @@ class extends="testbox.system.BaseSpec" {
 				pipeline.build( root );
 
 				var sitemap = fileRead( root & "/site/sitemap.xml" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/contact/index.html</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/contact/</loc>" );
 
 				var llmsTxt = fileRead( root & "/site/llms.txt" );
 				expect( llmsTxt ).toInclude( "[Contact](https://docs.example.com/contact/index.html)" );
@@ -2494,8 +2494,8 @@ class extends="testbox.system.BaseSpec" {
 				pipeline.build( root );
 
 				var sitemap = fileRead( root & "/site/sitemap.xml" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/versions/1.0/index.html</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/versions/1.0/</loc>" );
 
 				var llms = fileRead( root & "/site/llms.txt" );
 				expect( llms ).toInclude( "(https://docs.example.com/index.html)" );
@@ -2634,8 +2634,8 @@ class extends="testbox.system.BaseSpec" {
 				pipeline.build( root );
 
 				var sitemap = fileRead( root & "/site/sitemap.xml" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
-				expect( sitemap ).notToInclude( "<loc>https://docs.example.com/next/index.html</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/</loc>" );
+				expect( sitemap ).notToInclude( "<loc>https://docs.example.com/next/</loc>" );
 
 				var robots = fileRead( root & "/site/robots.txt" );
 				expect( robots ).toInclude( "Disallow: /next/" );
@@ -2656,7 +2656,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( fileRead( root & "/site/index.html" ) ).toInclude( "<p>1.x home</p>" );
 				expect( directoryExists( root & "/site/next" ) ).toBeFalse();
 				expect( fileRead( root & "/site/robots.txt" ) ).notToInclude( "/next/" );
-				expect( fileRead( root & "/site/sitemap.xml" ) ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
+				expect( fileRead( root & "/site/sitemap.xml" ) ).toInclude( "<loc>https://docs.example.com/</loc>" );
 			} );
 
 			it( "throws BxSites.UnknownDefaultVersion when versions.default doesn't match any docs/versions/* folder", function() {
@@ -2828,8 +2828,8 @@ class extends="testbox.system.BaseSpec" {
 				pipeline.build( root );
 
 				var sitemap = fileRead( root & "/site/sitemap.xml" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/index.html</loc>" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/es/index.html</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/es/</loc>" );
 
 				var llms = fileRead( root & "/site/llms.txt" );
 				expect( llms ).toInclude( "(https://docs.example.com/index.html)" );
@@ -2976,7 +2976,7 @@ class extends="testbox.system.BaseSpec" {
 				pipeline.build( root );
 
 				var sitemap = fileRead( root & "/site/sitemap.xml" );
-				expect( sitemap ).toInclude( "<loc>https://docs.example.com/versions/1.0/es/index.html</loc>" );
+				expect( sitemap ).toInclude( "<loc>https://docs.example.com/versions/1.0/es/</loc>" );
 
 				var llms = fileRead( root & "/site/llms.txt" );
 				expect( llms ).toInclude( "(https://docs.example.com/versions/1.0/es/index.html)" );
@@ -3177,8 +3177,28 @@ class extends="testbox.system.BaseSpec" {
 				// like ":"/"/" is environment-dependent (locale/JVM-charset-driven) -
 				// decoded before comparing, same reasoning
 				// DirectiveBlockProcessorSpec.bx's own htmlDecode() uses.
-				expect( htmlDecode( fileRead( root & "/site/index.html" ) ) ).toInclude( '<link rel="canonical" href="https://example.com/docs/index.html">' );
-				expect( htmlDecode( fileRead( root & "/site/de/index.html" ) ) ).toInclude( '<link rel="canonical" href="https://example.com/docs/de/index.html">' );
+				expect( htmlDecode( fileRead( root & "/site/index.html" ) ) ).toInclude( '<link rel="canonical" href="https://example.com/docs/">' );
+				expect( htmlDecode( fileRead( root & "/site/de/index.html" ) ) ).toInclude( '<link rel="canonical" href="https://example.com/docs/de/">' );
+			} );
+
+			it( "keeps a future post out of the build, honors canonical front matter and advertises the feed", function() {
+				var root = newTempDirWithConfig( '{"name":"Test Site","baseURL":"https://example.com/","theme":{"name":"bootstrap"}}' );
+				var nl = char( 10 );
+				fileWrite( root & "/docs/index.md", "---" & nl & "title: Test Site" & nl & "---" & nl & "Home" );
+				directoryCreate( root & "/docs/blog/posts", true, true );
+				fileWrite( root & "/docs/blog/posts/moved.md", "---" & nl & "title: Moved" & nl & "date: 2020-01-01" & nl & "canonical: https://other.example/moved/" & nl & "image: /assets/cover.png" & nl & "---" & nl & "Body" );
+				fileWrite( root & "/docs/blog/posts/later.md", "---" & nl & "title: Later" & nl & "date: 2999-01-01" & nl & "---" & nl & "Body" );
+
+				pipeline.build( root );
+
+				expect( directoryExists( root & "/site/blog/later" ) ).toBeFalse();
+				var post = htmlDecode( fileRead( root & "/site/blog/moved/index.html" ) );
+				expect( post ).toInclude( '<link rel="canonical" href="https://other.example/moved/">' );
+				expect( post ).toInclude( 'property="og:url" content="https://other.example/moved/"' );
+				expect( post ).toInclude( 'property="og:image" content="https://example.com/assets/cover.png"' );
+				var home = htmlDecode( fileRead( root & "/site/index.html" ) );
+				expect( home ).toInclude( "<title>Test Site</title>" );
+				expect( home ).toInclude( 'type="application/rss+xml"' );
 			} );
 
 			it( 'omits <link rel="canonical"> entirely when baseURL has no absolute domain', function() {
@@ -3264,7 +3284,38 @@ class extends="testbox.system.BaseSpec" {
 					var result = pipeline.rebuildPage( root, root & "/docs/guide.md" );
 
 					expect( result.rebuilt ).toBeFalse();
-					expect( result.reason ).toBe( "front matter changed" );
+					expect( result.reason ).toBe( "front matter changed (title)" );
+				} );
+
+				it( "runs a plugin's per-page hook on the rebuilt page instead of declining", function() {
+					var root = fastProject();
+					pipeline.setPlugins( [ { name : "stamp", instance : { onPageHtml : function( required string html, required struct page, required struct config ) { return arguments.html & "<!--stamped-->"; } } } ] );
+					pipeline.build( root, true );
+					fileWrite( root & "/docs/guide.md", fileRead( root & "/docs/guide.md" ) & char( 10 ) & "Edited guide body" );
+
+					var result = pipeline.rebuildPage( root, root & "/docs/guide.md" );
+
+					expect( result.rebuilt ).toBeTrue();
+					expect( fileRead( root & "/site/guide/index.html" ) ).toInclude( "<!--stamped-->" );
+				} );
+
+				it( "does not run a plugin's onBuildComplete or onSitemap on a single-page rebuild", function() {
+					var root = fastProject();
+					var calls = { complete : 0, sitemap : 0 };
+					pipeline.setPlugins( [ { name : "cleaner", instance : {
+						onBuildComplete : function( required string siteDir, required struct config ) { calls.complete++; },
+						onSitemap       : function( required array pages, required struct config ) { calls.sitemap++; return arguments.pages; }
+					} } ] );
+					pipeline.build( root, true );
+					expect( calls.complete ).toBe( 1 );
+					expect( calls.sitemap ).toBe( 1 );
+					fileWrite( root & "/docs/guide.md", fileRead( root & "/docs/guide.md" ) & char( 10 ) & "Edited guide body" );
+
+					var result = pipeline.rebuildPage( root, root & "/docs/guide.md" );
+
+					expect( result.rebuilt ).toBeTrue();
+					expect( calls.complete ).toBe( 1 );
+					expect( calls.sitemap ).toBe( 1 );
 				} );
 
 				it( "declines a file that is not a page of the main tree", function() {
@@ -3298,22 +3349,24 @@ class extends="testbox.system.BaseSpec" {
 					expect( result.reason ).toBe( "page was removed" );
 				} );
 
-				it( "re-renders only an edited blog post, leaving other posts and the listing pages for the next full build", function() {
+				it( "re-renders an edited blog post and the blog listing pages, leaving other posts alone", function() {
 					var root = fastProject();
 					directoryCreate( root & "/docs/blog/posts", true, true );
 					fileWrite( root & "/docs/blog/posts/first.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "First post original" );
 					fileWrite( root & "/docs/blog/posts/second.md", "---" & char( 10 ) & "date: 2026-01-02" & char( 10 ) & "---" & char( 10 ) & "Second post body" );
 					pipeline.build( root, true );
 					fileWrite( root & "/site/blog/second/index.html", "SENTINEL" );
-					var indexBefore = fileRead( root & "/site/blog/index.html" );
+					fileWrite( root & "/site/blog/index.html", "STALE LISTING" );
 
 					fileWrite( root & "/docs/blog/posts/first.md", "---" & char( 10 ) & "date: 2026-01-01" & char( 10 ) & "---" & char( 10 ) & "First post EDITED" );
 					var result = pipeline.rebuildPage( root, root & "/docs/blog/posts/first.md" );
 
 					expect( result.rebuilt ).toBeTrue();
 					expect( fileRead( root & "/site/blog/first/index.html" ) ).toInclude( "First post EDITED" );
-					expect( result.note ).toBe( "blog listing pages refresh on the next full rebuild" );
-					expect( fileRead( root & "/site/blog/index.html" ) ).toBe( indexBefore );
+					expect( result.note ).toBe( "blog feeds refresh on the next full rebuild" );
+					var listing = fileRead( root & "/site/blog/index.html" );
+					expect( listing ).notToInclude( "STALE LISTING" );
+					expect( listing ).toInclude( "First post EDITED" );
 					expect( fileRead( root & "/site/blog/second/index.html" ) ).toBe( "SENTINEL" );
 				} );
 
@@ -3327,7 +3380,7 @@ class extends="testbox.system.BaseSpec" {
 					var result = pipeline.rebuildPage( root, root & "/docs/blog/posts/first.md" );
 
 					expect( result.rebuilt ).toBeFalse();
-					expect( result.reason ).toBe( "front matter changed" );
+					expect( result.reason ).toBe( "front matter changed (date)" );
 				} );
 
 				it( "forgets the snapshot when a later build fails, so a stale one is never patched", function() {

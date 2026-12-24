@@ -115,6 +115,8 @@ werden, wo relevant, auch vom eigenständigen `search-index`-Verb
 angewendet (`onConfig`, da es `markdown`/andere Einstellungen ändern
 kann, von denen der Index-Build abhängt).
 
+Solange `bxSites serve` läuft, werden `onBuildComplete` und `onSitemap` nur bei vollständigen Rebuilds ausgelöst. Ein Rebuild einzelner Seiten (Änderung am Markdown-Text) führt die Hooks pro Seite aus, überspringt aber diese beiden. Starte `serve` neu oder löse einen vollständigen Rebuild aus, um ihre Wirkung zu sehen.
+
 ## Wann jeder Hook feuert
 
 ```mermaid

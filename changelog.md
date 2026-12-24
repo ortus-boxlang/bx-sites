@@ -9,9 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-10
+### Changed
+
+- **A blog post dated after today is no longer published** until that date. Set `blog.futurePosts: true` for the old behavior.
+- **`post:new` creates `blog/posts/<year>/<date>-<slug>.md`** and writes `slug:` into the post, so URLs are unchanged. Set `blog.newPostPath: "{slug}"` for the old layout.
 
 ### Added
+
+- `server.host` and `server.port` set the address `serve` listens on (contributed by @djcard).
+- `canonical:` in front matter sets a page's canonical URL.
+- Every theme emits `og:url`, a full `og:image` address and, for a blog, the RSS discovery link. A page titled like the site shows the name once.
+
+### Fixed
+
+- An image or asset path that starts with `/` (for example a post's `image: /assets/cover.png`) no longer renders as `//assets/...`, which broke the `og:image` address. Protocol-relative `//host/...` URLs are left alone.
+- `bxSites post:new` writes the title in quotes, so a title such as `Release: 2.0` no longer produces invalid front matter.
+- Blog author pages show a post's date without `12:00:00 AM`.
+- `id="page-title"` is no longer used twice on a page.
+- Canonical links and `sitemap.xml` use the clean address (`/about/`), not `/about/index.html`.
+
+- `bxSites serve` no longer rebuilds the whole site for every edit when a plugin is configured. Plugins with per-page hooks (`onPageMarkdown`, `onPageHtml`) now take the single-page fast path; only a plugin with an `onBuildComplete` or `onSitemap` hook still forces a full rebuild, and the message names it. A "front matter changed" rebuild now lists which fields changed, for example `front matter changed (date, draft)`.
+- `bxSites serve` now refreshes the blog listing pages when a blog post body changes. The main list, the post's category, year and author pages and the stats page are rebuilt along with the post (about 0.7 second on a 1000-post blog); the feeds still refresh on the next full rebuild.
+
+## [1.0.0] - 2026-12-10
+
+### AddedAdded
 
 - First release
 - `bxSites serve` rebuilds only what a change can affect. Editing the body of a Markdown page rebuilds just that page, usually in well under a second (a 1000-post blog edit that took 10 seconds now takes about 0.1 second; a docs page takes about 100 ms). A blog post body edit rebuilds that post and its search entry; the blog listing pages, archives and feeds refresh on the next full rebuild, and `serve` says so. Front matter, a new, renamed or removed page, a theme, config or any non-page file still rebuilds the whole site. Every full rebuild prints `Major change detected (<reason>): <file> - full rebuild issued...` and a page rebuild prints `Page changed: <file>; rebuilt in <time>`; up to five files are listed, then `(+N more)`. Editor scratch files (`.swp`, `name~`, `4913`, hidden files) no longer trigger a rebuild. See the fast-versus-full table in the CLI reference.
