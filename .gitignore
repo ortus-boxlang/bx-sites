@@ -32,3 +32,4 @@ tests/results/**
 
 # Generated DocBox API docs output (see runDocs.sh)
 /apidocs/
+*.class

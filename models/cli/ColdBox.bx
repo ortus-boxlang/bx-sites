@@ -79,6 +79,21 @@ class {
 			tasks          = include.findNoCase( "scheduler" ) ? collectTasks( app ) : []
 		)
 
+		var jsonGenerated = new "models.build.ColdBoxJsonGenerator@bxsites"().generate(
+			app            = app,
+			routes         = routes,
+			contentDir     = contentDir,
+			pagePathPrefix = pagePathPrefix,
+			tags           = tagsFor( settings, arguments.options ),
+			include        = include,
+			classDocs      = metadata.docs,
+			metadataAdvice = metadata.advice,
+			mappings       = include.findNoCase( "models" ) || include.findNoCase( "modules" ) ? collectMappings( app ) : [],
+			interceptors   = include.findNoCase( "interceptors" ) ? configParser.interceptorDeclarations( app.configFile ) : [],
+			tasks          = include.findNoCase( "scheduler" ) ? collectTasks( app ) : []
+		)
+
+
 		return {
 			exitCode : 0,
 			message  : report( app, routes, generated, contentDir, pagePathPrefix, metadata.warnings )
